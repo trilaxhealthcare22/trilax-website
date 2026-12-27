@@ -4,657 +4,1513 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1b5e20">
-<title>TRILAX HEALTHCARE | Your Family Medical Shop</title>
-<meta name="description" content="Trilax Healthcare, Rajendra Nagar, Cuttack. Genuine medicines, insulin, healthcare products, prescription orders and ENT appointments.">
+<meta name="theme-color" content="#ffffff">
+<title>TRILAX HEALTHCARE | Your Trusted Family Medical Shop</title>
+<meta name="description" content="Trilax Healthcare, Rajendra Nagar, Cuttack, Odisha. Genuine medicines, insulin, healthcare products, prescription ordering and ENT consultation.">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-:root {
-  --green:#1b5e20;
-  --green2:#2e7d32;
-  --mint:#eaf7ec;
-  --mint2:#f4fbf5;
-  --dark:#14251a;
-  --muted:#718078;
-  --white:#fff;
-  --border:#e6eee7;
-  --gold:#c99b42;
-  --shadow:0 12px 35px rgba(25,75,38,.08);
+:root{
+ --green:#1b5e20;
+ --green-dark:#12451a;
+ --green-light:#eaf7ed;
+ --emerald:#16803c;
+ --text:#17251b;
+ --muted:#77847a;
+ --border:#e8eee9;
+ --white:#ffffff;
+ --background:#f8faf8;
+ --shadow:0 5px 22px rgba(20,65,30,.065);
+ --shadow-lg:0 14px 40px rgba(20,65,30,.10);
+ --radius:16px;
 }
-*{box-sizing:border-box;margin:0;padding:0}
+
+*{
+ margin:0;
+ padding:0;
+ box-sizing:border-box;
+}
+
 html{scroll-behavior:smooth}
+
 body{
-  font-family:'DM Sans',sans-serif;
-  color:var(--dark);
-  background:#fafcf9;
-  line-height:1.5;
+ font-family:'DM Sans',sans-serif;
+ color:var(--text);
+ background:#fff;
+ line-height:1.55;
+ -webkit-font-smoothing:antialiased;
 }
-button,input,select,textarea{font:inherit}
+
+button,input,select{font:inherit}
 button{cursor:pointer}
 a{text-decoration:none;color:inherit}
-.container{width:min(1440px,94%);margin:auto}
+.container{width:min(1420px,94%);margin:auto}
 .hidden{display:none!important}
 
-/* HEADER */
-header{
-  position:sticky;top:0;z-index:100;
-  background:rgba(255,255,255,.96);
-  backdrop-filter:blur(15px);
-  border-bottom:1px solid var(--border);
+/* =================================
+   PROFESSIONAL HEADER
+================================= */
+
+.header{
+ position:sticky;
+ top:0;
+ z-index:100;
+ background:rgba(255,255,255,.97);
+ border-bottom:1px solid #edf0ed;
+ box-shadow:0 3px 15px rgba(0,0,0,.035);
+ backdrop-filter:blur(15px);
 }
+
 .header-inner{
-  min-height:82px;display:flex;align-items:center;
-  justify-content:space-between;gap:18px;
+ min-height:82px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:20px;
 }
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.logo{
-  width:57px;height:57px;flex-shrink:0;
-}
-.brand-name{
-  font-family:Manrope,sans-serif;font-size:19px;
-  font-weight:800;letter-spacing:-.6px;color:var(--green);
-}
-.brand-sub{font-size:11px;color:var(--muted)}
-.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pill{
-  border:1px solid var(--border);background:white;
-  padding:10px 15px;border-radius:30px;
-  font-size:12px;font-weight:700;color:var(--dark);
-  transition:.2s;
-}
-.pill:hover{background:var(--mint);border-color:#b9d9bd}
-.whatsapp{
-  background:#168b45!important;color:white!important;
-  border:0!important;
-}
-.whatsapp:hover{background:#116c35!important}
 
-/* HERO */
+.brand{
+ display:flex;
+ align-items:center;
+ gap:13px;
+ min-width:0;
+}
+
+.brand img{
+ height:54px;
+ width:auto;
+ max-width:72px;
+ object-fit:contain;
+}
+
+.brand-title{
+ font-family:'Manrope',sans-serif;
+ font-size:19px;
+ font-weight:800;
+ letter-spacing:-.5px;
+ color:var(--green);
+ line-height:1.35;
+}
+
+.brand-subtitle{
+ font-size:11px;
+ color:#78847a;
+ margin-top:2px;
+}
+
+.header-nav{
+ display:flex;
+ align-items:center;
+ gap:9px;
+}
+
+.nav-btn{
+ border:1px solid #e8eee9;
+ background:#fff;
+ padding:10px 16px;
+ border-radius:30px;
+ font-size:12px;
+ font-weight:700;
+ color:#36443a;
+ transition:.2s;
+ white-space:nowrap;
+}
+
+.nav-btn:hover{
+ background:#f0f8f1;
+ border-color:#b9d7be;
+ color:var(--green);
+}
+
+.nav-whatsapp{
+ background:#168c47;
+ color:white;
+ border-color:#168c47;
+}
+
+.nav-whatsapp:hover{
+ background:#116b35;
+ color:white;
+ border-color:#116b35;
+}
+
+/* =================================
+   HERO SECTION
+================================= */
+
 .hero{
-  padding:48px 0 45px;
-  background:linear-gradient(120deg,#e7f5e9,#f5fbf3 60%,#e5f2e5);
-  overflow:hidden;
+ background:linear-gradient(112deg,#f0fdf4 0%,#f9fefa 53%,#ffffff 100%);
+ padding:53px 0 48px;
 }
+
 .hero-grid{
-  display:grid;grid-template-columns:1.3fr .7fr;
-  gap:35px;align-items:center;
+ display:grid;
+ grid-template-columns:62fr 38fr;
+ gap:38px;
+ align-items:center;
 }
-.location-badge{
-  display:inline-flex;align-items:center;gap:8px;
-  background:#fff;padding:9px 15px;border-radius:30px;
-  color:var(--green);font-size:12px;font-weight:700;
-  border:1px solid #d9eadb;margin-bottom:22px;
+
+.hero-content{
+ padding:5px 0;
 }
+
+.trust-badge{
+ display:inline-flex;
+ align-items:center;
+ gap:9px;
+ padding:9px 15px;
+ border-radius:30px;
+ background:#fff;
+ border:1px solid #dceee0;
+ color:#256b35;
+ font-size:11px;
+ font-weight:700;
+ margin-bottom:23px;
+ box-shadow:0 3px 12px rgba(25,90,40,.04);
+}
+
+.green-dot{
+ height:8px;
+ width:8px;
+ background:#20a34b;
+ border-radius:50%;
+ flex-shrink:0;
+}
+
 .hero h1{
-  font-family:Manrope,sans-serif;
-  font-size:clamp(34px,4.5vw,59px);
-  line-height:1.13;letter-spacing:-2px;
-  max-width:690px;margin-bottom:20px;
+ font-family:'Manrope',sans-serif;
+ font-size:clamp(35px,4.1vw,55px);
+ font-weight:800;
+ letter-spacing:-2px;
+ line-height:1.15;
+ max-width:680px;
+ color:#17251b;
+ margin-bottom:16px;
 }
-.hero h1 span{color:var(--green)}
+
+.hero h1 span{
+ color:var(--green);
+}
+
 .hero-description{
-  color:#596d5f;font-size:14px;
-  line-height:2;margin-bottom:23px;
+ font-size:14px;
+ color:#647267;
+ max-width:570px;
+ line-height:1.9;
+ margin-bottom:22px;
 }
-.discount-line{
-  font-size:12px;font-weight:700;
-  color:var(--green);line-height:2;
-  margin-bottom:22px;
+
+.discount-pills{
+ display:flex;
+ flex-wrap:wrap;
+ gap:9px;
+ margin-bottom:25px;
 }
-.hero-search{
-  display:flex;align-items:center;background:white;
-  border:1px solid #dceadd;border-radius:15px;
-  padding:7px;max-width:620px;
-  box-shadow:var(--shadow);
+
+.discount-pill{
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ background:white;
+ border:1px solid #e0eee2;
+ padding:9px 12px;
+ border-radius:9px;
+ color:#285e33;
+ font-size:11px;
+ font-weight:800;
 }
-.hero-search input{
-  border:0;outline:none;flex:1;
-  min-width:0;padding:12px;font-size:14px;
+
+.discount-pill.highlight{
+ background:#e4f5e8;
+ border-color:#cde6d1;
 }
-.primary-btn{
-  background:var(--green);color:white;border:0;
-  padding:13px 19px;border-radius:10px;
-  font-weight:700;font-size:13px;
+
+/* Search */
+
+.search-box{
+ width:100%;
+ max-width:630px;
+ display:flex;
+ align-items:center;
+ background:white;
+ padding:7px;
+ border:1px solid #e1eae2;
+ border-radius:13px;
+ box-shadow:0 7px 25px rgba(20,65,30,.08);
+ transition:.2s;
 }
-.primary-btn:hover{background:#144a19}
-.trust-row{
-  display:flex;gap:22px;flex-wrap:wrap;
-  margin-top:25px;color:#53685a;font-size:12px;
-  font-weight:700;
+
+.search-box:focus-within{
+ border-color:#8cbd95;
+ box-shadow:0 8px 28px rgba(20,100,40,.12);
 }
+
+.search-icon{
+ font-size:19px;
+ padding:0 12px;
+ color:#7b8b7e;
+}
+
+.search-box input{
+ flex:1;
+ width:100%;
+ min-width:0;
+ border:0;
+ outline:none;
+ background:transparent;
+ padding:12px 5px;
+ font-size:13px;
+ color:var(--text);
+}
+
+.search-box input::placeholder{color:#9ba69d}
+
+.search-button{
+ background:var(--green);
+ color:white;
+ border:0;
+ border-radius:9px;
+ padding:13px 23px;
+ font-weight:800;
+ font-size:12px;
+}
+
+.search-button:hover{background:var(--green-dark)}
+
+.trust-points{
+ display:flex;
+ gap:23px;
+ flex-wrap:wrap;
+ margin-top:24px;
+}
+
+.trust-point{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ color:#607065;
+ font-size:11px;
+ font-weight:700;
+}
+
+.check-icon{
+ width:19px;
+ height:19px;
+ display:grid;
+ place-items:center;
+ background:#e0f3e4;
+ border-radius:50%;
+ color:var(--green);
+ font-size:11px;
+}
+
+/* =================================
+   DOCTOR CONSULTATION CARD
+================================= */
+
 .doctor-card{
-  background:white;padding:27px;
-  border-radius:22px;border:1px solid #e1ece2;
-  box-shadow:0 18px 50px rgba(24,78,34,.10);
+ background:white;
+ border:1px solid #e8eee9;
+ border-top:4px solid var(--green);
+ border-radius:17px;
+ padding:25px;
+ box-shadow:var(--shadow-lg);
+ position:relative;
+ overflow:hidden;
 }
+
+.doctor-top{
+ display:flex;
+ align-items:center;
+ gap:14px;
+ margin-bottom:17px;
+}
+
 .doctor-icon{
-  width:52px;height:52px;border-radius:16px;
-  background:var(--mint);display:grid;
-  place-items:center;font-size:25px;margin-bottom:16px;
+ width:49px;
+ height:49px;
+ flex-shrink:0;
+ display:grid;
+ place-items:center;
+ border-radius:13px;
+ background:#eaf7ed;
+ font-size:24px;
 }
+
 .doctor-label{
-  color:var(--green);font-size:10px;
-  font-weight:800;letter-spacing:1.4px;
-  text-transform:uppercase;
+ font-size:9px;
+ letter-spacing:1.3px;
+ color:var(--green);
+ font-weight:800;
+ text-transform:uppercase;
 }
+
 .doctor-card h2{
-  font-family:Manrope;font-size:20px;
-  line-height:1.35;margin:7px 0;
+ font-family:'Manrope',sans-serif;
+ font-size:19px;
+ font-weight:800;
+ line-height:1.35;
+ margin:5px 0 5px;
 }
-.doctor-card .designation{
-  color:var(--muted);font-size:12px;margin-bottom:17px;
-}
-.timing{
-  background:var(--mint2);padding:12px;
-  border-radius:11px;font-size:12px;
-  line-height:1.8;margin-bottom:17px;
-}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.field{width:100%;padding:12px;border:1px solid var(--border);
-  border-radius:9px;outline:none;background:white;font-size:12px;
-}
-.field:focus{border-color:var(--green)}
-.form-grid .full{grid-column:1/-1}
-.doctor-card .primary-btn{width:100%;margin-top:12px}
 
-/* PRESCRIPTION */
-.section{padding:45px 0}
-.section-heading{
-  font-family:Manrope;font-size:25px;
-  letter-spacing:-.6px;margin-bottom:8px;
+.doctor-designation{
+ font-size:11px;
+ color:#78847a;
+ line-height:1.6;
 }
-.section-sub{color:var(--muted);font-size:13px}
-.rx-box{
-  background:white;border:1px solid var(--border);
-  border-radius:17px;padding:22px;
-  box-shadow:var(--shadow);
-}
-.rx-heading{display:flex;justify-content:space-between;
-  gap:10px;align-items:center;margin-bottom:15px}
-.rx-heading h3{font-family:Manrope;font-size:17px}
-.rx-grid{
-  display:grid;grid-template-columns:1fr 1fr 1.2fr 1.4fr auto;
-  gap:10px;align-items:center;
-}
-.rx-grid input,.rx-grid select{
-  width:100%;min-width:0;padding:12px;
-  border:1px solid var(--border);border-radius:9px;
-  outline:none;font-size:12px;background:white;
-}
-.rx-grid input:focus,.rx-grid select:focus{border-color:var(--green)}
-.rx-note{font-size:11px;color:var(--muted);margin-top:11px}
 
-/* CATEGORIES */
+.doctor-divider{
+ border:0;
+ border-top:1px solid #edf1ed;
+ margin:17px 0;
+}
+
+.timing-box{
+ padding:13px 14px;
+ border-radius:11px;
+ background:#f3faf4;
+ border:1px solid #e5f0e6;
+ margin-bottom:17px;
+}
+
+.timing-title{
+ font-size:10px;
+ font-weight:800;
+ color:var(--green);
+ margin-bottom:5px;
+}
+
+.timing-text{
+ font-size:12px;
+ line-height:1.9;
+ color:#526357;
+}
+
+.booking-title{
+ font-size:12px;
+ font-weight:800;
+ margin-bottom:10px;
+}
+
+.booking-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+}
+
+.field{
+ width:100%;
+ min-width:0;
+ border:1px solid #e4ebe5;
+ background:#fff;
+ border-radius:8px;
+ padding:11px 12px;
+ outline:none;
+ font-size:11px;
+ color:var(--text);
+}
+
+.field:focus{
+ border-color:#76ac80;
+ box-shadow:0 0 0 3px rgba(27,94,32,.06);
+}
+
+.field.full{grid-column:1/-1}
+
+.primary-btn{
+ display:inline-flex;
+ justify-content:center;
+ align-items:center;
+ gap:7px;
+ border:0;
+ background:var(--green);
+ color:white;
+ border-radius:9px;
+ padding:12px 17px;
+ font-size:12px;
+ font-weight:800;
+ transition:.2s;
+}
+
+.primary-btn:hover{
+ background:var(--green-dark);
+ transform:translateY(-1px);
+}
+
+.booking-btn{
+ width:100%;
+ margin-top:11px;
+}
+
+/* =================================
+   PRESCRIPTION STRIP
+================================= */
+
+.prescription-section{
+ padding:30px 0 20px;
+}
+
+.prescription-box{
+ background:white;
+ border:1px solid #e7eee8;
+ box-shadow:var(--shadow);
+ border-radius:14px;
+ padding:18px 20px;
+}
+
+.prescription-header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ margin-bottom:13px;
+}
+
+.prescription-header h3{
+ font-family:'Manrope',sans-serif;
+ font-size:15px;
+ font-weight:800;
+}
+
+.prescription-header span{
+ color:var(--green);
+ background:#edf8ef;
+ padding:6px 10px;
+ border-radius:20px;
+ font-size:10px;
+ font-weight:800;
+}
+
+.prescription-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr 1.3fr 1.5fr auto;
+ gap:9px;
+}
+
+.prescription-grid input,
+.prescription-grid select{
+ width:100%;
+ min-width:0;
+ padding:12px;
+ border:1px solid #e5ece6;
+ border-radius:8px;
+ outline:none;
+ font-size:11px;
+ background:#fff;
+}
+
+.prescription-grid input:focus,
+.prescription-grid select:focus{
+ border-color:#8fbd96;
+}
+
+.prescription-note{
+ margin-top:10px;
+ color:#8a968c;
+ font-size:10px;
+}
+
+/* =================================
+   PRODUCT SHOP
+================================= */
+
+.shop-section{
+ padding:38px 0 55px;
+ background:#fafcf9;
+}
+
 .shop-heading{
-  display:flex;justify-content:space-between;
-  align-items:end;gap:15px;margin-bottom:20px;
+ display:flex;
+ align-items:end;
+ justify-content:space-between;
+ gap:15px;
+ margin-bottom:21px;
 }
-.category-tabs{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:24px}
+
+.section-title{
+ font-family:'Manrope',sans-serif;
+ font-size:25px;
+ font-weight:800;
+ letter-spacing:-.7px;
+ color:#1b2b1e;
+}
+
+.section-description{
+ color:#819087;
+ font-size:12px;
+ margin-top:5px;
+}
+
+.catalog-label{
+ background:#edf7ee;
+ color:var(--green);
+ border:1px solid #dcecdf;
+ padding:8px 12px;
+ border-radius:30px;
+ font-size:10px;
+ font-weight:800;
+ white-space:nowrap;
+}
+
+/* Category tabs */
+
+.category-tabs{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ overflow-x:auto;
+ padding-bottom:13px;
+ margin-bottom:15px;
+ scrollbar-width:thin;
+}
+
 .cat-tab{
-  background:white;border:1px solid var(--border);
-  border-radius:30px;padding:10px 15px;
-  font-size:12px;font-weight:700;color:#526359;
-}
-.cat-tab.active,.cat-tab:hover{
-  background:var(--green);color:white;border-color:var(--green);
+ flex-shrink:0;
+ border:1px solid #e5ece6;
+ background:white;
+ padding:10px 16px;
+ border-radius:30px;
+ font-size:11px;
+ font-weight:700;
+ color:#56645a;
+ transition:.2s;
 }
 
-/* PRODUCT GRID */
+.cat-tab:hover{
+ background:#f0f8f1;
+ border-color:#b9d7bd;
+ color:var(--green);
+}
+
+.cat-tab.active{
+ background:var(--green);
+ color:white;
+ border-color:var(--green);
+}
+
+/* Product cards */
+
 .product-grid{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:17px;
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:16px;
 }
+
 .product-card{
-  background:white;border:1px solid var(--border);
-  border-radius:15px;padding:17px;
-  transition:.25s;display:flex;flex-direction:column;
-  min-width:0;
+ background:white;
+ border:1px solid #e9eee9;
+ border-radius:13px;
+ padding:17px;
+ display:flex;
+ flex-direction:column;
+ min-width:0;
+ transition:.23s;
 }
+
 .product-card:hover{
-  transform:translateY(-4px);
-  box-shadow:var(--shadow);border-color:#c6ddc9;
+ border-color:#c8dfcc;
+ transform:translateY(-3px);
+ box-shadow:0 9px 25px rgba(25,75,35,.07);
 }
-.product-symbol{
-  height:92px;border-radius:11px;
-  background:linear-gradient(135deg,#eef8ef,#f9fcf8);
-  display:grid;place-items:center;font-size:37px;
-  margin-bottom:14px;
+
+.product-icon{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ height:65px;
+ width:65px;
+ background:#f1f8f2;
+ border-radius:12px;
+ font-size:29px;
+ margin-bottom:15px;
 }
+
 .product-name{
-  font-family:Manrope;font-size:14px;
-  font-weight:800;line-height:1.45;
-  min-height:41px;margin-bottom:7px;
+ font-family:'Manrope',sans-serif;
+ font-size:13px;
+ font-weight:800;
+ color:#243428;
+ line-height:1.5;
+ min-height:40px;
+ overflow-wrap:anywhere;
 }
-.product-meta{font-size:11px;color:var(--muted);margin-bottom:10px}
-.product-bottom{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:5px;margin-bottom:13px;flex-wrap:wrap;
+
+.product-meta{
+ color:#839087;
+ font-size:10px;
+ line-height:1.8;
+ margin:8px 0 12px;
 }
-.stock{
-  font-size:10px;padding:5px 8px;
-  border-radius:20px;background:#e7f5e9;
-  color:#1b7a31;font-weight:800;
+
+.product-meta strong{
+ color:#58675b;
+ font-weight:700;
 }
-.stock.low{background:#fff3dc;color:#a66b05}
-.stock.out{background:#ffe9e9;color:#bd3131}
-.discount-tag{
-  font-size:10px;color:var(--green);
-  background:var(--mint);padding:5px 8px;
-  border-radius:20px;font-weight:800;
+
+.product-badges{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:6px;
+ margin-bottom:14px;
 }
+
+.stock-badge{
+ border-radius:30px;
+ padding:5px 8px;
+ font-size:9px;
+ font-weight:800;
+ background:#eaf7ed;
+ color:#21723a;
+}
+
+.stock-badge.low{
+ background:#fff4e0;
+ color:#a56c11;
+}
+
+.stock-badge.out{
+ background:#fff0f0;
+ color:#b83a3a;
+}
+
+.discount-badge{
+ border-radius:30px;
+ padding:5px 8px;
+ font-size:9px;
+ font-weight:800;
+ background:#f0f7ed;
+ color:#2b7138;
+}
+
 .add-btn{
-  width:100%;padding:10px;
-  border:1px solid var(--green);
-  color:var(--green);background:white;
-  border-radius:9px;font-size:11px;font-weight:800;
+ width:100%;
+ margin-top:auto;
+ padding:10px;
+ border:1px solid #1b5e20;
+ background:white;
+ color:#1b5e20;
+ border-radius:8px;
+ font-size:10px;
+ font-weight:800;
+ transition:.2s;
 }
-.add-btn:hover{background:var(--green);color:white}
-.add-btn:disabled{opacity:.5;cursor:not-allowed}
-.show-more-wrap{text-align:center;margin-top:28px}
+
+.add-btn:hover:not(:disabled){
+ background:var(--green);
+ color:white;
+}
+
+.add-btn:disabled{
+ opacity:.55;
+ cursor:not-allowed;
+}
+
+.loading{
+ grid-column:1/-1;
+ text-align:center;
+ padding:50px 15px;
+ color:var(--green);
+ font-size:13px;
+}
+
 .empty-state{
-  grid-column:1/-1;text-align:center;
-  padding:45px 15px;color:var(--muted);
-  background:white;border-radius:15px;
+ grid-column:1/-1;
+ padding:45px 15px;
+ background:white;
+ border:1px solid var(--border);
+ border-radius:13px;
+ text-align:center;
+ color:#7c897e;
+ font-size:13px;
 }
-.loader{text-align:center;padding:45px;color:var(--green)}
-.error-note{font-size:12px;color:#a64d34;margin-top:12px}
 
-/* NOT FOUND */
+.show-more-wrap{
+ text-align:center;
+ margin-top:27px;
+}
+
+.show-more-btn{
+ border:1px solid #d8e6da;
+ background:white;
+ color:var(--green);
+ border-radius:30px;
+ padding:12px 25px;
+ font-size:12px;
+ font-weight:800;
+}
+
+.show-more-btn:hover{
+ background:#edf7ef;
+}
+
+/* Medicine not found */
+
 .not-found{
-  margin-top:28px;background:linear-gradient(120deg,#eaf6ec,#f8fbf7);
-  padding:26px;border-radius:17px;
-  display:flex;justify-content:space-between;
-  align-items:center;gap:20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:20px;
+ padding:23px 25px;
+ border:1px solid #e0ede2;
+ background:linear-gradient(105deg,#edf8ef,#fff);
+ border-radius:13px;
+ margin-top:32px;
 }
-.not-found h3{font-family:Manrope;font-size:18px}
-.not-found p{font-size:12px;color:var(--muted);margin-top:5px}
 
-/* POLICY */
+.not-found h3{
+ font-family:'Manrope',sans-serif;
+ font-size:16px;
+ font-weight:800;
+}
+
+.not-found p{
+ font-size:11px;
+ color:#78867b;
+ margin-top:4px;
+}
+
+/* Loyalty policy */
+
 .policy{
-  background:#f0f7f0;padding:22px;
-  border-radius:15px;margin-top:25px;
-  border:1px solid #e1ece1;
+ margin-top:24px;
+ background:white;
+ border:1px solid #e8eee8;
+ border-radius:12px;
+ padding:19px;
 }
-.policy h3{font-size:14px;color:var(--green);margin-bottom:9px}
-.policy p{font-size:11px;color:#5e6d62;line-height:1.9}
 
-/* FOOTER */
-footer{background:#123e1a;color:white;padding:42px 0 85px}
+.policy h3{
+ color:var(--green);
+ font-family:'Manrope',sans-serif;
+ font-size:13px;
+ margin-bottom:9px;
+}
+
+.policy p{
+ color:#758178;
+ font-size:10px;
+ line-height:1.9;
+}
+
+/* =================================
+   FOOTER
+================================= */
+
+.footer{
+ background:#143f1d;
+ color:white;
+ padding:40px 0 25px;
+}
+
 .footer-grid{
-  display:grid;grid-template-columns:1.3fr 1fr 1fr;
-  gap:35px;
+ display:grid;
+ grid-template-columns:1.3fr 1fr 1fr;
+ gap:35px;
 }
-footer h3{font-family:Manrope;font-size:17px;margin-bottom:13px}
-footer p,footer a{font-size:12px;color:#c4d9c7;line-height:2}
+
+.footer h3{
+ font-family:'Manrope',sans-serif;
+ font-size:16px;
+ margin-bottom:13px;
+}
+
+.footer p,.footer a{
+ display:block;
+ color:#c5d9c9;
+ font-size:11px;
+ line-height:2.1;
+}
+
+.footer a:hover{color:white}
+
 .footer-bottom{
-  border-top:1px solid #315b38;margin-top:28px;
-  padding-top:18px;font-size:11px;color:#b5cdb8;
+ border-top:1px solid rgba(255,255,255,.15);
+ padding-top:17px;
+ margin-top:27px;
+ font-size:10px;
+ color:#b6cbb9;
 }
 
-/* MODALS */
+/* =================================
+   MODALS
+================================= */
+
 .modal{
-  display:none;position:fixed;inset:0;
-  z-index:300;background:rgba(7,24,11,.58);
-  align-items:center;justify-content:center;
-  padding:15px;backdrop-filter:blur(5px);
-}
-.modal.show{display:flex}
-.modal-card{
-  width:min(520px,100%);max-height:90vh;
-  overflow-y:auto;background:white;
-  border-radius:20px;padding:25px;
-  box-shadow:0 20px 70px rgba(0,0,0,.2);
-  position:relative;
-}
-.modal-close{
-  position:absolute;right:17px;top:15px;
-  border:0;background:#f0f4f0;
-  border-radius:50%;width:32px;height:32px;
-  font-size:18px;
-}
-.modal-card h2{
-  font-family:Manrope;font-size:21px;
-  padding-right:30px;margin-bottom:8px;
-}
-.modal-sub{font-size:12px;color:var(--muted);margin-bottom:20px}
-.welcome{text-align:center;padding:38px 24px}
-.welcome .welcome-logo{
-  width:78px;height:78px;margin:0 auto 20px;
-}
-.odia{font-size:21px;line-height:1.8;color:var(--green);font-weight:800}
-.welcome p{font-size:12px;color:var(--muted);margin:10px 0 22px}
-.modal-input{
-  width:100%;padding:12px;border:1px solid var(--border);
-  border-radius:9px;margin-bottom:10px;outline:none;font-size:13px;
-}
-.modal-input:focus{border-color:var(--green)}
-.cart-list{display:grid;gap:10px;margin-bottom:18px}
-.cart-item{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:10px;border-bottom:1px solid var(--border);
-  padding-bottom:10px;font-size:12px;
-}
-.cart-item small{color:var(--muted)}
-.quantity{display:flex;align-items:center;gap:9px}
-.quantity button{
-  width:26px;height:26px;border-radius:7px;
-  border:1px solid var(--border);background:white;
-}
-.option-box{
-  padding:13px;background:var(--mint2);
-  border-radius:10px;margin:12px 0;font-size:12px;
-}
-.option-box label{display:flex;align-items:center;gap:9px;margin:8px 0}
-.total-note{
-  padding:13px;background:#f5f7f5;
-  border-radius:10px;font-size:12px;margin:13px 0;
-}
-.upi-box{
-  text-align:center;padding:15px;border:1px solid var(--border);
-  border-radius:13px;margin-top:15px;
-}
-.upi-box img{width:160px;height:160px;object-fit:contain;margin:10px auto}
-.upi-box p{font-size:11px;color:var(--muted)}
-.result-box{
-  background:var(--mint2);padding:16px;
-  border-radius:12px;margin-top:15px;
-  font-size:12px;line-height:1.9;
+ position:fixed;
+ inset:0;
+ z-index:300;
+ background:rgba(10,29,14,.58);
+ backdrop-filter:blur(5px);
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:15px;
 }
 
-/* MOBILE NAV */
+.modal.show{display:flex}
+
+.modal-card{
+ width:min(510px,100%);
+ max-height:90vh;
+ overflow-y:auto;
+ position:relative;
+ background:white;
+ border-radius:17px;
+ padding:25px;
+ box-shadow:0 20px 70px rgba(0,0,0,.2);
+}
+
+.modal-close{
+ position:absolute;
+ right:15px;
+ top:14px;
+ width:31px;
+ height:31px;
+ border:0;
+ border-radius:50%;
+ background:#f0f4f0;
+ font-size:19px;
+ color:#526055;
+}
+
+.modal-card h2{
+ font-family:'Manrope',sans-serif;
+ font-size:20px;
+ font-weight:800;
+ padding-right:30px;
+ margin-bottom:6px;
+}
+
+.modal-sub{
+ color:#89948b;
+ font-size:11px;
+ margin-bottom:18px;
+}
+
+.welcome-modal{
+ text-align:center;
+ padding:36px 25px;
+}
+
+.welcome-modal img{
+ height:68px;
+ max-width:120px;
+ object-fit:contain;
+ margin-bottom:15px;
+}
+
+.welcome-modal .odia{
+ color:var(--green);
+ font-size:19px;
+ font-weight:800;
+ line-height:1.8;
+}
+
+.welcome-modal p{
+ color:#829087;
+ font-size:11px;
+ margin:10px 0 20px;
+}
+
+.modal-input{
+ display:block;
+ width:100%;
+ padding:12px;
+ border:1px solid #e5ece6;
+ border-radius:8px;
+ margin-bottom:10px;
+ outline:none;
+ font-size:12px;
+}
+
+.modal-input:focus{border-color:#86b58c}
+
+.cart-list{
+ display:grid;
+ gap:10px;
+ margin-bottom:15px;
+}
+
+.cart-item{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ border-bottom:1px solid #edf0ed;
+ padding-bottom:11px;
+ font-size:11px;
+}
+
+.cart-item small{
+ color:#859087;
+}
+
+.quantity{
+ display:flex;
+ align-items:center;
+ gap:9px;
+}
+
+.quantity button{
+ width:27px;
+ height:27px;
+ border:1px solid #e4ebe5;
+ border-radius:7px;
+ background:white;
+ color:var(--green);
+ font-weight:800;
+}
+
+.option-box{
+ background:#f4faf5;
+ border:1px solid #e5eee6;
+ border-radius:10px;
+ padding:13px;
+ margin:12px 0;
+ font-size:11px;
+}
+
+.option-box label{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ margin-top:9px;
+}
+
+.option-box input{accent-color:var(--green)}
+
+.total-note{
+ padding:12px;
+ background:#f7f8f7;
+ border-radius:9px;
+ color:#7b887e;
+ font-size:10px;
+ margin:12px 0;
+}
+
+.upi-box{
+ text-align:center;
+ border:1px solid #e6ece7;
+ padding:15px;
+ border-radius:12px;
+ margin-top:15px;
+}
+
+.upi-box img{
+ width:150px;
+ height:150px;
+ object-fit:contain;
+ margin:10px auto;
+ display:block;
+}
+
+.upi-box p{
+ font-size:10px;
+ color:#859087;
+ margin-top:5px;
+}
+
+.result-box{
+ background:#f0f8f1;
+ border:1px solid #e2eee4;
+ padding:15px;
+ border-radius:10px;
+ margin-top:14px;
+ font-size:11px;
+ line-height:1.9;
+}
+
+/* MOBILE BOTTOM NAV */
+
 .mobile-nav{
-  display:none;position:fixed;bottom:0;left:0;right:0;
-  z-index:150;background:white;
-  border-top:1px solid var(--border);
-  padding:8px 5px calc(8px + env(safe-area-inset-bottom));
-  grid-template-columns:repeat(5,1fr);
-  box-shadow:0 -5px 20px rgba(0,0,0,.06);
+ display:none;
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ z-index:150;
+ grid-template-columns:repeat(5,1fr);
+ background:white;
+ border-top:1px solid #e8eee9;
+ padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+ box-shadow:0 -4px 18px rgba(0,0,0,.045);
 }
+
 .mobile-nav button{
-  background:none;border:0;display:flex;
-  flex-direction:column;align-items:center;
-  gap:3px;font-size:10px;color:#66756a;font-weight:700;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:3px;
+ background:none;
+ border:0;
+ color:#718076;
+ font-size:9px;
+ font-weight:700;
 }
+
 .mobile-nav button span{font-size:19px}
+
 .toast{
-  position:fixed;bottom:85px;left:50%;
-  transform:translateX(-50%);
-  background:#173e1d;color:white;
-  padding:12px 19px;border-radius:30px;
-  z-index:500;font-size:12px;
-  box-shadow:var(--shadow);display:none;
-  text-align:center;max-width:90%;
+ position:fixed;
+ bottom:85px;
+ left:50%;
+ transform:translateX(-50%);
+ z-index:500;
+ display:none;
+ background:#183f20;
+ color:white;
+ padding:12px 19px;
+ border-radius:30px;
+ font-size:11px;
+ text-align:center;
+ max-width:90%;
+ box-shadow:var(--shadow-lg);
 }
+
 .toast.show{display:block}
 
-@media(max-width:1000px){
-  .hero-grid{grid-template-columns:1fr 1fr;gap:20px}
-  .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .rx-grid{grid-template-columns:repeat(2,1fr)}
-  .rx-grid button{grid-column:1/-1}
+/* =================================
+   RESPONSIVE
+================================= */
+
+@media(max-width:1050px){
+ .hero-grid{gap:24px}
+ .hero h1{font-size:40px}
+ .prescription-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+ .prescription-grid button{grid-column:1/-1}
+ .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
 @media(max-width:700px){
-  .header-inner{min-height:70px}
-  .logo{width:45px;height:45px}
-  .brand-name{font-size:15px}
-  .brand-sub{font-size:9px}
-  .header-actions .pill{display:none}
-  .header-actions .whatsapp{display:none}
-  .hero{padding:32px 0}
-  .hero-grid{grid-template-columns:1fr}
-  .hero h1{font-size:37px;letter-spacing:-1.5px}
-  .doctor-card{padding:21px}
-  .section{padding:32px 0}
-  .shop-heading{align-items:start;flex-direction:column}
-  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .product-card{padding:11px}
-  .product-symbol{height:76px}
-  .product-name{font-size:12px}
-  .product-meta{font-size:10px}
-  .category-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}
-  .cat-tab{white-space:nowrap}
-  .rx-grid{grid-template-columns:1fr 1fr}
-  .rx-grid input:nth-child(4){grid-column:1/-1}
-  .not-found{align-items:flex-start;flex-direction:column}
-  .footer-grid{grid-template-columns:1fr;gap:22px}
-  .mobile-nav{display:grid}
-  footer{padding-bottom:105px}
-  .trust-row{gap:12px}
+ .header-inner{min-height:70px}
+ .brand img{height:46px;max-width:60px}
+ .brand-title{font-size:14px}
+ .brand-subtitle{font-size:9px}
+ .header-nav{gap:5px}
+ .header-nav .nav-btn{
+  display:none;
+ }
+ .header-nav .nav-whatsapp{
+  display:block;
+  padding:9px 12px;
+  font-size:10px;
+ }
+ .hero{padding:32px 0}
+ .hero-grid{grid-template-columns:1fr;gap:27px}
+ .hero h1{
+  font-size:36px;
+  letter-spacing:-1.3px;
+ }
+ .hero-description{font-size:12px}
+ .trust-badge{font-size:9px;padding:8px 11px}
+ .discount-pills{gap:7px}
+ .discount-pill{font-size:9px;padding:8px 9px}
+ .search-box input{font-size:11px}
+ .search-button{padding:12px 15px}
+ .trust-points{gap:12px}
+ .trust-point{font-size:9px}
+ .doctor-card{padding:20px}
+ .prescription-section{padding:23px 0 10px}
+ .prescription-box{padding:15px}
+ .prescription-header h3{font-size:13px}
+ .prescription-grid{gap:8px}
+ .prescription-grid input,.prescription-grid select{font-size:10px;padding:11px 8px}
+ .shop-section{padding:30px 0 38px}
+ .section-title{font-size:21px}
+ .shop-heading{align-items:flex-start;flex-direction:column}
+ .catalog-label{font-size:9px}
+ .category-tabs{gap:7px}
+ .cat-tab{font-size:10px;padding:9px 12px}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product-card{padding:12px}
+ .product-icon{height:53px;width:53px;font-size:24px;margin-bottom:12px}
+ .product-name{font-size:11px;min-height:36px}
+ .product-meta{font-size:9px}
+ .product-badges{gap:5px}
+ .stock-badge,.discount-badge{font-size:8px;padding:5px 6px}
+ .add-btn{font-size:9px;padding:9px 5px}
+ .not-found{align-items:flex-start;flex-direction:column;padding:18px}
+ .footer-grid{grid-template-columns:1fr;gap:22px}
+ .mobile-nav{display:grid}
+ .footer{padding-bottom:105px}
 }
+
 @media(max-width:380px){
-  .hero h1{font-size:32px}
-  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .rx-grid{grid-template-columns:1fr}
-  .rx-grid input,.rx-grid select,.rx-grid button{grid-column:1}
+ .hero h1{font-size:31px}
+ .prescription-grid{grid-template-columns:1fr}
+ .prescription-grid button{grid-column:1}
+ .booking-grid{grid-template-columns:1fr}
+ .field.full{grid-column:1}
 }
 </style>
 </head>
 
 <body>
 
-<!-- HEADER -->
-<header>
+<!-- =================================
+     HEADER
+================================= -->
+
+<header class="header">
  <div class="container header-inner">
+
   <a href="#" class="brand">
-   <svg class="logo" viewBox="0 0 100 100" aria-label="Trilax Healthcare logo">
-    <circle cx="50" cy="50" r="49" fill="#1b5e20"/>
-    <path d="M24 27H76V37H57V74H44V37H24Z" fill="white"/>
-    <path d="M65 49 C80 49 80 67 68 69 C59 71 53 64 55 58"
-      stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <path d="M55 58 C49 55 49 49 49 43" stroke="white"
-      stroke-width="3" fill="none" stroke-linecap="round"/>
-    <circle cx="55" cy="58" r="3.5" fill="white"/>
-   </svg>
+   <img src="logo.png" alt="TRILAX HEALTHCARE">
    <div>
-    <div class="brand-name">TRILAX HEALTHCARE</div>
-    <div class="brand-sub">Your family medical shop • Rajendra Nagar, Cuttack</div>
+    <div class="brand-title">TRILAX HEALTHCARE</div>
+    <div class="brand-subtitle">Your family medical shop • Rajendra Nagar, Cuttack</div>
    </div>
   </a>
 
-  <div class="header-actions">
-   <button class="pill" onclick="openPoints()">★ My Points</button>
-   <button class="pill" onclick="openTrack()">📦 Track Order</button>
-   <button class="pill" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
-   <a class="pill whatsapp" href="https://wa.me/917381987345" target="_blank">WhatsApp ↗</a>
-  </div>
+  <nav class="header-nav">
+   <button class="nav-btn" onclick="openPoints()">★ My Points</button>
+   <button class="nav-btn" onclick="openTrack()">Track Order</button>
+   <button class="nav-btn" onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
+   <a class="nav-btn nav-whatsapp" href="https://wa.me/917381987345" target="_blank" rel="noopener">WhatsApp ↗</a>
+  </nav>
+
  </div>
 </header>
 
-<!-- HERO -->
+<!-- =================================
+     HERO
+================================= -->
+
 <section class="hero">
  <div class="container hero-grid">
-  <div>
-   <div class="location-badge">📍 Rajendra Nagar, Cuttack • 60-Min Delivery • All Odisha Bus Parcel</div>
-   <h1>Genuine Medicines & <span>Healthcare</span> at Your Doorstep</h1>
+
+  <div class="hero-content">
+
+   <div class="trust-badge">
+    <span class="green-dot"></span>
+    Rajendra Nagar, Cuttack • 60-Min Express Delivery • All Odisha Bus Parcel
+   </div>
+
+   <h1>
+    Your Trusted Family Medical Shop <span>in Cuttack</span>
+   </h1>
+
    <p class="hero-description">
-    Your trusted neighbourhood medical store. Genuine medicines,
-    healthcare essentials and convenient prescription ordering.
+    Quality healthcare products and genuine medicines for your family's
+    everyday needs. Experience convenient ordering, reliable service
+    and doorstep delivery from Trilax Healthcare.
    </p>
-   <div class="discount-line">
-    15% OFF Medicines • 10% OFF Insulin • 5% OFF Food, Surgical & OTC
-    <br>★ 1 Point = ₹1 Cash
+
+   <div class="discount-pills">
+    <span class="discount-pill">15% OFF Medicines</span>
+    <span class="discount-pill">10% OFF Insulin</span>
+    <span class="discount-pill">5% OFF Food, Surgical & OTC</span>
+    <span class="discount-pill highlight">★ 1 Point = ₹1 Cash</span>
    </div>
-   <div class="hero-search">
-    <input id="searchInput" type="search"
-      placeholder="Search medicine, brand or product..."
+
+   <div class="search-box">
+    <span class="search-icon">⌕</span>
+    <input
+      id="searchInput"
+      type="search"
+      placeholder="Search medicines, brands or healthcare products..."
       oninput="searchProducts()">
-    <button class="primary-btn" onclick="searchProducts()">Search</button>
+    <button class="search-button" onclick="searchProducts()">Search</button>
    </div>
-   <div class="trust-row">
-    <span>✓ Genuine Products</span>
-    <span>✓ Quick Delivery</span>
-    <span>✓ Customer Rewards</span>
+
+   <div class="trust-points">
+    <div class="trust-point">
+     <span class="check-icon">✓</span> Genuine Medicines
+    </div>
+    <div class="trust-point">
+     <span class="check-icon">✓</span> Convenient Ordering
+    </div>
+    <div class="trust-point">
+     <span class="check-icon">✓</span> Customer Rewards
+    </div>
    </div>
+
   </div>
+
+  <!-- DOCTOR CARD -->
 
   <div class="doctor-card">
-   <div class="doctor-icon">🩺</div>
-   <div class="doctor-label">ENT Specialist Consultation</div>
-   <h2>DR. SOUMYA RANJAN DAS</h2>
-   <p class="designation">Professor & HOD (ENT), IMS & SUM Hospital, BBSR</p>
-   <div class="timing">
-    <strong>Chamber Timings</strong><br>
-    Everyday: 7:30 PM – 8:30 PM<br>
-    Sunday: 8:30 AM – 11:30 AM
+
+   <div class="doctor-top">
+    <div class="doctor-icon">🩺</div>
+    <div>
+     <div class="doctor-label">Doctor Consultation</div>
+     <h2>DR. SOUMYA RANJAN DAS</h2>
+     <p class="doctor-designation">
+      Professor & HOD (ENT), IMS & SUM Hospital, BBSR
+     </p>
+    </div>
    </div>
-   <div class="form-grid">
+
+   <hr class="doctor-divider">
+
+   <div class="timing-box">
+    <div class="timing-title">CONSULTATION HOURS</div>
+    <div class="timing-text">
+     <strong>Everyday:</strong> 7:30 PM – 8:30 PM<br>
+     <strong>Sunday:</strong> 8:30 AM – 11:30 AM
+    </div>
+   </div>
+
+   <div class="booking-title">Book Your Appointment</div>
+
+   <div class="booking-grid">
     <input class="field" id="patientName" placeholder="Patient Name">
-    <input class="field" id="patientMobile" placeholder="Mobile Number" type="tel">
+    <input class="field" id="patientMobile" type="tel" placeholder="Mobile Number">
     <input class="field full" id="appointmentDate" type="date">
    </div>
-   <button class="primary-btn" onclick="bookAppointment()">
+
+   <button class="primary-btn booking-btn" onclick="bookAppointment()">
     Book Appointment on WhatsApp →
    </button>
+
   </div>
+
  </div>
 </section>
 
-<!-- PRESCRIPTION ORDER -->
-<section class="section">
+<!-- =================================
+     PRESCRIPTION ORDER
+================================= -->
+
+<section class="prescription-section">
  <div class="container">
-  <div class="rx-box">
-   <div class="rx-heading">
-    <h3>📋 Prescription Order</h3>
-    <span class="discount-tag">Easy WhatsApp Ordering</span>
+
+  <div class="prescription-box">
+
+   <div class="prescription-header">
+    <h3>📋 Order With Prescription</h3>
+    <span>Easy WhatsApp Ordering</span>
    </div>
-   <div class="rx-grid">
+
+   <div class="prescription-grid">
     <input id="rxName" placeholder="Customer Name">
-    <input id="rxPhone" type="tel" placeholder="Phone Number">
+    <input id="rxPhone" type="tel" placeholder="Mobile Number">
+
     <select id="deliveryType">
-     <option value="Inside Cuttack 60-Min Delivery">Inside Cuttack 60-Min Delivery</option>
-     <option value="Outside Cuttack Bus Parcel - Charge Extra">Outside Cuttack Bus Parcel - Charge Extra</option>
+     <option value="Inside Cuttack 60-Min Delivery">
+      Inside Cuttack - 60-Min Delivery
+     </option>
+     <option value="Outside Cuttack Bus Parcel - Charge Extra">
+      Outside Cuttack - Bus Parcel (Charge Extra)
+     </option>
     </select>
+
     <input id="rxAddress" placeholder="Address / Bus Stand">
-    <button class="primary-btn" onclick="sendPrescription()">📷 Send Rx Photo</button>
+
+    <button class="primary-btn" onclick="sendPrescription()">
+     📷 Send Rx Photo
+    </button>
    </div>
-   <p class="rx-note">Click the button to open WhatsApp. Attach your prescription photo in the WhatsApp chat.</p>
+
+   <p class="prescription-note">
+    Submit your details and attach your prescription photo in WhatsApp.
+   </p>
+
   </div>
+
  </div>
 </section>
 
-<!-- SHOP -->
-<section class="section" id="shop">
+<!-- =================================
+     PRODUCT SECTION
+================================= -->
+
+<section class="shop-section" id="shop">
  <div class="container">
+
   <div class="shop-heading">
    <div>
-    <h2 class="section-heading">Explore Our Healthcare Collection</h2>
-    <p class="section-sub">Find your healthcare essentials with convenient ordering.</p>
+    <h2 class="section-title">Shop Healthcare Products</h2>
+    <p class="section-description">
+     Explore our collection of medicines and everyday healthcare essentials.
+    </p>
    </div>
-   <span class="discount-tag">No online prices displayed</span>
+   <span class="catalog-label">Trusted Healthcare Partner</span>
   </div>
+
+  <!-- CATEGORY TABS -->
 
   <div class="category-tabs">
-   <button class="cat-tab active" data-category="all" onclick="filterCategory('all',this)">All Items</button>
-   <button class="cat-tab" data-category="medicine" onclick="filterCategory('medicine',this)">Medicines (15% OFF)</button>
-   <button class="cat-tab" data-category="insulin" onclick="filterCategory('insulin',this)">Insulin (10% OFF)</button>
-   <button class="cat-tab" data-category="food" onclick="filterCategory('food',this)">Food & Nutrition (5% OFF)</button>
-   <button class="cat-tab" data-category="surgical" onclick="filterCategory('surgical',this)">Surgical (5% OFF)</button>
-   <button class="cat-tab" data-category="otc" onclick="filterCategory('otc',this)">OTC & General (5% OFF)</button>
+
+   <button class="cat-tab active" onclick="filterCategory('all',this)">
+    All Items
+   </button>
+
+   <button class="cat-tab" onclick="filterCategory('medicine',this)">
+    Medicines • 15% OFF
+   </button>
+
+   <button class="cat-tab" onclick="filterCategory('insulin',this)">
+    Insulin • 10% OFF
+   </button>
+
+   <button class="cat-tab" onclick="filterCategory('food',this)">
+    Food & Nutrition • 5% OFF
+   </button>
+
+   <button class="cat-tab" onclick="filterCategory('surgical',this)">
+    Surgical • 5% OFF
+   </button>
+
+   <button class="cat-tab" onclick="filterCategory('otc',this)">
+    OTC & General • 5% OFF
+   </button>
+
   </div>
 
-  <div id="productGrid" class="product-grid">
-   <div class="loader">Loading healthcare products...</div>
+  <!-- PRODUCT GRID -->
+
+  <div class="product-grid" id="productGrid">
+   <div class="loading">Loading healthcare products...</div>
   </div>
 
-  <p id="productError" class="error-note hidden"></p>
+  <p id="productError" class="hidden" style="color:#b44;font-size:11px;margin-top:12px"></p>
 
   <div class="show-more-wrap">
-   <button id="showMore" class="pill hidden" onclick="showMoreProducts()">Show More Products ↓</button>
+   <button class="show-more-btn hidden" id="showMore" onclick="showMoreProducts()">
+    Show More Products ↓
+   </button>
   </div>
+
+  <!-- MEDICINE NOT FOUND -->
 
   <div class="not-found">
    <div>
     <h3>Can't Find Your Medicine?</h3>
-    <p>Send us the medicine name or prescription. Our team will assist you.</p>
+    <p>Send us the product name or prescription. Our team will help you.</p>
    </div>
-   <button class="primary-btn" onclick="requestMedicine()">Request on WhatsApp →</button>
+   <button class="primary-btn" onclick="requestMedicine()">
+    Request on WhatsApp →
+   </button>
   </div>
 
+  <!-- LOYALTY POLICY -->
+
   <div class="policy">
-   <h3>★ Trilax Healthcare Loyalty Points Policy</h3>
+   <h3>★ Trilax Healthcare Loyalty Rewards</h3>
+
    <p>
-    <strong>English:</strong> Earn loyalty points on eligible purchases.
-    1 Point = ₹1 redemption value. Points redemption is subject to
-    verification, available balance and applicable purchase conditions.
-    Points cannot be exchanged for cash.
+    <strong>English:</strong>
+    Earn loyalty points on eligible purchases. 1 Point = ₹1 redemption
+    value. Redemption is subject to available balance, verification
+    and applicable store conditions. Points are not directly exchangeable
+    for cash.
    </p>
+
    <p style="margin-top:8px">
-    <strong>ଓଡ଼ିଆ:</strong> ଯୋଗ୍ୟ କ୍ରୟ ଉପରେ ଆପଣ ଲୟାଲଟି ପଏଣ୍ଟ ପାଇପାରିବେ।
-    ୧ ପଏଣ୍ଟ = ₹୧ ରିଡିମ୍ ମୂଲ୍ୟ। ପଏଣ୍ଟ ବ୍ୟବହାର ପାଇଁ ଉପଲବ୍ଧ
-    ବାଲାନ୍ସ ଏବଂ ଷ୍ଟୋରର ନିୟମ ଲାଗୁ ହେବ।
+    <strong>ଓଡ଼ିଆ:</strong>
+    ଯୋଗ୍ୟ କ୍ରୟ ଉପରେ ଆପଣ ଲୟାଲଟି ପଏଣ୍ଟ ପାଇପାରିବେ।
+    ୧ ପଏଣ୍ଟ = ₹୧ ରିଡିମ୍ ମୂଲ୍ୟ। ପଏଣ୍ଟ ବ୍ୟବହାର ପାଇଁ
+    ଉପଲବ୍ଧ ବାଲାନ୍ସ ଏବଂ ଷ୍ଟୋରର ନିୟମ ଲାଗୁ ହେବ।
    </p>
   </div>
+
  </div>
 </section>
 
-<!-- FOOTER -->
-<footer>
+<!-- =================================
+     FOOTER
+================================= -->
+
+<footer class="footer">
  <div class="container">
+
   <div class="footer-grid">
+
    <div>
     <h3>TRILAX HEALTHCARE</h3>
     <p>Your family medical shop.</p>
     <p>Rajendra Nagar, Cuttack, Odisha</p>
-    <p>Genuine Medicines • Healthcare • Pharmacy</p>
+    <p>Genuine Medicines • Healthcare Essentials</p>
    </div>
+
    <div>
-    <h3>Quick Links</h3>
-    <p><a href="#shop">Shop Products</a></p>
-    <p><a href="javascript:openCart()">My Cart</a></p>
-    <p><a href="javascript:openPoints()">My Loyalty Points</a></p>
-    <p><a href="javascript:openTrack()">Track Order</a></p>
+    <h3>Customer Services</h3>
+    <a href="#shop">Shop Products</a>
+    <a href="javascript:openCart()">My Cart</a>
+    <a href="javascript:openPoints()">My Loyalty Points</a>
+    <a href="javascript:openTrack()">Track Order</a>
    </div>
+
    <div>
-    <h3>Contact Us</h3>
+    <h3>Contact Information</h3>
     <p>WhatsApp: +91 7381987345</p>
-    <p>Location: Rajendra Nagar, Cuttack</p>
+    <p>Rajendra Nagar, Cuttack</p>
     <p>GSTIN: 21AASFT0546Q1ZN</p>
    </div>
+
   </div>
+
   <div class="footer-bottom">
    © <span id="year"></span> TRILAX HEALTHCARE. All Rights Reserved.
-   <br>Designed for your family's healthcare needs.
   </div>
+
  </div>
 </footer>
 
-<!-- MOBILE NAV -->
+<!-- =================================
+     MOBILE NAVIGATION
+================================= -->
+
 <nav class="mobile-nav">
- <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>⌂</span>Home</button>
- <button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})"><span>▦</span>Shop</button>
- <button onclick="openCart()"><span>🛒</span>Cart</button>
- <button onclick="openPoints()"><span>★</span>Points</button>
- <button onclick="openTrack()"><span>📦</span>Track</button>
+ <button onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <span>⌂</span>Home
+ </button>
+ <button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">
+  <span>▦</span>Shop
+ </button>
+ <button onclick="openCart()">
+  <span>🛒</span>Cart
+ </button>
+ <button onclick="openPoints()">
+  <span>★</span>Points
+ </button>
+ <button onclick="openTrack()">
+  <span>📦</span>Track
+ </button>
 </nav>
 
-<!-- WELCOME MODAL -->
+<!-- =================================
+     WELCOME MODAL
+================================= -->
+
 <div class="modal" id="welcomeModal">
- <div class="modal-card welcome">
-  <svg class="welcome-logo" viewBox="0 0 100 100">
-   <circle cx="50" cy="50" r="49" fill="#1b5e20"/>
-   <path d="M24 27H76V37H57V74H44V37H24Z" fill="white"/>
-   <path d="M65 49 C80 49 80 67 68 69 C59 71 53 64 55 58"
-    stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
-  </svg>
+ <div class="modal-card welcome-modal">
+
+  <button class="modal-close" onclick="closeModal('welcomeModal')">×</button>
+
+  <img src="logo.png" alt="TRILAX HEALTHCARE">
+
   <div class="odia">
    ଆପଣଙ୍କ ଉତ୍ତମ ସ୍ୱାସ୍ଥ୍ୟର ସାଥୀ —
    Trilax Healthcare ପୋର୍ଟାଲ୍‌କୁ ହାର୍ଦ୍ଦିକ ସ୍ୱାଗତ!
   </div>
+
   <p>Your trusted family medical shop, Rajendra Nagar, Cuttack.</p>
+
   <button class="primary-btn" style="width:100%" onclick="closeModal('welcomeModal')">
-   Continue to Store →
+   Explore Healthcare Products →
   </button>
+
  </div>
 </div>
 
-<!-- CART MODAL -->
+<!-- =================================
+     CART MODAL
+================================= -->
+
 <div class="modal" id="cartModal">
  <div class="modal-card">
+
   <button class="modal-close" onclick="closeModal('cartModal')">×</button>
+
   <h2>🛒 Your Shopping Cart</h2>
   <p class="modal-sub">Review your selected healthcare products.</p>
 
@@ -662,13 +1518,21 @@ footer p,footer a{font-size:12px;color:#c4d9c7;line-height:2}
 
   <div class="option-box">
    <strong>Delivery Preference</strong>
-   <label><input type="radio" name="cartDelivery" value="Inside Cuttack 60-Min Delivery" checked> Inside Cuttack – 60-Min Delivery</label>
-   <label><input type="radio" name="cartDelivery" value="Outside Cuttack Bus Parcel - Charge Extra"> Outside Cuttack – Bus Parcel (Charge Extra)</label>
+
+   <label>
+    <input type="radio" name="cartDelivery" value="Inside Cuttack 60-Min Delivery" checked>
+    Inside Cuttack - 60-Min Delivery
+   </label>
+
+   <label>
+    <input type="radio" name="cartDelivery" value="Outside Cuttack Bus Parcel - Charge Extra">
+    Outside Cuttack - Bus Parcel (Charge Extra)
+   </label>
   </div>
 
-  <input class="modal-input" id="cartCustomer" placeholder="Customer Name">
-  <input class="modal-input" id="cartPhone" placeholder="Mobile Number" type="tel">
-  <input class="modal-input" id="cartAddress" placeholder="Full Address / Bus Stand">
+  <input id="cartCustomer" class="modal-input" placeholder="Customer Name">
+  <input id="cartPhone" class="modal-input" placeholder="Mobile Number" type="tel">
+  <input id="cartAddress" class="modal-input" placeholder="Full Delivery Address / Bus Stand">
 
   <div class="option-box">
    <label>
@@ -678,14 +1542,22 @@ footer p,footer a{font-size:12px;color:#c4d9c7;line-height:2}
   </div>
 
   <div class="option-box">
-   <strong>Payment Preference</strong>
-   <label><input type="radio" name="payment" value="Cash on Delivery" checked> Cash on Delivery (COD)</label>
-   <label><input type="radio" name="payment" value="Federal Bank UPI"> Federal Bank UPI</label>
+   <strong>Payment Method</strong>
+
+   <label>
+    <input type="radio" name="payment" value="Cash on Delivery" checked>
+    Cash on Delivery (COD)
+   </label>
+
+   <label>
+    <input type="radio" name="payment" value="Federal Bank UPI">
+    Federal Bank UPI
+   </label>
   </div>
 
   <div class="total-note">
-   Product prices, discounts, final payable amount and delivery charges
-   will be confirmed by our team on WhatsApp before order confirmation.
+   Product prices, applicable discounts, final payable amount and delivery
+   charges will be confirmed by our team before order confirmation.
   </div>
 
   <button class="primary-btn" style="width:100%" onclick="checkout()">
@@ -694,48 +1566,77 @@ footer p,footer a{font-size:12px;color:#c4d9c7;line-height:2}
 
   <div class="upi-box">
    <strong>Federal Bank UPI Payment</strong>
-   <p>Scan the QR code using your UPI app.</p>
+   <p>Scan the QR using your UPI application.</p>
    <img id="upiQR" alt="Federal Bank UPI QR Code">
-   <p><strong>trilaxhealth42ms@fbl</strong></p>
-   <p>Verify the final amount with the store before payment.</p>
+   <strong>trilaxhealth42ms@fbl</strong>
+   <p>Verify the payee and final amount before payment.</p>
   </div>
+
  </div>
 </div>
 
-<!-- POINTS MODAL -->
+<!-- =================================
+     LOYALTY POINTS MODAL
+================================= -->
+
 <div class="modal" id="pointsModal">
  <div class="modal-card">
+
   <button class="modal-close" onclick="closeModal('pointsModal')">×</button>
+
   <h2>★ My Loyalty Points</h2>
-  <p class="modal-sub">Check your available rewards balance.</p>
-  <input id="pointsPhone" class="modal-input" type="tel" placeholder="Enter registered mobile number">
-  <button class="primary-btn" style="width:100%" onclick="fetchPoints()">Check My Points</button>
+  <p class="modal-sub">Check your available customer rewards balance.</p>
+
+  <input id="pointsPhone" class="modal-input" type="tel" placeholder="Registered Mobile Number">
+
+  <button class="primary-btn" style="width:100%" onclick="fetchPoints()">
+   Check My Points
+  </button>
+
   <div id="pointsResult"></div>
+
  </div>
 </div>
 
-<!-- TRACK MODAL -->
+<!-- =================================
+     ORDER TRACKING MODAL
+================================= -->
+
 <div class="modal" id="trackModal">
  <div class="modal-card">
+
   <button class="modal-close" onclick="closeModal('trackModal')">×</button>
+
   <h2>📦 Live Order Tracking</h2>
   <p class="modal-sub">Enter your registered mobile number to check order updates.</p>
-  <input id="trackPhone" class="modal-input" type="tel" placeholder="Enter mobile number">
-  <button class="primary-btn" style="width:100%" onclick="fetchTracking()">Track My Order</button>
+
+  <input id="trackPhone" class="modal-input" type="tel" placeholder="Registered Mobile Number">
+
+  <button class="primary-btn" style="width:100%" onclick="fetchTracking()">
+   Track My Order
+  </button>
+
   <div id="trackResult"></div>
+
  </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
+<!-- =================================
+     JAVASCRIPT
+================================= -->
+
 <script>
-/* ==========================================
-   TRILAX HEALTHCARE - STORE CONFIGURATION
-========================================== */
+
+/* CONFIGURATION */
 
 const WHATSAPP = "917381987345";
 
-const API = "https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
+const API_BASE =
+"https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
+
+const PRODUCTS_URL = API_BASE + "?action=products";
 
 const UPI_ID = "trilaxhealth42ms@fbl";
 
@@ -746,16 +1647,20 @@ let selectedCategory = "all";
 let visibleCount = 16;
 let customerPoints = 0;
 
-document.getElementById("year").textContent = new Date().getFullYear();
+const $ = id => document.getElementById(id);
+
+$("year").textContent = new Date().getFullYear();
 
 /* HELPERS */
 
-function $(id){return document.getElementById(id)}
-
 function safe(value){
- return String(value ?? "").replace(/[&<>"']/g,function(c){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
- });
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[c]);
 }
 
 function showToast(message){
@@ -763,11 +1668,18 @@ function showToast(message){
  el.textContent=message;
  el.classList.add("show");
  clearTimeout(window.toastTimer);
- window.toastTimer=setTimeout(()=>el.classList.remove("show"),3000);
+ window.toastTimer=setTimeout(()=>{
+  el.classList.remove("show");
+ },3000);
 }
 
-function openModal(id){$(id).classList.add("show")}
-function closeModal(id){$(id).classList.remove("show")}
+function openModal(id){
+ $(id).classList.add("show");
+}
+
+function closeModal(id){
+ $(id).classList.remove("show");
+}
 
 document.querySelectorAll(".modal").forEach(modal=>{
  modal.addEventListener("click",e=>{
@@ -775,229 +1687,293 @@ document.querySelectorAll(".modal").forEach(modal=>{
  });
 });
 
+function whatsapp(message){
+ window.open(
+  "https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message),
+  "_blank"
+ );
+}
+
 /* WELCOME */
 
 window.addEventListener("load",()=>{
  if(!sessionStorage.getItem("trilaxWelcome")){
-  setTimeout(()=>openModal("welcomeModal"),500);
+  setTimeout(()=>openModal("welcomeModal"),650);
   sessionStorage.setItem("trilaxWelcome","1");
  }
 });
 
 $("appointmentDate").min=new Date().toISOString().split("T")[0];
 
-/* WHATSAPP */
-
-function whatsapp(message){
- const url="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message);
- window.open(url,"_blank");
-}
+/* APPOINTMENT */
 
 function bookAppointment(){
+
  const name=$("patientName").value.trim();
  const phone=$("patientMobile").value.trim();
  const date=$("appointmentDate").value;
 
  if(!name||!phone||!date){
-  showToast("Please enter patient name, mobile and appointment date.");
+  showToast("Please complete all appointment details.");
   return;
  }
+
  if(!/^[0-9+\s-]{10,15}$/.test(phone)){
   showToast("Please enter a valid mobile number.");
   return;
  }
 
  whatsapp(
-  "TRILAX HEALTHCARE - ENT APPOINTMENT REQUEST\n\n"+
+  "TRILAX HEALTHCARE - APPOINTMENT REQUEST\n\n"+
   "Doctor: Dr. Soumya Ranjan Das\n"+
-  "Patient Name: "+name+"\n"+
+  "Patient: "+name+"\n"+
   "Mobile: "+phone+"\n"+
   "Preferred Date: "+date+"\n\n"+
   "Please confirm appointment availability."
  );
 }
 
+/* PRESCRIPTION */
+
 function sendPrescription(){
+
  const name=$("rxName").value.trim();
  const phone=$("rxPhone").value.trim();
  const delivery=$("deliveryType").value;
  const address=$("rxAddress").value.trim();
 
  if(!name||!phone){
-  showToast("Please enter customer name and mobile number.");
+  showToast("Please enter your name and mobile number.");
+  return;
+ }
+
+ if(!/^[0-9+\s-]{10,15}$/.test(phone)){
+  showToast("Please enter a valid mobile number.");
   return;
  }
 
  whatsapp(
   "TRILAX HEALTHCARE - PRESCRIPTION ORDER\n\n"+
-  "Name: "+name+"\n"+
+  "Customer: "+name+"\n"+
   "Phone: "+phone+"\n"+
   "Delivery: "+delivery+"\n"+
-  "Address / Bus Stand: "+address+
-  "\n\nI am attaching my prescription photo. Please check availability and confirm."
+  "Address / Bus Stand: "+address+"\n\n"+
+  "I am attaching my prescription photo. Please check availability."
  );
 }
 
+/* MEDICINE REQUEST */
+
 function requestMedicine(){
- const medicine=prompt("Enter the medicine or product name:");
+
+ const medicine=prompt("Enter medicine or product name:");
+
  if(!medicine||!medicine.trim())return;
+
  whatsapp(
-  "TRILAX HEALTHCARE - MEDICINE NOT FOUND REQUEST\n\n"+
-  "Medicine/Product: "+medicine.trim()+
-  "\n\nPlease check availability and let me know."
+  "TRILAX HEALTHCARE - MEDICINE REQUEST\n\n"+
+  "Product: "+medicine.trim()+
+  "\n\nPlease check availability and inform me."
  );
 }
 
 /* PRODUCT API */
 
 function normalizeProduct(p){
+
  return {
   id:String(p.id??p.productId??p.ID??p.sku??p.name??p.Name??Math.random()),
   name:String(p.name??p.Name??p.productName??p["Product Name"]??p.medicine??"Unnamed Product"),
-  pack:String(p.packSize??p.pack??p.Pack??p["Pack Size"]??p.size??"Pack size not specified"),
+  pack:String(p.packSize??p.pack??p.Pack??p["Pack Size"]??p.size??"Not specified"),
   category:String(p.category??p.Category??p.type??"Medicines"),
   stock:Number(p.stock??p.Stock??p.quantity??p.qty??0),
   raw:p
  };
 }
 
-function stockInfo(stock){
- if(stock<=0)return {text:"Out of Stock",cls:"out"};
- if(stock<=5)return {text:"Only "+stock+" Left!",cls:"low"};
- return {text:"In Stock",cls:""};
-}
-
 function categoryType(category){
- const c=category.toLowerCase();
+
+ const c=String(category).toLowerCase();
+
  if(c.includes("insulin"))return "insulin";
- if(c.includes("food")||c.includes("nutrition")||c.includes("protein"))return "food";
+
+ if(c.includes("food")||c.includes("nutrition")||c.includes("protein"))
+  return "food";
+
  if(c.includes("surgical"))return "surgical";
- if(c.includes("otc")||c.includes("general"))return "otc";
+
+ if(c.includes("otc")||c.includes("general"))
+  return "otc";
+
  return "medicine";
 }
 
-function discount(category){
- const c=categoryType(category);
- return c==="insulin"?"10% OFF":c==="medicine"?"15% OFF":"5% OFF";
+function stockInfo(stock){
+
+ if(stock<=0)return {text:"Out of Stock",cls:"out"};
+
+ if(stock<=5)return {text:"Only "+stock+" Left!",cls:"low"};
+
+ return {text:"In Stock",cls:""};
 }
 
+function discount(category){
+
+ const type=categoryType(category);
+
+ if(type==="insulin")return "10% OFF";
+
+ if(type==="medicine")return "15% OFF";
+
+ return "5% OFF";
+}
+
+/* LOAD PRODUCTS */
+
 async function loadProducts(){
- $("productGrid").innerHTML='<div class="loader">Loading healthcare products...</div>';
+
+ $("productGrid").innerHTML=
+ '<div class="loading">Loading healthcare products...</div>';
 
  try{
-  const response=await fetch(API+"?action=products",{method:"GET"});
-  if(!response.ok)throw new Error("Product service unavailable");
+
+  const response=await fetch(PRODUCTS_URL);
+
+  if(!response.ok)throw new Error("Product API unavailable");
 
   const data=await response.json();
 
-  let list=Array.isArray(data)?data:
-    (data.products||data.data||data.items||[]);
+  const list=Array.isArray(data)
+   ?data
+   :(data.products||data.data||data.items||[]);
 
-  if(!Array.isArray(list))throw new Error("Invalid product data");
+  if(!Array.isArray(list)){
+   throw new Error("Invalid product response");
+  }
 
   products=list.map(normalizeProduct);
   filteredProducts=products;
+
+  $("productError").classList.add("hidden");
+
   renderProducts();
 
  }catch(error){
+
   $("productGrid").innerHTML=
-   '<div class="empty-state">Unable to load products right now.<br>Please contact us on WhatsApp for assistance.</div>';
+   '<div class="empty-state">Unable to load products right now.<br>Please contact Trilax Healthcare on WhatsApp.</div>';
+
   $("productError").textContent=
-   "Product connection error. Check your Google Apps Script deployment and API response.";
+   "Product connection issue. Please verify the Google Apps Script API deployment.";
+
   $("productError").classList.remove("hidden");
  }
 }
 
-/* PRODUCT RENDERING */
+/* PRODUCT GRID */
 
 function renderProducts(){
+
  const grid=$("productGrid");
+
  const list=filteredProducts.slice(0,visibleCount);
 
  if(!list.length){
-  grid.innerHTML='<div class="empty-state">No matching products found.<br>Try another search or request your medicine on WhatsApp.</div>';
+
+  grid.innerHTML=
+   '<div class="empty-state">No matching products found.<br>Try another search or request your medicine.</div>';
+
   $("showMore").classList.add("hidden");
+
   return;
  }
 
  grid.innerHTML=list.map(p=>{
+
   const stock=stockInfo(p.stock);
   const out=p.stock<=0;
   const already=cart.find(x=>x.id===p.id);
-  const cat=categoryType(p.category);
 
   return `
    <article class="product-card">
-    <div class="product-symbol">💊</div>
+
+    <div class="product-icon">💊</div>
+
     <div class="product-name">${safe(p.name)}</div>
+
     <div class="product-meta">
-     Pack: ${safe(p.pack)}<br>
-     Category: ${safe(p.category)}
+     <strong>Pack:</strong> ${safe(p.pack)}<br>
+     <strong>Category:</strong> ${safe(p.category)}
     </div>
-    <div class="product-bottom">
-     <span class="stock ${stock.cls}">${stock.text}</span>
-     <span class="discount-tag">${discount(p.category)}</span>
+
+    <div class="product-badges">
+     <span class="stock-badge ${stock.cls}">
+      ${safe(stock.text)}
+     </span>
+
+     <span class="discount-badge">
+      ${discount(p.category)}
+     </span>
     </div>
-    <button class="add-btn" ${out?"disabled":""}
-      onclick="addToCart('${safe(p.id).replace(/'/g,"\\'")}')">
-      ${out?"Request on WhatsApp":already?"Added ✓":"+ Add to Order"}
+
+    <button
+     class="add-btn"
+     ${out?"disabled":""}
+     onclick="addToCart('${safe(p.id).replace(/'/g,"\\'")}')">
+
+     ${out?"Request on WhatsApp":already?"Added ✓":"+ Add to Order"}
+
     </button>
+
    </article>
   `;
+
  }).join("");
 
- $("showMore").classList.toggle("hidden",visibleCount>=filteredProducts.length);
+ $("showMore").classList.toggle(
+  "hidden",
+  visibleCount>=filteredProducts.length
+ );
 }
 
-function addToCart(id){
- const product=products.find(p=>p.id===id);
- if(!product)return;
-
- if(product.stock<=0){
-  whatsapp("TRILAX HEALTHCARE - STOCK REQUEST\nProduct: "+product.name+
-   "\nPlease notify me when available.");
-  return;
- }
-
- const existing=cart.find(p=>p.id===id);
- if(existing){
-  if(existing.qty>=product.stock){
-   showToast("Available stock limit reached.");
-   return;
-  }
-  existing.qty++;
- }else{
-  cart.push({...product,qty:1});
- }
-
- updateCart();
- renderProducts();
- showToast("Added to your order!");
-}
+/* SEARCH */
 
 function searchProducts(){
- const query=$("searchInput").value.toLowerCase().trim();
+
  applyFilters();
- if(query){
-  document.getElementById("shop").scrollIntoView({behavior:"smooth"});
+
+ if($("searchInput").value.trim()){
+  $("shop").scrollIntoView({behavior:"smooth"});
  }
 }
 
+/* CATEGORY FILTER */
+
 function filterCategory(category,button){
+
  selectedCategory=category;
- document.querySelectorAll(".cat-tab").forEach(b=>b.classList.remove("active"));
+
+ document.querySelectorAll(".cat-tab").forEach(tab=>{
+  tab.classList.remove("active");
+ });
+
  button.classList.add("active");
+
  applyFilters();
 }
 
 function applyFilters(){
+
  const query=$("searchInput").value.toLowerCase().trim();
 
  filteredProducts=products.filter(p=>{
-  const matchesCategory=selectedCategory==="all"||
+
+  const matchesCategory=
+   selectedCategory==="all"||
    categoryType(p.category)===selectedCategory;
 
-  const matchesSearch=!query||
+  const matchesSearch=
+   !query||
    p.name.toLowerCase().includes(query)||
    p.category.toLowerCase().includes(query)||
    p.pack.toLowerCase().includes(query);
@@ -1006,57 +1982,125 @@ function applyFilters(){
  });
 
  visibleCount=16;
+
  renderProducts();
 }
 
 function showMoreProducts(){
+
  visibleCount+=16;
+
  renderProducts();
 }
 
 /* CART */
 
 function updateCart(){
+
  const count=cart.reduce((sum,p)=>sum+p.qty,0);
+
  $("cartCount").textContent=count;
 }
 
+function addToCart(id){
+
+ const product=products.find(p=>p.id===id);
+
+ if(!product)return;
+
+ if(product.stock<=0){
+
+  whatsapp(
+   "TRILAX HEALTHCARE - STOCK REQUEST\n"+
+   "Product: "+product.name+
+   "\nPlease inform me when available."
+  );
+
+  return;
+ }
+
+ const existing=cart.find(p=>p.id===id);
+
+ if(existing){
+
+  if(existing.qty>=product.stock){
+   showToast("Available stock limit reached.");
+   return;
+  }
+
+  existing.qty++;
+
+ }else{
+
+  cart.push({...product,qty:1});
+
+ }
+
+ updateCart();
+ renderProducts();
+
+ showToast("Product added to your order.");
+}
+
 function openCart(){
+
  renderCart();
+
  openModal("cartModal");
 }
 
 function renderCart(){
+
  const container=$("cartItems");
 
  if(!cart.length){
-  container.innerHTML='<div class="empty-state">Your cart is empty.<br>Explore our products and add items to your order.</div>';
- }else{
-  container.innerHTML=cart.map(p=>`
-   <div class="cart-item">
-    <div>
-     <strong>${safe(p.name)}</strong><br>
-     <small>${safe(p.pack)} • ${safe(p.category)}</small>
-    </div>
-    <div class="quantity">
-     <button onclick="changeQty('${safe(p.id)}',-1)">−</button>
-     <strong>${p.qty}</strong>
-     <button onclick="changeQty('${safe(p.id)}',1)">+</button>
-    </div>
-   </div>
-  `).join("");
+
+  container.innerHTML=
+   '<div class="empty-state">Your cart is empty.<br>Explore our healthcare products.</div>';
+
+  return;
  }
+
+ container.innerHTML=cart.map(p=>`
+
+  <div class="cart-item">
+
+   <div>
+    <strong>${safe(p.name)}</strong><br>
+    <small>${safe(p.pack)} • ${safe(p.category)}</small>
+   </div>
+
+   <div class="quantity">
+
+    <button onclick="changeQty('${safe(p.id)}',-1)">−</button>
+
+    <strong>${p.qty}</strong>
+
+    <button onclick="changeQty('${safe(p.id)}',1)">+</button>
+
+   </div>
+
+  </div>
+
+ `).join("");
 }
 
 function changeQty(id,delta){
+
  const item=cart.find(p=>p.id===id);
+
  if(!item)return;
 
  item.qty+=delta;
+
  if(item.qty<=0){
+
   cart=cart.filter(p=>p.id!==id);
+
  }else if(item.qty>item.stock){
+
   item.qty=item.stock;
+
   showToast("Available stock limit reached.");
  }
 
@@ -1065,17 +2109,25 @@ function changeQty(id,delta){
  renderProducts();
 }
 
+/* CHECKOUT */
+
 function checkout(){
+
  if(!cart.length){
-  showToast("Please add products to your cart first.");
+  showToast("Your cart is empty.");
   return;
  }
 
  const name=$("cartCustomer").value.trim();
  const phone=$("cartPhone").value.trim();
  const address=$("cartAddress").value.trim();
- const delivery=document.querySelector('input[name="cartDelivery"]:checked').value;
- const payment=document.querySelector('input[name="payment"]:checked').value;
+
+ const delivery=
+  document.querySelector('input[name="cartDelivery"]:checked').value;
+
+ const payment=
+  document.querySelector('input[name="payment"]:checked').value;
+
  const redeem=$("redeemPoints").checked;
 
  if(!name||!phone||!address){
@@ -1094,19 +2146,22 @@ function checkout(){
   "Phone: "+phone+"\n"+
   "Delivery: "+delivery+"\n"+
   "Address: "+address+"\n"+
-  "Payment Preference: "+payment+"\n"+
-  "Loyalty Points Redemption Requested: "+(redeem?"YES":"NO")+
+  "Payment: "+payment+"\n"+
+  "Points Redemption Requested: "+(redeem?"YES":"NO")+
   "\n\nORDER ITEMS:\n";
 
  cart.forEach((p,i)=>{
-  message+=(i+1)+". "+p.name+
-   " | "+p.pack+
+
+  message+=
+   (i+1)+". "+p.name+
+   " | Pack: "+p.pack+
    " | Quantity: "+p.qty+"\n";
+
  });
 
  message+=
   "\nPlease confirm product availability, applicable discounts, "+
-  "final payable amount, delivery charges and eligible points redemption.";
+  "final payable amount and delivery charges.";
 
  if(payment==="Federal Bank UPI"){
   message+="\nUPI ID: "+UPI_ID;
@@ -1117,7 +2172,8 @@ function checkout(){
 
 /* UPI QR */
 
-const upiLink="upi://pay?pa="+encodeURIComponent(UPI_ID)+
+const upiLink=
+ "upi://pay?pa="+encodeURIComponent(UPI_ID)+
  "&pn="+encodeURIComponent("TRILAX HEALTHCARE")+
  "&cu=INR";
 
@@ -1125,15 +2181,18 @@ $("upiQR").src=
  "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data="+
  encodeURIComponent(upiLink);
 
-/* POINTS */
+/* LOYALTY POINTS */
 
 function openPoints(){
- $("pointsResult").innerHTML="";
+
  $("pointsPhone").value="";
+ $("pointsResult").innerHTML="";
+
  openModal("pointsModal");
 }
 
 async function fetchPoints(){
+
  const phone=$("pointsPhone").value.trim();
 
  if(!/^[0-9+\s-]{10,15}$/.test(phone)){
@@ -1141,46 +2200,70 @@ async function fetchPoints(){
   return;
  }
 
- $("pointsResult").innerHTML='<div class="loader">Checking your points...</div>';
+ $("pointsResult").innerHTML=
+  '<div class="loading">Checking your loyalty points...</div>';
 
  try{
-  const response=await fetch(API+"?action=points&phone="+encodeURIComponent(phone));
+
+  const response=await fetch(
+   API_BASE+"?action=points&phone="+encodeURIComponent(phone)
+  );
+
   if(!response.ok)throw new Error("Points service unavailable");
 
   const data=await response.json();
 
   if(data.success===false||data.error){
-   throw new Error(data.message||data.error||"Unable to retrieve points.");
+   throw new Error(data.message||"Unable to retrieve points");
   }
 
-  const points=Number(data.points??data.balance??data.availablePoints??data.data?.points??0);
+  const points=Number(
+   data.points??
+   data.balance??
+   data.availablePoints??
+   data.data?.points??0
+  );
 
   customerPoints=points;
 
   $("pointsResult").innerHTML=`
+
    <div class="result-box">
+
     <strong>★ Your Loyalty Balance</strong><br>
-    Available Points: <strong>${safe(points)}</strong><br>
-    Redemption Value: <strong>₹${safe(points)}</strong><br>
+
+    Available Points:
+    <strong>${safe(points)}</strong><br>
+
+    Redemption Value:
+    <strong>₹${safe(points)}</strong><br>
+
     <small>1 Point = ₹1, subject to applicable redemption conditions.</small>
+
    </div>
+
   `;
 
  }catch(error){
+
   $("pointsResult").innerHTML=
    '<div class="result-box">Unable to retrieve your points. Please contact our WhatsApp support team.</div>';
+
  }
 }
 
-/* TRACKING */
+/* ORDER TRACKING */
 
 function openTrack(){
- $("trackResult").innerHTML="";
+
  $("trackPhone").value="";
+ $("trackResult").innerHTML="";
+
  openModal("trackModal");
 }
 
 async function fetchTracking(){
+
  const phone=$("trackPhone").value.trim();
 
  if(!/^[0-9+\s-]{10,15}$/.test(phone)){
@@ -1188,38 +2271,59 @@ async function fetchTracking(){
   return;
  }
 
- $("trackResult").innerHTML='<div class="loader">Fetching your order status...</div>';
+ $("trackResult").innerHTML=
+  '<div class="loading">Fetching your order status...</div>';
 
  try{
-  const response=await fetch(API+"?action=track&phone="+encodeURIComponent(phone));
+
+  const response=await fetch(
+   API_BASE+"?action=track&phone="+encodeURIComponent(phone)
+  );
+
   if(!response.ok)throw new Error("Tracking service unavailable");
 
   const data=await response.json();
 
   if(data.success===false||data.error){
-   throw new Error(data.message||"No tracking information.");
+   throw new Error(data.message||"No tracking information");
   }
 
-  const orders=Array.isArray(data)?data:
-   (data.orders||data.data||[data]);
+  const orders=Array.isArray(data)
+   ?data
+   :(data.orders||data.data||[data]);
 
   if(!orders.length){
-   $("trackResult").innerHTML='<div class="result-box">No orders found for this mobile number.</div>';
+
+   $("trackResult").innerHTML=
+    '<div class="result-box">No orders found for this mobile number.</div>';
+
    return;
   }
 
   $("trackResult").innerHTML=orders.map(order=>`
+
    <div class="result-box">
+
     <strong>Order: ${safe(order.orderId??order.id??order.OrderID??"N/A")}</strong><br>
-    Status: <strong>${safe(order.status??order.Status??"Processing")}</strong><br>
-    Date: ${safe(order.date??order.orderDate??"N/A")}<br>
-    Delivery: ${safe(order.delivery??order.deliveryStatus??"Contact store for updates")}
+
+    Status:
+    <strong>${safe(order.status??order.Status??"Processing")}</strong><br>
+
+    Date:
+    ${safe(order.date??order.orderDate??"N/A")}<br>
+
+    Delivery:
+    ${safe(order.delivery??order.deliveryStatus??"Contact store for updates")}
+
    </div>
+
   `).join("");
 
  }catch(error){
+
   $("trackResult").innerHTML=
-   '<div class="result-box">Unable to retrieve live tracking information. Please contact us on WhatsApp for an update.</div>';
+   '<div class="result-box">Unable to retrieve live tracking information. Please contact us on WhatsApp.</div>';
+
  }
 }
 
@@ -1229,5 +2333,6 @@ loadProducts();
 updateCart();
 
 </script>
+
 </body>
 </html>
