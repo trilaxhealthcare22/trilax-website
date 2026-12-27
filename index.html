@@ -245,93 +245,131 @@ footer{background:#143d17;color:#e5e7eb;text-align:center;padding:22px 5%;margin
 const API="https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
 const WA="917381987345",UPI="trilaxhealth42ms@fbl";
 let allP=[],filtP=[],lim=40,curCat="All",cart=[];
-window.addEventListener("load",()=>{if(!sessionStorage.getItem("tw"))document.getElementById("welcomeModal").style.display="flex";loadP()});
-function closeWelcome(){sessionStorage.setItem("tw","1");document.getElementById("welcomeModal").style.display="none"}
-function openModal(id){document.getElementById(id).style.display="flex"}
-function closeModal(id){document.getElementById(id).style.display="none"}
-function offLbl(c){return c==="Medicine"?"15% OFF on Bill":c==="Insulin"?"10% OFF on Bill":"5% OFF on Bill"}
-async function loadP(){
-try{const r=await fetch(API+"?action=products"),d=await r.json();if(Array.isArray(d)&&d.length)allP=d}catch(e){}
-document.getElementById("loadMsg").style.display="none";filterMed();
-}
-function setCat(c,el){curCat=c;document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));el.classList.add("active");lim=40;filterMed()}
-function filterMed(){
-const q=document.getElementById("sInput").value.toLowerCase().trim();
-filtP=allP.filter(p=>(curCat==="All"||p.category.toLowerCase()===curCat.toLowerCase())&&(!q||p.name.toLowerCase().includes(q)||(p.pack&&p.pack.toLowerCase().includes(q))));
-renderGrid();
-}
-function loadMore(){lim+=40;renderGrid()}
-function renderGrid(){
-const g=document.getElementById("mGrid"),b=document.getElementById("moreBtn");g.innerHTML="";
-if(!filtP.length){
-const v=document.getElementById("sInput").value;document.getElementById("reqMed").value=v;
-g.innerHTML='<div class="card full" style="text-align:center"><p style="font-weight:700;color:#b45309">"'+v+'" is not in our current stock list.</p><p style="font-size:.88rem;margin-top:4px">Use the <b>Request Medicine</b> box below to order via WhatsApp!</p></div>';
-b.style.display="none";return;
-}
-filtP.slice(0,lim).forEach(p=>{
-const sn=p.name.replace(/'/g,"\\'");
-let bdg='<span class="bdg b-in">● In Stock</span>',btn='<div class="btn-add" onclick="addCart(\''+sn+'\',\''+p.pack+'\',\''+p.category+'\')">+ Add to Order</div>';
-if(p.stock<=0){bdg='<span class="bdg b-out">● Out of Stock</span>';btn='<div class="btn-wa" style="width:100%" onclick="qReq(\''+sn+'\')">Request on WhatsApp</div>';}
-else if(p.stock<=5){bdg='<span class="bdg b-low">● Only '+p.stock+' Left! (Low Stock)</span>';}
-g.innerHTML+=''+p.name+''+(p.pack||p.category)+' • '+p.category+''+bdg+'
-'+offLbl(p.category)+''+btn+'';
+
+window.addEventListener("load",()=>{
+  if(!sessionStorage.getItem("tw")) document.getElementById("welcomeModal").style.display="flex";
+  loadP();
 });
-b.style.display=filtP.length>lim?"inline-block":"none";
+
+function closeWelcome(){sessionStorage.setItem("tw","1");document.getElementById("welcomeModal").style.display="none";}
+function openModal(id){document.getElementById(id).style.display="flex";}
+function closeModal(id){document.getElementById(id).style.display="none";}
+function offLbl(c){return c==="Medicine"?"15% OFF on Bill":c==="Insulin"?"10% OFF on Bill":"5% OFF on Bill";}
+
+async function loadP(){
+  try{
+    const r=await fetch(API+"?action=products");
+    const d=await r.json();
+    if(Array.isArray(d)&&d.length) allP=d;
+  }catch(e){}
+  const lm=document.getElementById("loadMsg");
+  if(lm) lm.style.display="none";
+  filterMed();
 }
-function qReq(n){document.getElementById("reqMed").value=n;document.getElementById("reqSec").scrollIntoView({behavior:"smooth"})}
+
+function setCat(c,el){
+  curCat=c;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  el.classList.add("active");
+  lim=40;
+  filterMed();
+}
+
+function filterMed(){
+  const q=document.getElementById("sInput").value.toLowerCase().trim();
+  filtP=allP.filter(p=>(curCat==="All"||p.category.toLowerCase()===curCat.toLowerCase())&&(!q||p.name.toLowerCase().includes(q)||(p.pack&&p.pack.toLowerCase().includes(q))));
+  renderGrid();
+}
+
+function loadMore(){lim+=40;renderGrid();}
+
+function renderGrid(){
+  const g=document.getElementById("mGrid"),b=document.getElementById("moreBtn");
+  g.innerHTML="";
+  if(!filtP.length){
+    const v=document.getElementById("sInput").value;
+    document.getElementById("reqMed").value=v;
+    g.innerHTML='<div class="card full" style="text-align:center"><p style="font-weight:700;color:#b45309">"'+v+'" is not in our current stock list.</p><p style="font-size:.88rem;margin-top:4px">Use the <b>Request Medicine</b> box below to order via WhatsApp!</p></div>';
+    b.style.display="none";
+    return;
+  }
+  filtP.slice(0,lim).forEach(p=>{
+    const sn=p.name.replace(/'/g,"\\'");
+    let bdg='<span class="bdg b-in">● In Stock</span>';
+    let btn='<div class="btn-add" onclick="addCart(\''+sn+'\',\''+p.pack+'\',\''+p.category+'\')">+ Add to Order</div>';
+    if(p.stock<=0){
+      bdg='<span class="bdg b-out">● Out of Stock</span>';
+      btn='<div class="btn-wa" style="width:100%" onclick="qReq(\''+sn+'\')">Request on WhatsApp</div>';
+    }else if(p.stock<=5){
+      bdg='<span class="bdg b-low">● Only '+p.stock+' Left! (Low Stock)</span>';
+    }
+    g.innerHTML+='<div class="m-card"><div><div class="m-title">'+p.name+'</div><div class="m-meta">'+(p.pack||p.category)+' • '+p.category+'</div>'+bdg+'<br><span class="off-pill">'+offLbl(p.category)+'</span></div>'+btn+'</div>';
+  });
+  b.style.display=filtP.length>lim?"inline-block":"none";
+}
+
+function qReq(n){document.getElementById("reqMed").value=n;document.getElementById("reqSec").scrollIntoView({behavior:"smooth"});}
 function reqMedWA(){
-const m=document.getElementById("reqMed").value.trim(),q=document.getElementById("reqQty").value.trim()||"1 Pack",c=document.getElementById("reqCust").value.trim();
-if(!m)return alert("Please enter medicine name");
-window.open("wa.me"+WA+"?text="+encodeURIComponent("Medicine Arrangement Request - Trilax Healthcare\nMedicine: "+m+"\nQty: "+q+"\nCustomer: "+c),"_blank");
+  const m=document.getElementById("reqMed").value.trim(),q=document.getElementById("reqQty").value.trim()||"1 Pack",c=document.getElementById("reqCust").value.trim();
+  if(!m)return alert("Please enter medicine name");
+  window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("*Medicine Request - Trilax Healthcare*\nMedicine: "+m+"\nQty: "+q+"\nCustomer: "+c),"_blank");
 }
 function sendRx(){
-const n=document.getElementById("rxName").value.trim(),p=document.getElementById("rxPhone").value.trim(),a=document.getElementById("rxArea").value,ad=document.getElementById("rxAddr").value.trim();
-window.open("wa.me"+WA+"?text="+encodeURIComponent("New Prescription Order - TRILAX HEALTHCARE\nName: "+n+"\nPhone: "+p+"\nDelivery: "+a+"\nAddress: "+ad+"\n(Attaching photo next)"),"_blank");
+  const n=document.getElementById("rxName").value.trim(),p=document.getElementById("rxPhone").value.trim(),a=document.getElementById("rxArea").value,ad=document.getElementById("rxAddr").value.trim();
+  window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("*New Prescription Order - TRILAX HEALTHCARE*\nName: "+n+"\nPhone: "+p+"\nDelivery: "+a+"\nAddress: "+ad+"\n(Attaching photo next)"),"_blank");
 }
 function bookDoc(){
-const n=document.getElementById("docPName").value.trim(),p=document.getElementById("docPPhone").value.trim(),d=document.getElementById("docDate").value;
-if(!n||!p)return alert("Enter Patient Name & Mobile Number");
-window.open("wa.me"+WA+"?text="+encodeURIComponent("Doctor Appointment - TRILAX HEALTHCARE\nDoctor: DR. SOUMYA RANJAN DAS (ENT HOD)\nPatient: "+n+"\nPhone: "+p+"\nDate: "+(d||"Next Available")),"_blank");
+  const n=document.getElementById("docPName").value.trim(),p=document.getElementById("docPPhone").value.trim(),d=document.getElementById("docDate").value;
+  if(!n||!p)return alert("Enter Patient Name & Mobile Number");
+  window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("*Doctor Appointment - TRILAX HEALTHCARE*\nDoctor: DR. SOUMYA RANJAN DAS (ENT HOD)\nPatient: "+n+"\nPhone: "+p+"\nDate: "+(d||"Next Available")),"_blank");
 }
-function addCart(n,pk,cat){const e=cart.find(i=>i.n===n);if(e)e.q++;else cart.push({n,pk,cat,q:1});updCart()}
+function addCart(n,pk,cat){const e=cart.find(i=>i.n===n);if(e)e.q++;else cart.push({n,pk,cat,q:1});updCart();}
 function updCart(){
-const cnt=cart.reduce((s,i)=>s+i.q,0);document.getElementById("cCount").innerText=cnt;document.getElementById("navCnt").innerText=cnt;
-const d=document.getElementById("cItems");d.innerHTML="";
-cart.forEach((i,x)=>{d.innerHTML+=''+i.n+'
-'+i.pk+' ('+offLbl(i.cat)+') • Qty: '+i.q+'- +';});
+  const cnt=cart.reduce((s,i)=>s+i.q,0);
+  document.getElementById("cCount").innerText=cnt;
+  document.getElementById("navCnt").innerText=cnt;
+  const d=document.getElementById("cItems");d.innerHTML="";
+  cart.forEach((i,x)=>{d.innerHTML+='<div class="c-item"><div><b>'+i.n+'</b><br><small>'+i.pk+' ('+offLbl(i.cat)+') • Qty: '+i.q+'</small></div><div><button onclick="chgQ('+x+',-1)" style="padding:2px 8px">-</button> <button onclick="chgQ('+x+',1)" style="padding:2px 8px">+</button></div></div>';});
 }
-function chgQ(x,dl){cart[x].q+=dl;if(cart[x].q<=0)cart.splice(x,1);updCart()}
-function openCart(){openModal("cModal");updCart();toggleUPI()}
+function chgQ(x,dl){cart[x].q+=dl;if(cart[x].q<=0)cart.splice(x,1);updCart();}
+function openCart(){openModal("cModal");updCart();toggleUPI();}
 function toggleUPI(){
-const m=document.getElementById("pMode").value,b=document.getElementById("upiBox");
-if(m==="UPI"){b.style.display="block";document.getElementById("upiImg").src="qrserver.com"+encodeURIComponent("upi://pay?pa="+UPI+"&pn=TRILAX%20HEALTH%20CARE&cu=INR")}
-else b.style.display="none";
+  const m=document.getElementById("pMode").value,b=document.getElementById("upiBox");
+  if(m==="UPI"){b.style.display="block";document.getElementById("upiImg").src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data="+encodeURIComponent("upi://pay?pa="+UPI+"&pn=TRILAX%20HEALTH%20CARE&cu=INR");}
+  else b.style.display="none";
 }
 async function chkCartPts(){
-const ph=document.getElementById("cPhone").value.trim();if(ph.length<10)return;
-try{const r=await fetch(API+"?action=points&phone="+encodeURIComponent(ph)),d=await r.json();if(d.found&&d.points>0){document.getElementById("avPts").innerText=d.points;document.getElementById("avRs").innerText=d.points;document.getElementById("ptsBanner").style.display="block"}}catch(e){}
+  const ph=document.getElementById("cPhone").value.trim();if(ph.length<10)return;
+  try{
+    const r=await fetch(API+"?action=points&phone="+encodeURIComponent(ph)),d=await r.json();
+    if(d.found&&d.points>0){document.getElementById("avPts").innerText=d.points;document.getElementById("avRs").innerText=d.points;document.getElementById("ptsBanner").style.display="block";}
+  }catch(e){}
 }
 async function placeOrder(){
-if(!cart.length)return alert("Cart is empty!");
-const n=document.getElementById("cName").value.trim(),ph=document.getElementById("cPhone").value.trim(),ar=document.getElementById("cArea").value,ad=document.getElementById("cAddr").value.trim(),pm=document.getElementById("pMode").value;
-if(!n||!ph||!ad)return alert("Fill Name, Mobile Number & Address");
-const up=document.getElementById("usePtsChk")?.checked?Number(document.getElementById("avPts").innerText):0;
-const ms=cart.map(i=>i.n+" (x"+i.q+")").join(", ");
-try{fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:n,phone:ph,area:ar,address:ad,medicines:ms,total:"As per Bill",payment:pm,pointsUsed:up})})}catch(e){}
-const wl=cart.map(i=>"• "+i.n+" (x"+i.q+") - "+offLbl(i.cat)).join("\n");
-window.open("wa.me"+WA+"?text="+encodeURIComponent("New Online Order - TRILAX HEALTHCARE\n"+wl+"\nDelivery: "+ar+"\nPayment: "+pm+"\nPoints Used: "+up+" (₹"+up+")\nName: "+n+"\nPhone: "+ph+"\nAddress: "+ad),"_blank");
-cart=[];updCart();closeModal("cModal");
+  if(!cart.length)return alert("Cart is empty!");
+  const n=document.getElementById("cName").value.trim(),ph=document.getElementById("cPhone").value.trim(),ar=document.getElementById("cArea").value,ad=document.getElementById("cAddr").value.trim(),pm=document.getElementById("pMode").value;
+  if(!n||!ph||!ad)return alert("Fill Name, Mobile Number & Address");
+  const up=document.getElementById("usePtsChk")?.checked?Number(document.getElementById("avPts").innerText):0;
+  const ms=cart.map(i=>i.n+" (x"+i.q+")").join(", ");
+  try{fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:n,phone:ph,area:ar,address:ad,medicines:ms,total:"As per Bill",payment:pm,pointsUsed:up})});}catch(e){}
+  const wl=cart.map(i=>"• "+i.n+" (x"+i.q+") - "+offLbl(i.cat)).join("\n");
+  window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("*New Online Order - TRILAX HEALTHCARE*\n"+wl+"\nDelivery: "+ar+"\nPayment: "+pm+"\nPoints Used: "+up+" (₹"+up+")\nName: "+n+"\nPhone: "+ph+"\nAddress: "+ad),"_blank");
+  cart=[];updCart();closeModal("cModal");
 }
 async function getPtsBal(){
-const ph=document.getElementById("ptsIn").value.trim(),dv=document.getElementById("ptsRes");
-if(ph.length<10)return alert("Enter 10-digit mobile number");dv.innerText="Checking...";
-try{const r=await fetch(API+"?action=points&phone="+encodeURIComponent(ph)),d=await r.json();dv.innerHTML="Available Balance: "+(d.points||0)+" Points (= ₹"+(d.points||0)+" Cash)"}catch(e){dv.innerText="Try again"}
+  const ph=document.getElementById("ptsIn").value.trim(),dv=document.getElementById("ptsRes");
+  if(ph.length<10)return alert("Enter 10-digit mobile number");dv.innerText="Checking...";
+  try{const r=await fetch(API+"?action=points&phone="+encodeURIComponent(ph)),d=await r.json();dv.innerHTML="Available Balance: "+(d.points||0)+" Points (= ₹"+(d.points||0)+" Cash)";}catch(e){dv.innerText="Try again";}
 }
 async function getOrdSt(){
-const ph=document.getElementById("trkIn").value.trim(),dv=document.getElementById("trkRes");
-if(ph.length<10)return alert("Enter 10-digit mobile number");dv.innerText="Checking...";
-try{const r=await fetch(API+"?action=track&phone="+encodeURIComponent(ph)),o=await r.json();if(!o.length){dv.innerText="No recent orders found.";return}dv.innerHTML=o.map(x=>'Status: '+x.status+'
-'+x.date+'
-'+x.medicines+'').join("")}catch(e){dv.innerText="Try again"}
+  const ph=document.getElementById("trkIn").value.trim(),dv=document.getElementById("trkRes");
+  if(ph.length<10)return alert("Enter 10-digit mobile number");dv.innerText="Checking...";
+  try{
+    const r=await fetch(API+"?action=track&phone="+encodeURIComponent(ph)),o=await r.json();
+    if(!o.length){dv.innerText="No recent orders found.";return;}
+    dv.innerHTML=o.map(x=>'<div style="border:1px solid #ddd;padding:10px;border-radius:8px;margin-bottom:8px"><b>Status:</b> '+x.status+'<br><small>'+x.date+'</small><br>'+x.medicines+'</div>').join("");
+  }catch(e){dv.innerText="Try again";}
 }
-</script></body></html>
+</script>
+</body>
+</html>
