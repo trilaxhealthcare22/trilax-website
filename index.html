@@ -511,399 +511,186 @@ textarea.field{height:auto;padding:8px 10px}
 </div>
 
 <script>
-https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec
-const WHATSAPP_NUMBER="917381987345",PAGE_SIZE=12,FLAT_DISCOUNT_RATE=0.15;
-const NRX_KEYWORDS=["alprazolam","clonazepam","diazepam","lorazepam","zolpidem","tramadol","codeine","nitrazepam","etizolam","phenobarbital","pentazocine","buprenorphine","methylphenidate"];
+const API_BASE = "YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
+const WHATSAPP_NUMBER = "917381987345";
+const PAGE_SIZE = 12;
+const FLAT_DISCOUNT_RATE = 0.15;
+const NRX_KEYWORDS = ["alprazolam","clonazepam","diazepam","lorazepam","zolpidem","tramadol","codeine","nitrazepam","etizolam","phenobarbital","pentazocine","buprenorphine","methylphenidate","morphine","fentanyl","tapentadol","midazolam","oxazepam","temazepam","chlordiazepoxide"];
 
-let allProducts=[],filteredProducts=[],visibleCount=PAGE_SIZE,selectedCategory="all",cart=[];
-let loyaltyPointsBalance=null,loyaltyCustomerName="Customer",activeDetailProductId=null,pendingWhatsappMessage="";
+let allProducts = [];
+let filteredProducts = [];
+let visibleCount = PAGE_SIZE;
+let selectedCategory = "all";
+let cart = [];
 
-const $=id=>document.getElementById(id);
-function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function cleanPhone(v){return String(v||"").replace(/\D/g,"").slice(-10)}
-function validPhone(v){return cleanPhone(v).length===10}
-function sendWhatsApp(msg){window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank","noopener")}
-function openModal(id){$(id).classList.add("show")}
-function closeModal(id){$(id).classList.remove("show");if(id==="productDetailModal")activeDetailProductId=null}
-function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
-$("year").textContent=new Date().getFullYear();
+const $ = id => document.getElementById(id);
 
-/* Promo Slider */
-let promoIndex=0;
-function showPromoSlide(i){
-  const slides=document.querySelectorAll(".promo-slide"),dots=document.querySelectorAll(".promo-dot");
-  promoIndex=(i+slides.length)%slides.length;
-  slides.forEach((s,idx)=>s.classList.toggle("active",idx===promoIndex));
-  dots.forEach((d,idx)=>d.classList.toggle("active",idx===promoIndex));
-}
-$("promoDots").addEventListener("click",e=>{const b=e.target.closest("[data-slide]");if(b)showPromoSlide(Number(b.dataset.slide))});
-setInterval(()=>showPromoSlide(promoIndex+1),5000);
-
-function pick(o,keys,fallback=""){for(const k of keys)if(o&&o[k]!==undefined&&o[k]!==null&&o[k]!=="")return o[k];return fallback}
-function isNRxProduct(p){
-  const text=(p.name+" "+p.category+" "+p.pack).toLowerCase();
-  if(/\bnrx\b/.test(text))return true;
-  return NRX_KEYWORDS.some(k=>text.includes(k));
-}
-function getProductMrp(p){
-  const v=Number(pick(p.raw||{},["mrp","MRP","price","Price","rate","Rate","sellingPrice"],0));
-  return Number.isFinite(v)&&v>0?v:0;
-}
-function getProductPrice(p){
-  const mrp=getProductMrp(p);
-  if(!mrp)return 0;
-  return Math.round(mrp*(1-FLAT_DISCOUNT_RATE)*100)/100;
-}
-function safeImageName(name){
-  return String(name||"").toUpperCase().replace(/[^A-Z0-9_-]/g,"_");
-}
-function normalizeProduct(item,index){
-  const name=pick(item,["name","productName","medicineName","Medicine Name","Product Name","title"],"Unnamed Product");
-  const pack=pick(item,["pack","packSize","size","Pack Size","quantity","unit"],"");
-  const category=pick(item,["category","Category","type","productCategory"],"Medicines");
-  const rawStock=pick(item,["stock","Stock","availableStock","quantityAvailable","qty"],0);
-  const stockText=String(rawStock).toLowerCase();
-  let stock=Number(rawStock);
-  if(!Number.isFinite(stock)){stock=stockText.includes("out")?0:(stockText.includes("stock")||stockText.includes("avail")?10:0)}
-  return{id:String(pick(item,["id","productId","sku","code"],"p-"+index)),name:String(name),pack:String(pack),category:String(category),stock:Math.max(0,stock),raw:item};
+function escapeHTML(v) {
+  return String(v || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-function getArtType(p){
-  const s=(p.name+" "+p.category+" "+p.pack).toLowerCase();
-  if(/baby|diaper|infant|lactogen|cerelac/.test(s))return"baby";
-  if(/skin|hair|cream|ointment|gel\b|lotion|shampoo|serum|face/.test(s))return"skin";
-  if(/insulin|glucometer|strip|diabetes|glargine|metformin/.test(s))return"diabetes";
-  if(/syrup|syp\b|susp\b|drop/.test(s))return"syrup";
-  return"tablet";
-}
-function productSvg(type){
-  const map={
-    tablet:`<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg"><rect x="36" y="30" width="128" height="70" rx="12" fill="#fff" stroke="#0F766E" stroke-width="2.5"/><rect x="46" y="40" width="108" height="50" rx="7" fill="#CCFBF1"/><circle cx="72" cy="65" r="9" fill="#10B981"/><circle cx="100" cy="65" r="9" fill="#F97316"/><circle cx="128" cy="65" r="9" fill="#0F766E"/></svg>`,
-    syrup:`<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg"><rect x="80" y="16" width="40" height="16" rx="4" fill="#0F766E"/><path d="M74 34h52l8 14v56q0 8-8 8H82q-8 0-8-8V48z" fill="#fff" stroke="#0F766E" stroke-width="2.5"/><rect x="78" y="60" width="44" height="34" fill="#CCFBF1"/><text x="100" y="81" text-anchor="middle" font-size="10" font-weight="bold" fill="#0F766E">SYRUP</text></svg>`,
-    baby:`<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg"><circle cx="100" cy="66" r="36" fill="#ECFDF5" stroke="#10B981" stroke-width="2.5"/><circle cx="88" cy="60" r="4" fill="#0F172A"/><circle cx="112" cy="60" r="4" fill="#0F172A"/><path d="M88 76q12 10 24 0" fill="none" stroke="#F97316" stroke-width="3" stroke-linecap="round"/></svg>`,
-    skin:`<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg"><path d="M82 22h36l-5 16v58q0 10-10 10h-6q-10 0-10-10V38z" fill="#fff" stroke="#0F766E" stroke-width="2.5"/><rect x="82" y="22" width="36" height="14" fill="#F97316"/><text x="100" y="78" text-anchor="middle" font-size="9" font-weight="bold" fill="#0F766E">CARE</text></svg>`,
-    diabetes:`<svg viewBox="0 0 200 130" xmlns="http://www.w3.org/2000/svg"><rect x="35" y="45" width="130" height="40" rx="18" fill="#fff" stroke="#0F766E" stroke-width="2.5"/><rect x="45" y="53" width="76" height="24" rx="10" fill="#CCFBF1"/><rect x="124" y="53" width="30" height="24" rx="8" fill="#10B981"/><text x="83" y="69" text-anchor="middle" font-size="10" font-weight="bold" fill="#0F766E">GLUCO</text></svg>`
-  };
-  return map[type]||map.tablet;
-}
-function renderProductMedia(p){
-  const safe=safeImageName(p.name);
-  const svg=productSvg(getArtType(p)).replace(/"/g,"&quot;");
-  return `<img src="images/${escapeHTML(safe)}.jpg" alt="${escapeHTML(p.name)}" loading="lazy" onerror="this.outerHTML=unescape('${encodeURIComponent(productSvg(getArtType(p)))}')">`.replace(/unescape\('([^']+)'\)/,(_,s)=>decodeURIComponent(s));
+function getSafeImageName(name) {
+  return String(name || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "_");
 }
 
-function categoryMatches(p,cat){
-  if(cat==="all")return true;
-  const t=(p.category+" "+p.name).toLowerCase();
-  const rules={
-    medicines:["med","tab","cap","syp","syrup","drug","tablet","capsule"],
-    baby:["baby","diaper","infant","lactogen","cerelac","kid"],
-    skin:["skin","hair","cream","lotion","shampoo","serum","face","gel","soap","wash"],
-    diabetes:["diab","insulin","gluco","metformin","glimepiride","sugar"]
-  };
-  return (rules[cat]||[]).some(w=>t.includes(w));
+function isNrxDrug(name) {
+  const lower = String(name || "").toLowerCase();
+  return NRX_KEYWORDS.some(k => lower.includes(k));
 }
 
-function getDropdownMatches(q){
-  const base=allProducts.filter(p=>categoryMatches(p,selectedCategory)&&(p.name+" "+p.pack+" "+p.category).toLowerCase().includes(q));
-  const starts=[],contains=[];
-  for(const p of base)(p.name.toLowerCase().startsWith(q)?starts:contains).push(p);
-  return starts.concat(contains).slice(0,12);
+function getDiscountedPrice(price) {
+  const p = Number(price) || 0;
+  return p > 0 ? +(p * (1 - FLAT_DISCOUNT_RATE)).toFixed(2) : 0;
 }
 
-function renderSearchDropdown(matches,q){
-  const dd=$("searchDropdown");
-  if(!q){dd.classList.remove("show");dd.innerHTML="";return}
-  if(!matches.length){dd.innerHTML='<div class="dd-empty">No matching products found.</div>';dd.classList.add("show");return}
-  dd.innerHTML=matches.map(p=>{
-    const price=getProductPrice(p);
-    const priceText=price>0?` ₹${escapeHTML(price)}`:"";
-    const stockHtml=p.stock>0
-      ?`<span style="color:#10B981;font-weight:800"> • Qty: ${escapeHTML(p.stock)}</span>`
-      :`<span style="color:#DC2626;font-weight:800"> • Out of stock</span>`;
-    const inCart=cart.find(x=>x.id===p.id);
-    let action;
-    if(isNRxProduct(p)){
-      action=`<span class="dd-nrx">NRx Store Only</span>`;
-    }else if(p.stock<=0){
-      action=`<button type="button" class="dd-add" data-add-id="${escapeHTML(p.id)}">Request</button>`;
-    }else if(inCart){
-      action=`<span class="qty-controls"><button type="button" data-dd-qty="-1" data-id="${escapeHTML(p.id)}">−</button><strong>${inCart.qty}</strong><button type="button" data-dd-qty="1" data-id="${escapeHTML(p.id)}">+</button></span>`;
-    }else{
-      action=`<button type="button" class="dd-add" data-add-id="${escapeHTML(p.id)}">+ Add</button>`;
+function getProductImageHTML(p, size = 72) {
+  const safeName = getSafeImageName(p.name);
+  return `<img src="images/${safeName}.jpg" alt="${escapeHTML(p.name)}" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:10px;background:#fff;padding:4px;" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://w3.org viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23f0fdfa%22/><rect x=%2218%22 y=%2222%22 width=%2228%22 height=%2220%22 rx=%2210%22 fill=%22%230f766e%22/><rect x=%2232%22 y=%2222%22 width=%2214%22 height=%2220%22 rx=%224%22 fill=%22%23f97316%22/></svg>';">`;
+}
+
+function renderProducts() {
+  const grid = $("productGrid") || document.querySelector(".product-grid");
+  if (!grid) return;
+
+  if (!filteredProducts.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:#64748b;">No medicines found.</div>`;
+    return;
+  }
+
+  const list = filteredProducts.slice(0, visibleCount);
+  grid.innerHTML = list.map(p => {
+    const nrx = isNrxDrug(p.name);
+    const mrp = Number(p.price) || 0;
+    const finalPrice = getDiscountedPrice(mrp);
+    const inCart = cart.find(item => item.name === p.name);
+    const stockBadge = p.stock > 0
+      ? `<span style="color:#10b981;font-size:12px;font-weight:600;">In Stock: ${p.stock}</span>`
+      : `<span style="color:#ef4444;font-size:12px;font-weight:600;">Out of Stock</span>`;
+
+    let actionBtn = "";
+    if (nrx) {
+      actionBtn = `<div style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:6px 8px;border-radius:8px;font-size:11px;font-weight:600;text-align:center;">NRx: Store Visit Only (Original Rx)</div>`;
+    } else if (p.stock <= 0) {
+      actionBtn = `<button onclick="requestRestock('${escapeHTML(p.name)}')" style="width:100%;padding:8px;border-radius:8px;border:1px solid #f97316;background:#fff7ed;color:#ea580c;font-weight:600;cursor:pointer;">Notify / Arrange</button>`;
+    } else if (inCart) {
+      actionBtn = `<div style="display:flex;align-items:center;justify-content:space-between;background:#0f766e;color:#fff;border-radius:8px;padding:4px 10px;">
+        <button onclick="updateQty('${escapeHTML(p.name)}', -1)" style="background:none;border:none;color:#fff;font-size:18px;font-weight:bold;cursor:pointer;">−</button>
+        <span style="font-weight:700;">${inCart.qty}</span>
+        <button onclick="updateQty('${escapeHTML(p.name)}', 1)" style="background:none;border:none;color:#fff;font-size:18px;font-weight:bold;cursor:pointer;">+</button>
+      </div>`;
+    } else {
+      actionBtn = `<button onclick="addToCart('${escapeHTML(p.name)}')" style="width:100%;padding:8px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-weight:600;cursor:pointer;">+ Add to Cart</button>`;
     }
-    return `<div class="dd-item" data-select-id="${escapeHTML(p.id)}"><span class="dd-name">${escapeHTML(p.name)}</span><span class="dd-right"><span class="dd-meta">${escapeHTML(p.pack||p.category)}${priceText}${stockHtml}</span>${action}</span></div>`;
+
+    return `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="background:#fff7ed;color:#ea580c;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;">15% OFF</span>
+          ${stockBadge}
+        </div>
+        <div style="text-align:center;margin-bottom:8px;">${getProductImageHTML(p, 76)}</div>
+        <div style="font-weight:700;font-size:14px;color:#0f172a;margin-bottom:2px;">${escapeHTML(p.name)}</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:8px;">${escapeHTML(p.pack || "Pack")}</div>
+      </div>
+      <div>
+        <div style="margin-bottom:8px;">
+          <span style="font-weight:800;font-size:15px;color:#0f766e;">₹${finalPrice}</span>
+          ${mrp > 0 ? `<span style="text-decoration:line-through;color:#94a3b8;font-size:12px;margin-left:6px;">₹${mrp.toFixed(2)}</span>` : ""}
+        </div>
+        ${actionBtn}
+      </div>
+    </div>`;
   }).join("");
-  dd.classList.add("show");
+
+  const loadMoreBtn = $("loadMoreBtn");
+  if (loadMoreBtn) {
+    loadMoreBtn.style.display = visibleCount < filteredProducts.length ? "inline-block" : "none";
+  }
 }
 
-function applyFilters(keepDropdown=false){
-  const q=$("searchInput").value.trim().toLowerCase();
-  filteredProducts=allProducts.filter(p=>categoryMatches(p,selectedCategory)&&(p.name+" "+p.pack+" "+p.category).toLowerCase().includes(q));
-  visibleCount=PAGE_SIZE;
+function addToCart(name) {
+  const prod = allProducts.find(p => p.name === name);
+  if (!prod || prod.stock <= 0 || isNrxDrug(name)) return;
+  const existing = cart.find(c => c.name === name);
+  if (existing) {
+    if (existing.qty < prod.stock) existing.qty += 1;
+  } else {
+    cart.push({ name: prod.name, pack: prod.pack, price: getDiscountedPrice(prod.price), mrp: prod.price, qty: 1, maxStock: prod.stock });
+  }
+  updateCartUI();
   renderProducts();
-  if(keepDropdown&&q)renderSearchDropdown(getDropdownMatches(q),q);
-  else if(!q)$("searchDropdown").classList.remove("show");
 }
 
-$("searchInput").addEventListener("input",()=>applyFilters(true));
-$("searchInput").addEventListener("focus",()=>{const q=$("searchInput").value.trim().toLowerCase();if(q)renderSearchDropdown(getDropdownMatches(q),q)});
-document.addEventListener("click",e=>{if(!e.target.closest(".search-wrap"))$("searchDropdown").classList.remove("show")});
-
-$("searchDropdown").addEventListener("click",e=>{
-  const qtyBtn=e.target.closest("[data-dd-qty]");
-  if(qtyBtn){
-    e.stopPropagation();
-    const x=cart.find(i=>i.id===qtyBtn.dataset.id);
-    if(x){x.qty+=Number(qtyBtn.dataset.ddQty);if(x.qty<=0)cart=cart.filter(i=>i.id!==x.id)}
-    updateCart();renderProducts();
-    const q=$("searchInput").value.trim().toLowerCase();
-    if(q)renderSearchDropdown(getDropdownMatches(q),q);
-    return;
+function updateQty(name, delta) {
+  const idx = cart.findIndex(c => c.name === name);
+  if (idx === -1) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) {
+    cart.splice(idx, 1);
+  } else if (cart[idx].qty > cart[idx].maxStock) {
+    cart[idx].qty = cart[idx].maxStock;
   }
-  const addBtn=e.target.closest("[data-add-id]");
-  if(addBtn){
-    e.stopPropagation();
-    const p=allProducts.find(x=>x.id===addBtn.dataset.addId);if(!p||isNRxProduct(p))return;
-    if(p.stock<=0){sendWhatsApp("Hello Trilax Healthcare, please check availability for: "+p.name+" ("+p.pack+")");return}
-    addToCart(p);
-    const q=$("searchInput").value.trim().toLowerCase();
-    if(q)renderSearchDropdown(getDropdownMatches(q),q);
-    return;
-  }
-  const item=e.target.closest("[data-select-id]");
-  if(item){$("searchDropdown").classList.remove("show");openProductDetail(item.dataset.selectId)}
-});
-
-$("categoryLinks").addEventListener("click",e=>{
-  const b=e.target.closest("[data-category]");if(!b)return;
-  selectedCategory=b.dataset.category;
-  document.querySelectorAll(".cat-pill").forEach(x=>x.classList.toggle("active",x===b));
-  applyFilters();
-});
-
-function renderProducts(){
-  const grid=$("productGrid"),items=filteredProducts.slice(0,visibleCount);
-  if(!items.length){grid.innerHTML='<div class="empty-state">No matching products found.</div>';$("showMoreBtn").style.display="none";return}
-  grid.innerHTML=items.map(p=>{
-    const nrx=isNRxProduct(p);
-    const mrp=getProductMrp(p),price=getProductPrice(p);
-    const inCart=cart.find(x=>x.id===p.id);
-    const stockCls=p.stock<=0?"stock-out":(p.stock<=5?"stock-low":"stock-ok");
-    const stockLbl=p.stock<=0?"Out of Stock":`${escapeHTML(p.stock)} in stock`;
-    const priceHtml=price>0?`<span class="product-price">₹${price}</span>${mrp>price?`<span class="product-mrp">₹${mrp}</span>`:""}`:`<span class="product-price" style="font-size:12px">Price on confirmation</span>`;
-    const actionHtml=nrx
-      ?`<div class="nrx-alert">NRx Drug: Store Visit Only with Original Prescription</div>`
-      :p.stock<=0
-        ?`<button class="add-btn" type="button" data-req-id="${escapeHTML(p.id)}">Request on WhatsApp</button>`
-        :inCart
-          ?`<div class="qty-controls" style="justify-content:center"><button type="button" data-card-qty="-1" data-id="${escapeHTML(p.id)}">−</button><strong>${inCart.qty}</strong><button type="button" data-card-qty="1" data-id="${escapeHTML(p.id)}">+</button></div>`
-          :`<button class="add-btn" type="button" data-add-id="${escapeHTML(p.id)}">+ Add</button>`;
-    return `<article class="product-card">
-      <div class="product-art" data-detail-id="${escapeHTML(p.id)}">${renderProductMedia(p)}</div>
-      <div class="product-top"><span class="cat-badge">${escapeHTML(p.category)}</span><span class="off-badge">FLAT 15% OFF</span></div>
-      <div class="product-name" data-detail-id="${escapeHTML(p.id)}">${escapeHTML(p.name)}</div>
-      <div class="product-pack">${escapeHTML(p.pack||"Pack size not specified")}</div>
-      <div class="product-price-row">${priceHtml}</div>
-      <div class="stock-text ${stockCls}">${stockLbl}</div>
-      ${actionHtml}
-    </article>`;
-  }).join("");
-  $("showMoreBtn").style.display=visibleCount<filteredProducts.length?"inline-block":"none";
+  updateCartUI();
+  renderProducts();
 }
 
-$("productGrid").addEventListener("click",e=>{
-  const d=e.target.closest("[data-detail-id]");if(d){openProductDetail(d.dataset.detailId);return}
-  const q=e.target.closest("[data-card-qty]");
-  if(q){const x=cart.find(i=>i.id===q.dataset.id);if(x){x.qty+=Number(q.dataset.cardQty);if(x.qty<=0)cart=cart.filter(i=>i.id!==x.id)}updateCart();renderProducts();return}
-  const r=e.target.closest("[data-req-id]");
-  if(r){const p=allProducts.find(x=>x.id===r.dataset.reqId);if(p)sendWhatsApp("Hello Trilax Healthcare, please check availability for: "+p.name+" ("+p.pack+")");return}
-  const a=e.target.closest("[data-add-id]");
-  if(a){const p=allProducts.find(x=>x.id===a.dataset.addId);if(p&&!isNRxProduct(p))addToCart(p)}
-});
+function updateCartUI() {
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  const badge = $("cartCount");
+  if (badge) badge.textContent = count;
+}
 
-$("showMoreBtn").addEventListener("click",()=>{visibleCount+=PAGE_SIZE;renderProducts()});
+function requestRestock(name) {
+  const msg = encodeURIComponent(`Hello Trilax Healthcare, please arrange this out-of-stock medicine for me: ${name}`);
+  window.open(`https://wa.me{WHATSAPP_NUMBER}?text=${msg}`, "_blank");
+}
 
-async function loadProducts(){
-  $("productGrid").innerHTML='<div class="empty-state">Loading products...</div>';
-  try{
-    const r=await fetch(API_BASE+"?action=products",{cache:"no-store"});
-    if(!r.ok)throw Error("Product service unavailable");
-    const d=await r.json();
-    const rows=Array.isArray(d)?d:(d.products||d.data||d.items||[]);
-    if(!Array.isArray(rows))throw Error("Invalid product data");
-    allProducts=rows.map(normalizeProduct);
-    applyFilters();
-  }catch(err){
-    console.error(err);
-    $("productGrid").innerHTML='<div class="empty-state">Products could not be loaded right now. Please refresh or contact us on WhatsApp.</div>';
+function filterProducts(query = "") {
+  const q = query.trim().toLowerCase();
+  filteredProducts = allProducts.filter(p => {
+    const catMatch = selectedCategory === "all" || (p.category || "").toLowerCase().includes(selectedCategory);
+    const textMatch = !q || p.name.toLowerCase().includes(q);
+    return catMatch && textMatch;
+  });
+  if (q) {
+    filteredProducts.sort((a, b) => {
+      const aStarts = a.name.toLowerCase().startsWith(q) ? 0 : 1;
+      const bStarts = b.name.toLowerCase().startsWith(q) ? 0 : 1;
+      return aStarts - bStarts;
+    });
+  }
+  visibleCount = PAGE_SIZE;
+  renderProducts();
+}
+
+async function loadProducts() {
+  try {
+    const res = await fetch(API_BASE);
+    const data = await res.json();
+    allProducts = Array.isArray(data) ? data : [];
+    filteredProducts = [...allProducts];
+    renderProducts();
+  } catch (err) {
+    console.error("Failed to load products:", err);
+    const grid = $("productGrid") || document.querySelector(".product-grid");
+    if (grid) grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#ef4444;padding:20px;">Unable to load products. Please refresh.</div>`;
   }
 }
 
-/* Product Detail Modal */
-function openProductDetail(id){
-  const p=allProducts.find(x=>x.id===id);if(!p)return;
-  activeDetailProductId=p.id;
-  $("pdCategory").textContent=p.category;
-  $("pdDiscount").textContent="FLAT 15% OFF";
-  $("pdName").textContent=p.name;
-  $("pdPack").textContent=p.pack||"Pack size not specified";
-  const st=$("pdStock");
-  if(p.stock>0){st.textContent=`In Stock: ${p.stock} units`;st.style.color="#10B981"}
-  else{st.textContent="Out of Stock";st.style.color="#DC2626"}
-  $("pdArt").innerHTML=renderProductMedia(p);
-  const mrp=getProductMrp(p),price=getProductPrice(p),mrpEl=$("pdMrp");
-  if(price>0){$("pdPrice").textContent=`₹${price}`;if(mrp>price){mrpEl.textContent=`MRP ₹${mrp}`;mrpEl.style.display="inline"}else mrpEl.style.display="none"}
-  else{$("pdPrice").textContent="Price on confirmation";mrpEl.style.display="none"}
-  renderProductDetailAction(p);
-  openModal("productDetailModal");
-}
-function renderProductDetailAction(p){
-  if(!p||activeDetailProductId!==p.id)return;
-  if(isNRxProduct(p)){$("pdAction").innerHTML=`<div class="nrx-alert">NRx Drug: Store Visit Only with Original Prescription</div>`;return}
-  if(p.stock<=0){$("pdAction").innerHTML=`<button class="btn-primary" style="width:100%" type="button" onclick="sendWhatsApp('Hello Trilax Healthcare, please check availability for: ${escapeHTML(p.name)}')">Request on WhatsApp</button>`;return}
-  const inCart=cart.find(x=>x.id===p.id);
-  $("pdAction").innerHTML=inCart
-    ?`<div class="qty-controls" style="justify-content:center;gap:12px"><button type="button" data-pd-qty="-1" data-id="${escapeHTML(p.id)}">−</button><strong>${inCart.qty}</strong><button type="button" data-pd-qty="1" data-id="${escapeHTML(p.id)}">+</button></div>`
-    :`<button class="btn-primary" style="width:100%" type="button" data-pd-add="${escapeHTML(p.id)}">+ Add to Cart</button>`;
-}
-$("pdAction").addEventListener("click",e=>{
-  const q=e.target.closest("[data-pd-qty]");
-  if(q){const x=cart.find(i=>i.id===q.dataset.id);if(x){x.qty+=Number(q.dataset.pdQty);if(x.qty<=0)cart=cart.filter(i=>i.id!==x.id)}updateCart();renderProducts();const p=allProducts.find(x=>x.id===q.dataset.id);if(p)renderProductDetailAction(p);return}
-  const a=e.target.closest("[data-pd-add]");
-  if(a){const p=allProducts.find(x=>x.id===a.dataset.pdAdd);if(p){addToCart(p);renderProductDetailAction(p)}}
-});
-
-/* Cart & Delivery Rule */
-function addToCart(p){
-  if(isNRxProduct(p))return;
-  const price=getProductPrice(p);
-  const x=cart.find(i=>i.id===p.id);
-  if(x)x.qty++;
-  else cart.push({id:p.id,name:p.name,pack:p.pack,price,qty:1});
-  updateCart();renderProducts();
-}
-function getCartSubtotal(){return Math.round(cart.reduce((s,x)=>s+(x.price||0)*x.qty,0)*100)/100}
-function updateCart(){
-  $("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
-  $("cartEmpty").style.display=cart.length?"none":"block";
-  $("cartCheckout").style.display=cart.length?"block":"none";
-  $("cartList").innerHTML=cart.map(x=>`<div class="cart-item"><div><strong>${escapeHTML(x.name)}</strong><small>${escapeHTML(x.pack)}${x.price>0?` • ₹${x.price} each`:""}</small></div><div class="qty-controls"><button type="button" data-qty="-1" data-id="${escapeHTML(x.id)}">−</button><strong>${x.qty}</strong><button type="button" data-qty="1" data-id="${escapeHTML(x.id)}">+</button></div><button type="button" class="remove-btn" data-remove="${escapeHTML(x.id)}">Remove</button></div>`).join("");
-  const sub=getCartSubtotal(),method=$("cartDelivery")?$("cartDelivery").value:"Home Delivery (Cuttack)";
-  const isPickup=method.includes("Store Pickup"),freeDel=isPickup||sub>=500;
-  $("cartSummary").innerHTML=`<div class="summary-row"><span>Items Subtotal (Flat 15% OFF)</span><strong>₹${sub}</strong></div><div class="summary-row"><span>Delivery Charge</span><span class="${freeDel?"delivery-free":"delivery-extra"}">${freeDel?"FREE Home Delivery":"Delivery Charge: Extra as per distance/convenience"}</span></div>`;
-}
-$("cartList").addEventListener("click",e=>{
-  const q=e.target.closest("[data-qty]"),r=e.target.closest("[data-remove]");
-  if(q){const x=cart.find(i=>i.id===q.dataset.id);if(x){x.qty+=Number(q.dataset.qty);if(x.qty<=0)cart=cart.filter(i=>i.id!==x.id)}}
-  if(r)cart=cart.filter(i=>i.id!==r.dataset.remove);
-  updateCart();renderProducts();
-  if(activeDetailProductId){const p=allProducts.find(x=>x.id===activeDetailProductId);if(p)renderProductDetailAction(p)}
-});
-function openCart(){updateCart();openModal("cartModal")}
-
-/* Checkout + Digital Order Estimate Slip */
-function checkoutWhatsApp(){
-  const name=$("cartName").value.trim(),mobile=$("cartMobile").value.trim(),address=$("cartAddress").value.trim(),method=$("cartDelivery").value;
-  if(!name||!validPhone(mobile)){alert("Please enter your name and valid 10-digit mobile number.");return}
-  if(!method.includes("Store Pickup")&&!address){alert("Please enter your delivery address.");return}
-  const sub=getCartSubtotal(),freeDel=method.includes("Store Pickup")||sub>=500;
-  const delLabel=freeDel?"FREE Home Delivery":"Extra as per distance/convenience";
-  const slipId="TRX-"+Date.now().toString().slice(-6);
-  const rows=cart.map(x=>`<tr><td>${escapeHTML(x.name)} × ${x.qty}</td><td>${x.price>0?`₹${(x.price*x.qty).toFixed(0)}`:"Confirm"}</td></tr>`).join("");
-  $("slipContent").innerHTML=`
-    <div style="display:flex;justify-content:space-between"><strong>TRILAX HEALTHCARE</strong><span>${slipId}</span></div>
-    <div style="color:var(--muted);margin:4px 0 8px">Proforma Order Slip - Original GST Invoice delivered with medicines</div>
-    <div><strong>Customer:</strong> ${escapeHTML(name)} (${cleanPhone(mobile)})<br><strong>Mode:</strong> ${escapeHTML(method)}<br><strong>Address:</strong> ${escapeHTML(address||"Store Pickup")}</div>
-    <table class="slip-table"><thead><tr><th>Item</th><th>Amount (15% OFF)</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="summary-row"><span>Estimated Subtotal</span><strong>₹${sub}</strong></div>
-    <div class="summary-row"><span>Delivery</span><strong class="${freeDel?"delivery-free":"delivery-extra"}">${delLabel}</strong></div>
-  `;
-  const lines=cart.map(x=>"- "+x.name+" ("+x.pack+") x "+x.qty).join("\n");
-  pendingWhatsappMessage="TRILAX HEALTHCARE - ORDER REQUEST ("+slipId+")\n\nName: "+name+"\nMobile: "+cleanPhone(mobile)+"\nDelivery: "+method+"\nAddress: "+(address||"Store Pickup")+"\n\nProducts:\n"+lines+"\n\nEstimated Subtotal (15% OFF): Rs."+sub+"\nDelivery: "+delLabel+"\nLoyalty Points Redemption: "+($("redeemPoints").checked?"Yes":"No");
-  $("slipWhatsappBtn").onclick=()=>sendWhatsApp(pendingWhatsappMessage);
-  closeModal("cartModal");
-  openModal("slipModal");
-}
-
-/* Loyalty Points + Share Bonus */
-function renderPointsMessage(note){
-  const out=$("pointsResult");out.style.display="block";
-  const bal=loyaltyPointsBalance===null?0:loyaltyPointsBalance;
-  out.innerHTML=escapeHTML(loyaltyCustomerName)+", your available loyalty points: <strong>"+escapeHTML(bal)+"</strong>"+(note?"<br><small>"+escapeHTML(note)+"</small>":"");
-}
-async function loadPoints(){
-  const m=cleanPhone($("pointsMobile").value),out=$("pointsResult");
-  if(m.length!==10){alert("Please enter a valid 10-digit mobile number.");return}
-  out.style.display="block";out.textContent="Checking your points...";
-  try{
-    const r=await fetch(API_BASE+"?action=points&phone="+encodeURIComponent(m),{cache:"no-store"});
-    if(!r.ok)throw Error();
-    const d=await r.json(),pts=pick(d,["points","balance","totalPoints","availablePoints"],null);
-    if(pts===null){out.textContent="Points response format needs verification. Contact us on WhatsApp.";return}
-    loyaltyCustomerName=String(pick(d,["name","customerName"],"Customer"));
-    loyaltyPointsBalance=Number(pts)||0;
-    renderPointsMessage("");
-  }catch(e){out.textContent="Points service is temporarily unavailable. Contact Trilax Healthcare on WhatsApp."}
-}
-async function shareAndEarnPoints(){
-  const shareUrl=window.location.href;
-  const shareData={title:"TRILAX HEALTHCARE",text:"Order medicines & health products from Trilax Healthcare, Cuttack.",url:shareUrl};
-  let shared=false;
-  if(navigator.share){
-    try{await navigator.share(shareData);shared=true}
-    catch(err){if(err&&err.name==="AbortError")return}
+document.addEventListener("DOMContentLoaded", () => {
+  const searchInput = $("searchInput") || document.querySelector("input[type='search'], input[placeholder*='Search']");
+  if (searchInput) {
+    searchInput.addEventListener("input", e => filterProducts(e.target.value));
   }
-  if(!shared){
-    if(navigator.clipboard&&navigator.clipboard.writeText){try{await navigator.clipboard.writeText(shareUrl)}catch(_){}}
-    sendWhatsApp("TRILAX HEALTHCARE - Order medicines online: "+shareUrl);
+  const loadMoreBtn = $("loadMoreBtn");
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener("click", () => {
+      visibleCount += PAGE_SIZE;
+      renderProducts();
+    });
   }
-  loyaltyPointsBalance=(loyaltyPointsBalance===null?0:loyaltyPointsBalance)+10;
-  renderPointsMessage("+10 bonus points added for sharing.");
-}
-
-/* Track Order */
-async function trackOrder(){
-  const m=cleanPhone($("trackMobile").value),out=$("trackResult");
-  if(m.length!==10){alert("Please enter a valid 10-digit mobile number.");return}
-  out.style.display="block";out.textContent="Searching for your order...";
-  try{
-    const r=await fetch(API_BASE+"?action=track&phone="+encodeURIComponent(m),{cache:"no-store"});
-    if(!r.ok)throw Error();
-    const d=await r.json(),orders=Array.isArray(d)?d:(d.orders||d.data||[]);
-    if(Array.isArray(orders)&&orders.length)out.innerHTML=orders.map(o=>"<strong>"+escapeHTML(pick(o,["orderId","id","Order ID"],"Order"))+"</strong> — "+escapeHTML(pick(o,["status","orderStatus","Status"],"Status unavailable"))).join("<br>");
-    else out.textContent=String(pick(d,["status","message"],"No order found for this mobile number."));
-  }catch(e){out.textContent="Order tracking is temporarily unavailable. Contact us on WhatsApp."}
-}
-
-/* Rx & Refill Forms */
-$("rxForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  const f=new FormData(e.currentTarget),m=f.get("mobile");
-  if(!validPhone(m)){alert("Please enter a valid 10-digit mobile number.");return}
-  sendWhatsApp("TRILAX HEALTHCARE - PRESCRIPTION ORDER\nName: "+f.get("name")+"\nMobile: "+cleanPhone(m)+"\nDelivery: "+f.get("delivery")+"\nAddress: "+f.get("address")+"\n\nI will attach my prescription photo here.");
-  closeModal("rxModal");
+  loadProducts();
 });
-$("refillForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  const f=new FormData(e.currentTarget),m=f.get("mobile");
-  if(!validPhone(m)){alert("Please enter a valid 10-digit mobile number.");return}
-  sendWhatsApp("TRILAX HEALTHCARE - MONTHLY REFILL REMINDER\nName: "+f.get("name")+"\nMobile: "+cleanPhone(m)+"\nMedicines:\n"+f.get("medicines"));
-  closeModal("refillModal");
-});
-
-/* PWA Install & SW */
-let deferredInstallPrompt=null;
-const installAppBtn=$("installAppBtn");
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;installAppBtn.hidden=false});
-installAppBtn.addEventListener("click",async()=>{
-  if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installAppBtn.hidden=true;return}
-  alert("Open this site in Chrome/Safari and choose Add to Home Screen or Install App.");
-});
-window.addEventListener("load",()=>{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})});
-
-updateCart();
-loadProducts();
 </script>
 </body>
 </html>
