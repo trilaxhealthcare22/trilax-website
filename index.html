@@ -248,6 +248,9 @@ function renderSearchDropdown(matches,q){
  dd.innerHTML=matches.map(p=>{
   const price=getProductPrice(p);
   const priceText=price>0?` ₹${escapeHTML(price)}`:"";
+  const stockHtml=p.stock>0
+   ?`<span style="color:#16834b;font-weight:750"> • Qty: ${escapeHTML(p.stock)}</span>`
+   :`<span style="color:#d64d4d;font-weight:750"> • Out of stock</span>`;
   const inCart=cart.find(x=>x.id===p.id);
   let actionControl;
   if(p.stock<=0){
@@ -257,7 +260,7 @@ function renderSearchDropdown(matches,q){
   }else{
    actionControl=`<button type="button" class="search-dropdown-add" data-add-id="${escapeHTML(p.id)}">+ Add</button>`;
   }
-  return `<div class="search-dropdown-item" data-select-id="${escapeHTML(p.id)}"><span class="search-dropdown-name">${escapeHTML(p.name)}</span><span class="search-dropdown-right"><span class="search-dropdown-meta">${escapeHTML(p.pack||p.category)}${priceText}</span>${actionControl}</span></div>`;
+  return `<div class="search-dropdown-item" data-select-id="${escapeHTML(p.id)}"><span class="search-dropdown-name">${escapeHTML(p.name)}</span><span class="search-dropdown-right"><span class="search-dropdown-meta">${escapeHTML(p.pack||p.category)}${priceText}${stockHtml}</span>${actionControl}</span></div>`;
  }).join("");
  dd.classList.add("show");
 }
@@ -313,12 +316,13 @@ function renderProducts(){
  if(!items.length){grid.innerHTML='<div class="empty-state">No matching products found. You can request this medicine below.</div>'}
  else grid.innerHTML=items.map(p=>{
   const st=stockInfo(p.stock),inCart=cart.find(x=>x.id===p.id),type=getArtType(p);
+  const stockText=p.stock>0?`${escapeHTML(p.stock)} in stock`:st.text;
   const label=st.out?"Request on WhatsApp":(inCart?"+ Add More":"+ Add to Order");
   return `<article class="product-card">
    <div class="product-art">${productIllustration(type)}</div>
    <div class="product-top"><span class="category-badge">${escapeHTML(p.category)}</span><span class="discount-badge">${escapeHTML(discountInfo(p))}</span></div>
    <div class="product-name">${escapeHTML(p.name)}</div><div class="pack-size">${escapeHTML(p.pack||"Pack size not specified")}</div>
-   <div class="stock-badge ${st.className}">${st.text}</div>
+   <div class="stock-badge ${st.className}">${stockText}</div>
    <button class="add-btn" data-product-id="${escapeHTML(p.id)}">${label}</button>
   </article>`;
  }).join("");
