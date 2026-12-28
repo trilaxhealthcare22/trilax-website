@@ -29,7 +29,7 @@ body{margin:0;background:var(--ice);color:var(--ink);font:14px/1.5 Inter,system-
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 a{text-decoration:none;color:inherit}
-.container{max-width:1360px;margin:0 auto;padding:0 20px} 
+.container{max-width:1360px;margin:0 auto;padding:0 20px}
 
 /* Header */
 .topbar{background:var(--teal);color:#fff;position:sticky;top:0;z-index:60;box-shadow:0 4px 16px rgba(15,118,110,.22)}
@@ -511,7 +511,7 @@ textarea.field{height:auto;padding:8px 10px}
 </div>
 
 <script>
-https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec
+const API_BASE="https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
 const WHATSAPP_NUMBER="917381987345",PAGE_SIZE=12,FLAT_DISCOUNT_RATE=0.15;
 const NRX_KEYWORDS=["alprazolam","clonazepam","diazepam","lorazepam","zolpidem","tramadol","codeine","nitrazepam","etizolam","phenobarbital","pentazocine","buprenorphine","methylphenidate"];
 
@@ -868,4 +868,42 @@ async function trackOrder(){
   if(m.length!==10){alert("Please enter a valid 10-digit mobile number.");return}
   out.style.display="block";out.textContent="Searching for your order...";
   try{
-    const r=await fetch(API_BASE+"?action=track
+    const r=await fetch(API_BASE+"?action=track&phone="+encodeURIComponent(m),{cache:"no-store"});
+    if(!r.ok)throw Error();
+    const d=await r.json(),orders=Array.isArray(d)?d:(d.orders||d.data||[]);
+    if(Array.isArray(orders)&&orders.length)out.innerHTML=orders.map(o=>"<strong>"+escapeHTML(pick(o,["orderId","id","Order ID"],"Order"))+"</strong> — "+escapeHTML(pick(o,["status","orderStatus","Status"],"Status unavailable"))).join("<br>");
+    else out.textContent=String(pick(d,["status","message"],"No order found for this mobile number."));
+  }catch(e){out.textContent="Order tracking is temporarily unavailable. Contact us on WhatsApp."}
+}
+
+/* Rx & Refill Forms */
+$("rxForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const f=new FormData(e.currentTarget),m=f.get("mobile");
+  if(!validPhone(m)){alert("Please enter a valid 10-digit mobile number.");return}
+  sendWhatsApp("TRILAX HEALTHCARE - PRESCRIPTION ORDER\nName: "+f.get("name")+"\nMobile: "+cleanPhone(m)+"\nDelivery: "+f.get("delivery")+"\nAddress: "+f.get("address")+"\n\nI will attach my prescription photo here.");
+  closeModal("rxModal");
+});
+$("refillForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const f=new FormData(e.currentTarget),m=f.get("mobile");
+  if(!validPhone(m)){alert("Please enter a valid 10-digit mobile number.");return}
+  sendWhatsApp("TRILAX HEALTHCARE - MONTHLY REFILL REMINDER\nName: "+f.get("name")+"\nMobile: "+cleanPhone(m)+"\nMedicines:\n"+f.get("medicines"));
+  closeModal("refillModal");
+});
+
+/* PWA Install & SW */
+let deferredInstallPrompt=null;
+const installAppBtn=$("installAppBtn");
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e;installAppBtn.hidden=false});
+installAppBtn.addEventListener("click",async()=>{
+  if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installAppBtn.hidden=true;return}
+  alert("Open this site in Chrome/Safari and choose Add to Home Screen or Install App.");
+});
+window.addEventListener("load",()=>{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})});
+
+updateCart();
+loadProducts();
+</script>
+</body>
+</html>
