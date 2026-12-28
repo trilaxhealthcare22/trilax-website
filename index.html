@@ -1,10 +1,12 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TRILAX HEALTHCARE | Your Family Medical Shop</title>
 <meta name="description" content="Trilax Healthcare, Rajendra Nagar, Cuttack. Medicines, health products and prescription orders.">
+<meta name="theme-color" content="#1b5e20">
+<link rel="manifest" href="manifest.json">
 <style>
 :root{--green:#17633b;--dark:#104b2c;--pale:#eaf5ee;--coral:#ef705d;--ink:#202b25;--muted:#718078;--line:#e7ece9;--soft:#f5f7f6;--shadow:0 5px 22px rgba(20,50,35,.07)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font:14px Inter,Arial,sans-serif}
@@ -13,7 +15,10 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{text-decoratio
 .top-inner{height:100%;display:flex;align-items:center;gap:30px}.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .brand img{width:40px;height:40px;border-radius:50%;object-fit:cover}.brand-name{font-size:17px;font-weight:800;letter-spacing:-.4px;color:var(--dark)}
 .nav{display:flex;align-items:center;gap:25px;margin-left:12px}.nav a{font-size:11px;font-weight:800;letter-spacing:.45px;color:#47544c}.nav a:hover{color:var(--green)}
-.top-actions{margin-left:auto;display:flex;align-items:center;gap:18px}.cart-trigger{border:0;background:white;color:var(--ink);font-weight:700;position:relative;padding:8px}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
+.install-btn{border:1px solid #cfe2d4;background:#edf7ef;color:#1b5e20;border-radius:7px;padding:9px 12px;font-size:11px;font-weight:850;white-space:nowrap;transition:.2s}
+.install-btn:hover{background:#dcefe1;border-color:#9bc9a7}
+.install-btn[hidden]{display:none}.cart-trigger{border:0;background:white;color:var(--ink);font-weight:700;position:relative;padding:8px}
 .cart-count{position:absolute;top:-1px;right:-3px;background:var(--coral);color:white;border-radius:20px;min-width:17px;height:17px;font-size:10px;display:grid;place-items:center;padding:0 4px}
 .whatsapp-btn,.primary-btn{border:0;background:var(--green);color:white;padding:10px 17px;border-radius:7px;font-weight:750;transition:.2s}.whatsapp-btn:hover,.primary-btn:hover{background:var(--dark)}
 .subbar{background:white;border-bottom:1px solid var(--line)}.sub-inner{min-height:65px;display:flex;align-items:center;gap:18px}
@@ -74,7 +79,7 @@ footer{background:#f5f8f6;border-top:1px solid var(--line);padding:28px 0 20px}.
 @media(max-width:1050px){.nav{gap:13px}.nav a{font-size:10px}.rx-form{grid-template-columns:repeat(2,1fr)}.rx-title{grid-column:1/-1}.rx-form button{grid-column:1/-1}}
 @media(max-width:760px){
  .container{padding:0 14px}.topbar{height:58px}.top-inner{gap:8px}.brand{gap:7px}.brand img{width:36px;height:36px}.brand-name{font-size:13px}.nav{display:none}
- .top-actions{gap:7px}.whatsapp-btn{font-size:10px;padding:9px 10px}.sub-inner{padding-top:9px;padding-bottom:9px;display:grid;grid-template-columns:1fr auto;gap:8px}
+ .top-actions{gap:6px}.install-btn{font-size:10px;padding:8px 9px}.whatsapp-btn{font-size:10px;padding:9px 10px}.sub-inner{padding-top:9px;padding-bottom:9px;display:grid;grid-template-columns:1fr auto;gap:8px}
  .location-pill{font-size:10px;padding:8px 10px;width:max-content}.offer-text{display:none}.search-wrap{grid-column:1/-1;grid-row:2}.rx-quick-btn{font-size:10px;padding:9px}
  .category-inner{gap:20px;min-height:42px}.category-link{font-size:11px}.hero-grid{grid-template-columns:1fr;padding-top:14px;gap:12px}
  .hero-banner{min-height:245px;padding:25px 22px}.hero-banner h1{font-size:27px}.hero-banner p{font-size:12px}.hero-banner:after{right:8px;font-size:150px}
@@ -92,7 +97,7 @@ footer{background:#f5f8f6;border-top:1px solid var(--line);padding:28px 0 20px}.
 <header class="topbar"><div class="container top-inner">
  <a class="brand" href="#"><img src="logo.png" alt="TRILAX HEALTHCARE"><span class="brand-name">TRILAX HEALTHCARE</span></a>
  <nav class="nav"><a href="#medicines">MEDICINES</a><a href="#doctor">CONSULT DOCTOR</a><a href="#" onclick="openModal('pointsModal');return false">MY POINTS</a><a href="#" onclick="openModal('trackModal');return false">TRACK ORDER</a></nav>
- <div class="top-actions"><button class="cart-trigger" onclick="openCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button><a class="whatsapp-btn" href="https://wa.me/917381987345" target="_blank" rel="noopener">WhatsApp</a></div>
+ <div class="top-actions"><button class="install-btn" id="installAppBtn" type="button">📲 Install App</button><button class="cart-trigger" onclick="openCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button><a class="whatsapp-btn" href="https://wa.me/917381987345" target="_blank" rel="noopener">WhatsApp</a></div>
 </div></header>
 <div class="subbar"><div class="container sub-inner">
  <div class="location-pill">📍 Cuttack • 60-Min Delivery</div>
@@ -271,6 +276,50 @@ async function trackOrder(){
  }catch(e){out.textContent="Order tracking is temporarily unavailable. Please contact us on WhatsApp."}
 }
 updateCart();loadProducts();
+
+// PWA install support: Chrome/Android native prompt, plus iOS Safari guidance.
+let deferredInstallPrompt = null;
+const installAppBtn = $("installAppBtn");
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installAppBtn.hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  installAppBtn.textContent = "✓ App Installed";
+  installAppBtn.disabled = true;
+});
+installAppBtn.addEventListener("click", async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (choice && choice.outcome === "accepted") {
+      installAppBtn.textContent = "✓ App Installed";
+      installAppBtn.disabled = true;
+    }
+    return;
+  }
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isIOS) {
+    alert("To install Trilax Healthcare on your iPhone: tap the Share button in Safari, then choose ‘Add to Home Screen’ and tap Add.");
+  } else if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+    alert("Trilax Healthcare is already installed on this device.");
+  } else {
+    alert("To install Trilax Healthcare, open this website in Chrome, then use the browser menu and choose ‘Install app’ or ‘Add to Home screen’. If the option is not shown, check that the website is using HTTPS and that the PWA files are uploaded.");
+  }
+});
+
+// Register the service worker after the page has loaded.
+window.addEventListener("load", () => {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch((error) => {
+      console.error("Service worker registration failed:", error);
+    });
+  }
+});
 </script>
 </body>
 </html>
