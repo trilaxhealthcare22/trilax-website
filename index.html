@@ -351,7 +351,138 @@
       color: #FFFFFF;
     }
 
-    /* Product Grid */
+    /* Homepage Healthcare Sections */
+    .concern-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .concern-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .concern-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--teal);
+      box-shadow: 0 10px 22px rgba(15, 118, 110, 0.12);
+    }
+
+    .concern-icon {
+      font-size: 26px;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .concern-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .concern-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .step-card {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: #CCFBF1;
+      color: var(--teal-dark);
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .step-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--teal-dark);
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .brands-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .brand-chip {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--teal-dark);
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+    }
+
+    .brand-chip:hover {
+      border-color: var(--teal);
+      background: #F0FDFA;
+    }
+
+    /* Product Grid (hidden by default until search or category click) */
+    .results-section {
+      margin-top: 24px;
+    }
+
+    .results-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .clear-search-btn {
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .product-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -658,12 +789,19 @@
 
     .nav-btn.active { color: var(--teal); }
 
+    @media (max-width: 1080px) {
+      .concern-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .brands-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
     @media (max-width: 1024px) {
       .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 720px) {
-      .quick-grid, .info-grid { grid-template-columns: 1fr; }
+      .quick-grid, .info-grid, .steps-grid { grid-template-columns: 1fr; }
+      .concern-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .brands-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 520px) {
@@ -741,10 +879,9 @@
     <div class="section-head" id="categoriesSection">
       <div>
         <h2 class="section-title">Shop by Category</h2>
-        <div class="catalog-meta" id="catalogMeta">Loading live catalog from Google Sheets...</div>
+        <div class="catalog-meta" id="catalogMeta">Search or select a category to view live medicines</div>
       </div>
       <div class="cat-pills" id="categoryPills">
-        <button type="button" class="cat-pill active" data-cat="All">All</button>
         <button type="button" class="cat-pill" data-cat="Medicines">Medicines</button>
         <button type="button" class="cat-pill" data-cat="Baby Care">Baby Care</button>
         <button type="button" class="cat-pill" data-cat="Skin & Hair">Skin &amp; Hair</button>
@@ -752,12 +889,98 @@
       </div>
     </div>
 
-    <section id="productGrid" class="product-grid" aria-label="Products">
-      <div class="status-box">Loading live medicines from TRILAX HEALTHCARE Google Sheet...</div>
+    <!-- Search / Category Results Grid (hidden on initial load) -->
+    <section id="resultsSection" class="results-section" style="display:none;" aria-label="Search Results">
+      <div class="results-bar">
+        <h2 class="section-title" id="resultsTitle">Matching Medicines</h2>
+        <button type="button" class="clear-search-btn" id="clearResultsBtn">Hide Results</button>
+      </div>
+      <div id="productGrid" class="product-grid"></div>
+      <div class="grid-bottom-actions">
+        <button type="button" class="load-more-btn" id="loadMoreBtn" style="display:none;">Load More Medicines</button>
+      </div>
+    </section>
+
+    <!-- Homepage Section 1: Shop by Health Concern -->
+    <section style="margin-top:24px;" aria-label="Shop by Health Concern">
+      <div class="section-head" style="margin-top:0;">
+        <h2 class="section-title">Shop by Health Concern</h2>
+      </div>
+      <div class="concern-grid" id="concernGrid">
+        <button type="button" class="concern-card" data-query="Fever">
+          <span class="concern-icon">🌡️</span>
+          <div class="concern-title">Fever &amp; Pain</div>
+          <div class="concern-sub">Tablets &amp; drops</div>
+        </button>
+        <button type="button" class="concern-card" data-query="Diabetes">
+          <span class="concern-icon">🩸</span>
+          <div class="concern-title">Diabetes Care</div>
+          <div class="concern-sub">Insulin &amp; strips</div>
+        </button>
+        <button type="button" class="concern-card" data-query="BP">
+          <span class="concern-icon">❤️</span>
+          <div class="concern-title">Heart &amp; BP</div>
+          <div class="concern-sub">Daily cardiac care</div>
+        </button>
+        <button type="button" class="concern-card" data-query="Acidity">
+          <span class="concern-icon">🫙</span>
+          <div class="concern-title">Gastric &amp; Acidity</div>
+          <div class="concern-sub">PPIs &amp; antacids</div>
+        </button>
+        <button type="button" class="concern-card" data-query="Skin">
+          <span class="concern-icon">✨</span>
+          <div class="concern-title">Skin &amp; Hair</div>
+          <div class="concern-sub">Creams &amp; serums</div>
+        </button>
+        <button type="button" class="concern-card" data-query="Baby">
+          <span class="concern-icon">🍼</span>
+          <div class="concern-title">Baby Care</div>
+          <div class="concern-sub">Diapers &amp; nutrition</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Homepage Section 2: How Trilax Healthcare Works -->
+    <section style="margin-top:24px;" aria-label="How Trilax Healthcare Works">
+      <div class="section-head" style="margin-top:0;">
+        <h2 class="section-title">How Trilax Healthcare Works</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>Search / Upload Rx</h3>
+          <p>Find live stock in the search bar or upload your doctor's prescription for fast pharmacist verification.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>15% OFF &amp; Instant Estimate</h3>
+          <p>Get flat 15% discount automatically, FREE home delivery at ₹500+, and a downloadable order slip.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>60-Min Delivery in Cuttack</h3>
+          <p>Fast express delivery across Rajendra Nagar &amp; Cuttack—or free pickup at our store with GST bill.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Homepage Section 3: Top Trusted Brands -->
+    <section style="margin-top:24px;" aria-label="Top Trusted Brands">
+      <div class="section-head" style="margin-top:0;">
+        <h2 class="section-title">Top Trusted Brands</h2>
+      </div>
+      <div class="brands-grid" id="brandsGrid">
+        <button type="button" class="brand-chip" data-brand="Cipla">Cipla</button>
+        <button type="button" class="brand-chip" data-brand="Sun Pharma">Sun Pharma</button>
+        <button type="button" class="brand-chip" data-brand="Abbott">Abbott</button>
+        <button type="button" class="brand-chip" data-brand="Mankind">Mankind</button>
+        <button type="button" class="brand-chip" data-brand="Alkem">Alkem</button>
+        <button type="button" class="brand-chip" data-brand="Glenmark">Glenmark</button>
+        <button type="button" class="brand-chip" data-brand="Himalaya">Himalaya</button>
+      </div>
     </section>
 
     <div class="grid-bottom-actions">
-      <button type="button" class="load-more-btn" id="loadMoreBtn" style="display:none;">Load More Medicines</button>
       <div class="request-card" style="width:100%;">
         <div>
           <strong>Can't find your medicine? Request / Arrange in 24 Hrs on WhatsApp</strong>
@@ -967,7 +1190,8 @@
     let isLoadingCatalog = false;
     let catalogError = "";
     let visibleLimit = PAGE_SIZE;
-    let activeCategory = "All";
+    let activeCategory = "";
+    let resultsVisible = false;
     let cart = {};
     let loyaltyPoints = Number(localStorage.getItem("trilax_points") || "0");
     let lastWhatsAppUrl = "";
@@ -987,7 +1211,7 @@
       const safe = escapeHtml(safeImageKey(name));
       const alt = escapeHtml(name);
       const fallback = fallbackSvgDataUri(name);
-      return `class="${cls}" src="images/${safe}.jpg" alt="${alt}" onerror="this.onerror=null;this.src='${fallback}';"`;
+      return `class="${cls}" src="images/${safe}.jpg" data-alt-src="./${safe}.jpg" alt="${alt}" onerror="if(this.dataset.altSrc){this.src=this.dataset.altSrc;this.dataset.altSrc='';}else{this.onerror=null;this.src='${fallback}';}"`;
     }
 
     function isNrxDrug(name) {
@@ -1035,7 +1259,6 @@
     async function fetchLiveCatalog() {
       isLoadingCatalog = true;
       catalogError = "";
-      renderProducts();
 
       try {
         let res = await fetch(API_BASE);
@@ -1108,7 +1331,8 @@
         .filter((p) =>
           p.name.toLowerCase().includes(q) ||
           p.pack.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q)
+          p.category.toLowerCase().includes(q) ||
+          p.desc.toLowerCase().includes(q)
         )
         .sort((a, b) => {
           const rDiff = searchRank(a, q) - searchRank(b, q);
@@ -1119,13 +1343,14 @@
     function getFilteredGridCatalog() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const base = catalog.filter((p) => {
-        const catOk = activeCategory === "All" || p.category.toLowerCase() === activeCategory.toLowerCase();
+        const catOk = !activeCategory || p.category.toLowerCase() === activeCategory.toLowerCase();
         if (!catOk) return false;
         if (!q) return true;
         return (
           p.name.toLowerCase().includes(q) ||
           p.pack.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q)
+          p.category.toLowerCase().includes(q) ||
+          p.desc.toLowerCase().includes(q)
         );
       });
       if (!q) return base;
@@ -1133,9 +1358,30 @@
     }
 
     function renderProducts() {
+      const section = document.getElementById("resultsSection");
       const grid = document.getElementById("productGrid");
       const meta = document.getElementById("catalogMeta");
+      const title = document.getElementById("resultsTitle");
       const loadMoreBtn = document.getElementById("loadMoreBtn");
+      const rawQuery = document.getElementById("searchInput").value.trim();
+
+      const shouldShow = resultsVisible || Boolean(rawQuery) || Boolean(activeCategory);
+      if (!shouldShow) {
+        section.style.display = "none";
+        grid.innerHTML = "";
+        loadMoreBtn.style.display = "none";
+        meta.textContent = catalog.length
+          ? `${catalog.length} live medicines ready — search or pick a category`
+          : "Search or select a category to view live medicines";
+        return;
+      }
+
+      section.style.display = "block";
+      title.textContent = rawQuery
+        ? `Results for "${rawQuery}"`
+        : activeCategory
+          ? `${activeCategory} Medicines`
+          : "Matching Medicines";
 
       if (isLoadingCatalog) {
         meta.textContent = "Fetching live medicines from Google Apps Script...";
@@ -1152,10 +1398,10 @@
       }
 
       const filtered = getFilteredGridCatalog();
-      meta.textContent = `Showing ${Math.min(visibleLimit, filtered.length)} of ${filtered.length} matching (${catalog.length} live in Google Sheet)`;
+      meta.textContent = `Showing ${Math.min(visibleLimit, filtered.length)} of ${filtered.length} matching`;
 
       if (!filtered.length) {
-        const query = document.getElementById("searchInput").value.trim() || activeCategory;
+        const query = rawQuery || activeCategory;
         grid.innerHTML = `
           <div class="status-box">
             <div class="request-card" style="justify-content:center;text-align:left;">
@@ -1271,6 +1517,18 @@
       dd.style.display = "block";
     }
 
+    function triggerSearch(term) {
+      const input = document.getElementById("searchInput");
+      input.value = term;
+      activeCategory = "";
+      resultsVisible = true;
+      visibleLimit = PAGE_SIZE;
+      document.querySelectorAll(".cat-pill").forEach((b) => b.classList.remove("active"));
+      renderProducts();
+      renderSearchDropdown();
+      document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function getCartSummary() {
       let itemsCount = 0;
       let subtotal = 0;
@@ -1382,8 +1640,26 @@
       visibleLimit += PAGE_SIZE;
       renderProducts();
     });
+    document.getElementById("clearResultsBtn").addEventListener("click", () => {
+      resultsVisible = false;
+      activeCategory = "";
+      document.getElementById("searchInput").value = "";
+      document.querySelectorAll(".cat-pill").forEach((b) => b.classList.remove("active"));
+      renderProducts();
+      renderSearchDropdown();
+    });
     document.getElementById("gridArrangeBtn").addEventListener("click", () => {
       arrangeOnWhatsApp(document.getElementById("searchInput").value.trim() || "Requested Medicine");
+    });
+
+    document.getElementById("concernGrid").addEventListener("click", (e) => {
+      const card = e.target.closest(".concern-card");
+      if (card) triggerSearch(card.dataset.query);
+    });
+
+    document.getElementById("brandsGrid").addEventListener("click", (e) => {
+      const chip = e.target.closest(".brand-chip");
+      if (chip) triggerSearch(chip.dataset.brand);
     });
 
     document.addEventListener("click", (e) => {
@@ -1398,6 +1674,7 @@
       const btn = e.target.closest(".cat-pill");
       if (!btn) return;
       activeCategory = btn.dataset.cat;
+      resultsVisible = true;
       visibleLimit = PAGE_SIZE;
       document.querySelectorAll(".cat-pill").forEach((b) => b.classList.toggle("active", b === btn));
       renderProducts();
