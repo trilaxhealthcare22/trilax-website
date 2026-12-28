@@ -731,6 +731,15 @@
       margin-bottom: 12px;
     }
 
+    .receipt-footer-note {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
     /* Trust, Reviews, FAQ & Footer */
     .info-grid {
       display: grid;
@@ -859,10 +868,100 @@
       .product-grid { grid-template-columns: 1fr; }
     }
 
+    @page {
+      size: auto;
+      margin: 10mm;
+    }
+
     @media print {
-      .app-header, .search-band, .bottom-nav, .cart-drawer, .no-print { display: none !important; }
-      .modal-backdrop { position: static; background: none; padding: 0; display: flex !important; }
-      .modal-box { box-shadow: none; max-width: 100%; }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      .app-header,
+      .search-band,
+      main.container,
+      .cart-drawer,
+      .bottom-nav,
+      .no-print,
+      .close-x,
+      #detailModal,
+      #loyaltyModal,
+      #rxModal,
+      #refillModal,
+      #installModal {
+        display: none !important;
+      }
+
+      #receiptModal {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        page-break-after: avoid !important;
+      }
+
+      #receiptModal .modal-box {
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 8px 10px !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 6px !important;
+        box-shadow: none !important;
+        font-size: 10.5px !important;
+        line-height: 1.28 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      #receiptModal .modal-head {
+        margin-bottom: 6px !important;
+        padding-bottom: 4px !important;
+        border-bottom: 1px solid #CBD5E1 !important;
+      }
+
+      #receiptModal .modal-head h3 {
+        font-size: 13px !important;
+        line-height: 1.2 !important;
+      }
+
+      #receiptModal .order-id-pill {
+        padding: 2px 8px !important;
+        font-size: 10px !important;
+        margin-bottom: 6px !important;
+      }
+
+      #receiptModal #receiptContent,
+      #receiptModal #receiptContent div {
+        font-size: 10.5px !important;
+        line-height: 1.28 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      #receiptModal hr {
+        margin: 5px 0 !important;
+      }
+
+      #receiptModal .receipt-footer-note {
+        margin-top: 6px !important;
+        padding-top: 5px !important;
+        font-size: 9.5px !important;
+        line-height: 1.25 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
     }
   </style>
 </head>
@@ -1194,6 +1293,9 @@
         Your order has been submitted directly to TRILAX HEALTHCARE. Original GST Invoice delivered with medicines.
       </div>
       <div id="receiptContent" style="font-size:13px;line-height:1.55;"></div>
+      <div class="receipt-footer-note">
+        <strong>TRILAX HEALTHCARE</strong> — Rajendra Nagar, Cuttack | Helpline: 7381987345 | 100% Genuine Medicines
+      </div>
       <div class="no-print" style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
         <button type="button" class="add-btn" style="flex:1;" id="printBillBtn">Download / Print Slip</button>
         <button type="button" class="hdr-btn" style="background:var(--teal);color:#fff;" data-close="receiptModal">Done</button>
@@ -1903,7 +2005,6 @@
         setOrderSubmitting(false);
       }
 
-      // Clear cart and reset form fields
       cart = {};
       document.getElementById("custName").value = "";
       document.getElementById("custPhone").value = "";
