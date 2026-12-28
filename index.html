@@ -134,7 +134,6 @@
     }
 
     .search-dropdown {
-      display: none;
       position: absolute;
       top: calc(100% + 6px);
       left: 18px;
@@ -147,8 +146,6 @@
       overflow-y: auto;
       z-index: 120;
     }
-
-    .search-dropdown.open { display: block; }
 
     .dd-row {
       display: flex;
@@ -301,6 +298,7 @@
     }
 
     .section-title { margin: 0; font-size: 19px; font-weight: 800; color: var(--teal-dark); }
+    .catalog-meta { font-size: 13px; color: var(--muted); font-weight: 600; }
 
     .cat-pills {
       display: flex;
@@ -430,7 +428,34 @@
 
     .qty-btn.fill { background: var(--mint); border-color: var(--mint); color: #FFFFFF; }
 
-    /* Cart Drawer / Section */
+    .load-more-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .load-more-btn {
+      border: 2px solid var(--teal);
+      background: #FFFFFF;
+      color: var(--teal);
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .status-box {
+      grid-column: 1 / -1;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* Cart Drawer */
     .cart-drawer {
       position: fixed;
       top: 0;
@@ -531,7 +556,6 @@
 
     /* Modals */
     .modal-backdrop {
-      display: none;
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.56);
@@ -617,7 +641,7 @@
 
     @media print {
       .app-header, .search-band, .bottom-nav, .cart-drawer, .no-print { display: none !important; }
-      .modal-backdrop { position: static; background: none; padding: 0; display: block !important; }
+      .modal-backdrop { position: static; background: none; padding: 0; display: flex !important; }
       .modal-box { box-shadow: none; max-width: 100%; }
     }
   </style>
@@ -650,11 +674,11 @@
       <input
         type="search"
         id="searchInput"
-        placeholder="Search medicines, strips, baby care, diabetes care..."
+        placeholder="Search 5,500+ medicines, strips, baby care, diabetes care..."
         autocomplete="off"
       />
     </div>
-    <div id="searchDropdown" class="search-dropdown" role="listbox"></div>
+    <div id="searchDropdown" class="search-dropdown" role="listbox" style="display:none;"></div>
     <div id="searchNoMatchCard" style="display:none;margin-top:10px;"></div>
   </div>
 
@@ -684,7 +708,10 @@
     </section>
 
     <div class="section-head" id="categoriesSection">
-      <h2 class="section-title">Shop by Category</h2>
+      <div>
+        <h2 class="section-title">Shop by Category</h2>
+        <div class="catalog-meta" id="catalogMeta">Loading live catalog from Google Sheets...</div>
+      </div>
       <div class="cat-pills" id="categoryPills">
         <button type="button" class="cat-pill active" data-cat="All">All</button>
         <button type="button" class="cat-pill" data-cat="Medicines">Medicines</button>
@@ -694,7 +721,13 @@
       </div>
     </div>
 
-    <section id="productGrid" class="product-grid" aria-label="Products"></section>
+    <section id="productGrid" class="product-grid" aria-label="Products">
+      <div class="status-box">Loading live medicines from TRILAX HEALTHCARE Google Sheet...</div>
+    </section>
+
+    <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+      <button type="button" class="load-more-btn" id="loadMoreBtn">Load More Medicines</button>
+    </div>
 
     <section class="info-grid">
       <div class="panel">
@@ -754,7 +787,7 @@
   </aside>
 
   <!-- Product Detail Modal -->
-  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true" style="display:none;">
     <div class="modal-box">
       <div class="modal-head">
         <h3 id="detailTitle" style="margin:0;font-size:18px;color:var(--teal-dark);"></h3>
@@ -765,7 +798,7 @@
   </div>
 
   <!-- Loyalty Points Modal -->
-  <div class="modal-backdrop" id="loyaltyModal" aria-hidden="true">
+  <div class="modal-backdrop" id="loyaltyModal" aria-hidden="true" style="display:none;">
     <div class="modal-box">
       <div class="modal-head">
         <h3 style="margin:0;font-size:18px;color:var(--teal-dark);">Loyalty Points &amp; Share Bonus</h3>
@@ -782,7 +815,7 @@
   </div>
 
   <!-- Order Estimate Receipt Modal -->
-  <div class="modal-backdrop" id="receiptModal" aria-hidden="true">
+  <div class="modal-backdrop" id="receiptModal" aria-hidden="true" style="display:none;">
     <div class="modal-box">
       <div class="modal-head">
         <h3 style="margin:0;font-size:18px;color:var(--teal-dark);">Proforma Order Slip</h3>
@@ -809,25 +842,16 @@
   </nav>
 
   <script>
-    const API_BASE = "https://script.google.com/macros/s/AKfycbx_trilax_healthcare_demo/exec";
+    /* <--- PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE ---> */
+    const API_BASE = "YOUR_ACTUAL_APPS_SCRIPT_URL";
     const PHARMACY_WHATSAPP = "917381987345";
     const DISCOUNT_RATE = 0.15;
+    const PAGE_SIZE = 48;
 
     const NRX_KEYWORDS = [
       "alprazolam", "clonazepam", "diazepam", "lorazepam", "zolpidem",
       "tramadol", "codeine", "nitrazepam", "etizolam", "phenobarbital",
       "pentazocine", "buprenorphine", "methylphenidate"
-    ];
-
-    const PRODUCTS = [
-      { id: "P1", name: "Dolo 650 Tablet", pack: "Strip of 15 Tablets", category: "Medicines", mrp: 34, stock: 45, desc: "Paracetamol 650 mg for fever and mild-to-moderate pain relief." },
-      { id: "P2", name: "Pan D Capsule", pack: "Strip of 15 Capsules", category: "Medicines", mrp: 198, stock: 12, desc: "Pantoprazole + Domperidone for acid reflux and gastric relief." },
-      { id: "P3", name: "Augmentin 625 Duo", pack: "Strip of 15 Tablets", category: "Medicines", mrp: 223, stock: 0, desc: "Broad-spectrum antibiotic combination; prescription required." },
-      { id: "P4", name: "Alprazolam 0.5 mg", pack: "Strip of 15 Tablets", category: "Medicines", mrp: 95, stock: 10, desc: "Controlled NRx medication. Dispensed only at store counter with original Rx." },
-      { id: "P5", name: "Tramadol 50 mg", pack: "Strip of 10 Capsules", category: "Medicines", mrp: 120, stock: 8, desc: "Controlled NRx analgesic. Dispensed only at store counter with original Rx." },
-      { id: "P6", name: "Cetaphil Gentle Cleanser", pack: "Bottle of 250 ml", category: "Skin & Hair", mrp: 680, stock: 16, desc: "Soap-free hydrating cleanser for sensitive skin." },
-      { id: "P7", name: "Sebamed Baby Lotion", pack: "Bottle of 200 ml", category: "Baby Care", mrp: 540, stock: 9, desc: "pH 5.5 moisturizing lotion formulated for delicate baby skin." },
-      { id: "P8", name: "Accu-Chek Active Strips", pack: "Box of 50 Strips", category: "Diabetes Care", mrp: 1150, stock: 21, desc: "Blood glucose test strips for compatible meters." }
     ];
 
     const PROMOS = [
@@ -848,6 +872,11 @@
       }
     ];
 
+    let catalog = [];
+    let catalogById = new Map();
+    let isLoadingCatalog = false;
+    let catalogError = "";
+    let visibleLimit = PAGE_SIZE;
     let activeCategory = "All";
     let cart = {};
     let loyaltyPoints = Number(localStorage.getItem("trilax_points") || "0");
@@ -881,15 +910,67 @@
         .replace(/"/g, "&quot;");
     }
 
-    function requestArrangeMedicine(medicineName) {
-      const cleanName = String(medicineName || "").trim() || "Requested Medicine";
-      const message = `Hello Trilax Healthcare, please arrange this out-of-stock medicine for me: ${cleanName}`;
-      const url = `https://wa.me/${PHARMACY_WHATSAPP}?text=${encodeURIComponent(message)}`;
-      window.open(url, "_blank", "noopener");
+    function normalizeMedicine(raw, index) {
+      const name = String(raw.name || raw.medicine || raw.title || raw.Name || "").trim();
+      if (!name) return null;
+      const mrp = Number(raw.mrp ?? raw.MRP ?? raw.price ?? raw.rate ?? 0) || 0;
+      const stock = Number(raw.stock ?? raw.Stock ?? raw.qty ?? raw.quantity ?? 0);
+      return {
+        id: String(raw.id ?? raw.sku ?? raw.code ?? `MED-${index + 1}`),
+        name,
+        pack: String(raw.pack || raw.packSize || raw.unit || "Standard Pack").trim(),
+        category: String(raw.category || raw.Category || "Medicines").trim() || "Medicines",
+        mrp,
+        stock: Number.isFinite(stock) ? stock : 0,
+        desc: String(raw.desc || raw.description || raw.composition || "Genuine pharmacy stock from TRILAX HEALTHCARE.").trim()
+      };
+    }
+
+    function extractRows(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (!payload || typeof payload !== "object") return [];
+      for (const key of ["medicines", "products", "items", "data", "rows"]) {
+        if (Array.isArray(payload[key])) return payload[key];
+      }
+      return [];
+    }
+
+    async function fetchLiveCatalog() {
+      if (!API_BASE || API_BASE === "YOUR_ACTUAL_APPS_SCRIPT_URL") {
+        catalogError = "Paste your deployed Google Apps Script URL into API_BASE to load live medicines.";
+        renderProducts();
+        return;
+      }
+
+      isLoadingCatalog = true;
+      catalogError = "";
+      renderProducts();
+
+      try {
+        const endpoint = `${API_BASE}${API_BASE.includes("?") ? "&" : "?"}action=medicines`;
+        const res = await fetch(endpoint, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const rows = extractRows(data);
+        const normalized = rows.map(normalizeMedicine).filter(Boolean);
+        catalog = normalized;
+        catalogById = new Map(catalog.map((item) => [item.id, item]));
+      } catch (err) {
+        catalogError = `Unable to load live catalog from Google Apps Script (${err.message || "network error"}).`;
+      } finally {
+        isLoadingCatalog = false;
+        renderAll();
+      }
+    }
+
+    function arrangeOnWhatsApp(medicineName) {
+      const med = String(medicineName || "").trim() || "Requested Medicine";
+      const text = `Hello Trilax Healthcare, please arrange this out-of-stock medicine for me: ${med}`;
+      window.open(`https://wa.me/${PHARMACY_WHATSAPP}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
     }
 
     function addQty(id, delta) {
-      const prod = PRODUCTS.find((p) => p.id === id);
+      const prod = catalogById.get(id);
       if (!prod || isNrxDrug(prod.name) || prod.stock <= 0) return;
       const next = (cart[id] || 0) + delta;
       if (next <= 0) {
@@ -905,7 +986,7 @@
         return `<div class="nrx-badge">NRx Drug: Store Visit Only with Original Prescription</div>`;
       }
       if (prod.stock <= 0) {
-        return `<button type="button" class="arrange-btn" style="width:100%;" onclick="requestArrangeMedicine('${escapeHtml(prod.name).replace(/'/g, "\\'")}')">Arrange in 24 Hrs</button>`;
+        return `<button type="button" class="arrange-btn" style="width:100%;" onclick="arrangeOnWhatsApp('${escapeHtml(prod.name).replace(/'/g, "\\'")}')">Arrange in 24 Hrs (WhatsApp)</button>`;
       }
       const q = cart[prod.id] || 0;
       if (!q) {
@@ -920,13 +1001,63 @@
       `;
     }
 
+    function getFilteredCatalog() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      return catalog.filter((p) => {
+        const catOk = activeCategory === "All" || p.category.toLowerCase() === activeCategory.toLowerCase();
+        if (!catOk) return false;
+        if (!q) return true;
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.pack.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q)
+        );
+      });
+    }
+
     function renderProducts() {
       const grid = document.getElementById("productGrid");
-      const list = activeCategory === "All"
-        ? PRODUCTS
-        : PRODUCTS.filter((p) => p.category === activeCategory);
+      const meta = document.getElementById("catalogMeta");
+      const loadMoreWrap = document.getElementById("loadMoreWrap");
 
-      grid.innerHTML = list.map((p) => {
+      if (isLoadingCatalog) {
+        meta.textContent = "Fetching live medicines from Google Apps Script...";
+        grid.innerHTML = `<div class="status-box">Loading live medicines from Google Sheet...</div>`;
+        loadMoreWrap.style.display = "none";
+        return;
+      }
+
+      if (catalogError) {
+        meta.textContent = "Catalog connection required";
+        grid.innerHTML = `<div class="status-box">${escapeHtml(catalogError)}</div>`;
+        loadMoreWrap.style.display = "none";
+        return;
+      }
+
+      const filtered = getFilteredCatalog();
+      meta.textContent = `Showing ${Math.min(visibleLimit, filtered.length)} of ${filtered.length} matching (${catalog.length} live in Google Sheet)`;
+
+      if (!filtered.length) {
+        const query = document.getElementById("searchInput").value.trim() || activeCategory;
+        grid.innerHTML = `
+          <div class="status-box">
+            <div class="request-card" style="justify-content:center;text-align:left;">
+              <div>
+                <strong>No matching medicine found for "${escapeHtml(query)}"</strong>
+                <p>Send the medicine name directly to our pharmacist on WhatsApp to arrange it.</p>
+              </div>
+              <button type="button" class="arrange-btn" onclick="arrangeOnWhatsApp('${escapeHtml(query).replace(/'/g, "\\'")}')">
+                Arrange in 24 Hrs (WhatsApp)
+              </button>
+            </div>
+          </div>
+        `;
+        loadMoreWrap.style.display = "none";
+        return;
+      }
+
+      const slice = filtered.slice(0, visibleLimit);
+      grid.innerHTML = slice.map((p) => {
         const imgSrc = `images/${safeImageKey(p.name)}.jpg`;
         const priceNow = discountedPrice(p.mrp);
         const stockHtml = p.stock > 0
@@ -935,10 +1066,10 @@
         return `
           <article class="product-card">
             <div>
-              <div class="prod-img-wrap" onclick="openDetail('${p.id}')">
+              <div class="prod-img-wrap" onclick="openDetail('${escapeHtml(p.id)}')">
                 <img src="${imgSrc}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src=fallbackSvgDataUri('${escapeHtml(p.name)}');" />
               </div>
-              <div class="prod-name" style="margin-top:10px;" onclick="openDetail('${p.id}')">${escapeHtml(p.name)}</div>
+              <div class="prod-name" style="margin-top:10px;" onclick="openDetail('${escapeHtml(p.id)}')">${escapeHtml(p.name)}</div>
               <div class="prod-pack">${escapeHtml(p.pack)} • ${stockHtml}</div>
               <div class="price-line">
                 <span class="price-now">₹${priceNow.toFixed(2)}</span>
@@ -950,75 +1081,58 @@
           </article>
         `;
       }).join("");
-    }
 
-    function renderSearchNoMatchCard(rawQuery) {
-      const cardEl = document.getElementById("searchNoMatchCard");
-      const trimmed = String(rawQuery || "").trim();
-      if (!trimmed) {
-        cardEl.style.display = "none";
-        cardEl.innerHTML = "";
-        return;
-      }
-
-      const matches = PRODUCTS.filter((p) =>
-        p.name.toLowerCase().includes(trimmed.toLowerCase()) ||
-        p.pack.toLowerCase().includes(trimmed.toLowerCase()) ||
-        p.category.toLowerCase().includes(trimmed.toLowerCase())
-      );
-
-      if (matches.length > 0) {
-        cardEl.style.display = "none";
-        cardEl.innerHTML = "";
-        return;
-      }
-
-      cardEl.innerHTML = `
-        <div class="request-card">
-          <div>
-            <strong>Can't find your medicine? Request it on WhatsApp</strong>
-            <p>We can check distributor stock for "<strong>${escapeHtml(trimmed)}</strong>" and arrange it for you.</p>
-          </div>
-          <button type="button" class="arrange-btn" onclick="requestArrangeMedicine('${escapeHtml(trimmed).replace(/'/g, "\\'")}')">
-            Request on WhatsApp
-          </button>
-        </div>
-      `;
-      cardEl.style.display = "block";
+      loadMoreWrap.style.display = filtered.length > visibleLimit ? "flex" : "none";
     }
 
     function renderSearchDropdown() {
       const input = document.getElementById("searchInput");
       const dd = document.getElementById("searchDropdown");
+      const noMatch = document.getElementById("searchNoMatchCard");
       const q = input.value.trim().toLowerCase();
 
-      renderSearchNoMatchCard(input.value);
-
       if (!q) {
-        dd.classList.remove("open");
+        dd.style.display = "none";
         dd.innerHTML = "";
+        noMatch.style.display = "none";
+        noMatch.innerHTML = "";
         return;
       }
 
-      const matches = PRODUCTS.filter((p) =>
+      const matches = catalog.filter((p) =>
         p.name.toLowerCase().includes(q) ||
         p.pack.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q)
       );
 
       if (!matches.length) {
-        dd.classList.remove("open");
+        dd.style.display = "none";
         dd.innerHTML = "";
+        noMatch.innerHTML = `
+          <div class="request-card">
+            <div>
+              <strong>No matching medicine found for "${escapeHtml(input.value.trim())}"</strong>
+              <p>Request this medicine from our pharmacist on WhatsApp.</p>
+            </div>
+            <button type="button" class="arrange-btn" onclick="arrangeOnWhatsApp('${escapeHtml(input.value.trim()).replace(/'/g, "\\'")}')">
+              Arrange in 24 Hrs (WhatsApp)
+            </button>
+          </div>
+        `;
+        noMatch.style.display = "block";
         return;
       }
 
-      dd.innerHTML = matches.map((p) => {
+      noMatch.style.display = "none";
+      noMatch.innerHTML = "";
+
+      dd.innerHTML = matches.slice(0, 25).map((p) => {
         const priceNow = discountedPrice(p.mrp);
         const stockText = p.stock > 0
           ? `<span class="stock-ok">Qty: ${p.stock}</span>`
           : `<span class="stock-out">Out of stock</span>`;
         return `
-          <div class="dd-row" onclick="openDetail('${p.id}')">
+          <div class="dd-row" onclick="openDetail('${escapeHtml(p.id)}')">
             <div>
               <div style="font-weight:800;font-size:14px;">${escapeHtml(p.name)}</div>
               <div class="dd-meta">${escapeHtml(p.pack)} • ₹${priceNow.toFixed(2)} • ${stockText}</div>
@@ -1027,7 +1141,7 @@
           </div>
         `;
       }).join("");
-      dd.classList.add("open");
+      dd.style.display = "block";
     }
 
     function getCartSummary() {
@@ -1035,7 +1149,7 @@
       let subtotal = 0;
       const lines = [];
       for (const [id, qty] of Object.entries(cart)) {
-        const prod = PRODUCTS.find((p) => p.id === id);
+        const prod = catalogById.get(id);
         if (!prod || qty <= 0) continue;
         const unit = discountedPrice(prod.mrp);
         itemsCount += qty;
@@ -1056,7 +1170,7 @@
       if (mode === "Store Pickup") {
         banner.className = "delivery-banner";
         banner.textContent = "Store Pickup: FREE (Rajendra Nagar, Cuttack)";
-      } else if (subtotal >= 500) {
+      } else if (freeDelivery) {
         banner.className = "delivery-banner";
         banner.textContent = "FREE Home Delivery unlocked (Order subtotal ₹500 or above)";
       } else {
@@ -1099,15 +1213,15 @@
     }
 
     function openModal(id) {
-      document.getElementById(id).classList.add("open");
+      document.getElementById(id).style.display = "flex";
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
+      document.getElementById(id).style.display = "none";
     }
 
     function openDetail(id) {
-      const p = PRODUCTS.find((item) => item.id === id);
+      const p = catalogById.get(id);
       if (!p) return;
       document.getElementById("detailTitle").textContent = p.name;
       document.getElementById("detailBody").innerHTML = `
@@ -1139,20 +1253,30 @@
     setInterval(() => { promoIndex = (promoIndex + 1) % PROMOS.length; renderPromo(); }, 5000);
 
     // Events
-    document.getElementById("searchInput").addEventListener("input", renderSearchDropdown);
+    document.getElementById("searchInput").addEventListener("input", () => {
+      visibleLimit = PAGE_SIZE;
+      renderProducts();
+      renderSearchDropdown();
+    });
     document.getElementById("searchInput").addEventListener("focus", renderSearchDropdown);
+    document.getElementById("loadMoreBtn").addEventListener("click", () => {
+      visibleLimit += PAGE_SIZE;
+      renderProducts();
+    });
+
     document.addEventListener("click", (e) => {
       if (!document.getElementById("searchBand").contains(e.target)) {
-        document.getElementById("searchDropdown").classList.remove("open");
+        document.getElementById("searchDropdown").style.display = "none";
       }
       if (e.target.dataset.close) closeModal(e.target.dataset.close);
-      if (e.target.classList.contains("modal-backdrop")) e.target.classList.remove("open");
+      if (e.target.classList.contains("modal-backdrop")) e.target.style.display = "none";
     });
 
     document.getElementById("categoryPills").addEventListener("click", (e) => {
       const btn = e.target.closest(".cat-pill");
       if (!btn) return;
       activeCategory = btn.dataset.cat;
+      visibleLimit = PAGE_SIZE;
       document.querySelectorAll(".cat-pill").forEach((b) => b.classList.toggle("active", b === btn));
       renderProducts();
     });
@@ -1222,23 +1346,25 @@
         .map((l) => `${l.prod.name} (x${l.qty}) - ₹${l.lineTotal.toFixed(2)}`)
         .join(", ");
 
-      fetch(API_BASE, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          phone,
-          area,
-          address,
-          mode: summary.mode,
-          medicines: medicinesText,
-          total: `₹${summary.subtotal.toFixed(2)}`,
-          delivery: deliveryLabel,
-          note,
-          pointsUsed: 0
-        })
-      });
+      if (API_BASE && API_BASE !== "YOUR_ACTUAL_APPS_SCRIPT_URL") {
+        fetch(API_BASE, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            phone,
+            area,
+            address,
+            mode: summary.mode,
+            medicines: medicinesText,
+            total: `₹${summary.subtotal.toFixed(2)}`,
+            delivery: deliveryLabel,
+            note,
+            pointsUsed: 0
+          })
+        });
+      }
 
       const waMessage = [
         "TRILAX HEALTHCARE Order Estimate",
@@ -1288,7 +1414,9 @@
     });
 
     renderPromo();
-    renderAll();
+    renderPoints();
+    renderCart();
+    fetchLiveCatalog();
   </script>
 </body>
 </html>
