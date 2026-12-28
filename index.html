@@ -1308,6 +1308,7 @@
   <script>
     const API_BASE = "https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
     const FORMSPREE_ENDPOINT = "https://formspree.io/f/mqpbnqpa";
+    const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbyFVWEU1VLq7Ul9I9t7XKOQdZYZce8XGG4wydWoZcuG1l26XmTV19963Nj91Wwe1J0K/exec";
     const PHARMACY_WHATSAPP = "917381987345";
     const DISCOUNT_RATE = 0.15;
     const PAGE_SIZE = 48;
@@ -1986,6 +1987,18 @@
 
       setOrderSubmitting(true);
       try {
+        fetch(ORDER_SHEET_URL, {
+      method: "POST",
+      mode: "no-cors",
+      body: JSON.stringify({
+        orderId: orderId,
+        name: name,
+        phone: phoneDigits,
+        address: fullDeliveryAddress,
+        items: medicineList,
+        total: totalAmount
+      })
+    }).catch(() => {});
         const response = await fetch(FORMSPREE_ENDPOINT, {
           method: "POST",
           headers: {
@@ -2064,5 +2077,97 @@
     renderCart();
     fetchLiveCatalog();
   </script>
+  <script>
+(function() {
+  const ADMIN_PASS = "trilax123";
+  
+  // 1. Add Admin Button at bottom-left/header
+  const btn = document.createElement("button");
+  btn.textContent = "🔒 Admin Orders";
+  btn.style.cssText = "position:fixed;bottom:16px;left:16px;z-index:9999;background:#0f172a;color:#fff;border:none;padding:10px 16px;border-radius:30px;font-weight:bold;font-size:13px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.25);";
+  document.body.appendChild(btn);
+
+  // 2. Create Admin Dashboard Modal
+  const modal = document.createElement("div");
+  modal.id = "trilaxAdminModal";
+  modal.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;overflow-y:auto;padding:16px;";
+  modal.innerHTML = `
+    <div style="max-width:950px;margin:20px auto;background:#fff;border-radius:12px;padding:20px;font-family:sans-serif;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;">
+        <h2 style="margin:0;color:#0f172a;font-size:20px;">🏥 TRILAX HEALTHCARE - Live Online Orders</h2>
+        <div>
+          <button id="refreshAdminOrders" style="background:#0284c7;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;margin-right:8px;">🔄 Refresh</button>
+          <button id="closeAdminModal" style="background:#ef4444;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">✕ Close</button>
+        </div>
+      </div>
+      <div id="adminOrdersList" style="overflow-x:auto;">Loading orders...</div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  // 3. Single-page Print Bill Helper
+  window.printTrilaxOrder = function(order) {
+    const win = window.open("", "_blank", "width=800,height=700");
+    win.document.write(`
+      <html><head><title>Invoice - ${order.orderId}</title>
+      <style>
+        body{font-family:sans-serif;padding:20px;color:#000;max-width:700px;margin:auto;}
+        h2{margin:0 0 4px 0;} .box{border:1px solid #333;padding:15px;border-radius:6px;}
+        table{width:100%;border-collapse:collapse;margin:15px 0;} th,td{border:1px solid #ccc;padding:8px;text-align:left;}
+        @media print{@page{margin:10mm;}}
+      </style></head><body>
+      <div class="box">
+        <h2>TRILAX HEALTHCARE</h2>
+        <p style="margin:0 0 12px 0;font-size:13px;">Rajendra Nagar, Cuttack | Phone: +91 917381987345</p><hr>
+        <p><strong>Order ID:</strong> ${order.orderId} &nbsp;|&nbsp; <strong>Date:</strong> ${order.date}</p>
+        <p><strong>Customer:</strong> ${order.name} (${order.phone})</p>
+        <p><strong>Address:</strong> ${order.address}</p>
+        <table><tr><th>Medicines Ordered</th><th>Total Amount</th></tr>
+        <tr><td style="white-space:pre-line;">${order.items}</td><td><strong>${order.total}</strong></td></tr></table>
+        <p style="text-align:center;font-size:12px;margin-top:20px;">Thank you for ordering from TRILAX HEALTHCARE!</p>
+      </div>
+      <script>window.onload=function(){window.print();window.close();}<\/script>
+      </body></html>
+    `);
+    win.document.close();
+  };
+
+  async function loadAdminOrders() {
+    const container = document.getElementById("adminOrdersList");
+    container.innerHTML = "<p>Fetching latest orders from Google Sheet...</p>";
+    try {
+      const res = await fetch(ORDER_SHEET_URL);
+      const data = await res.json();
+      const orders = data.slice(1).reverse(); // Skip header row, newest first
+      if (!orders.length) { container.innerHTML = "<p>No orders found yet.</p>"; return; }
+      container.innerHTML = orders.map((o, idx) => `
+        <div style="border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:12px;background:#f8fafc;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div><strong>#${o.orderId}</strong> • <span style="color:#475569;font-size:13px;">${o.date}</span></div>
+            <div style="font-weight:bold;color:#059669;font-size:16px;">${o.total}</div>
+          </div>
+          <p style="margin:6px 0;font-size:14px;"><strong>👤 ${o.name}</strong> | 📞 ${o.phone}<br>📍 ${o.address}</p>
+          <div style="background:#fff;padding:8px;border-radius:6px;border:1px solid #e2e8f0;font-size:13px;white-space:pre-line;margin-bottom:10px;">${o.items}</div>
+          <button onclick='printTrilaxOrder(${JSON.stringify(o).replace(/'/g, "&#39;")})' style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">🖨️ Print Bill (1 Page)</button>
+        </div>
+      `).join("");
+    } catch (e) {
+      container.innerHTML = "<p style='color:red;'>Error loading orders. Check Google Script deployment.</p>";
+    }
+  }
+
+  btn.onclick = () => {
+    const pass = prompt("Enter Admin Password:");
+    if (pass === ADMIN_PASS) {
+      modal.style.display = "block";
+      loadAdminOrders();
+    } else if (pass !== null) {
+      alert("Wrong Password!");
+    }
+  };
+  document.getElementById("closeAdminModal").onclick = () => modal.style.display = "none";
+  document.getElementById("refreshAdminOrders").onclick = loadAdminOrders;
+})();
+</script>
 </body>
 </html>
