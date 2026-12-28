@@ -86,6 +86,21 @@ footer{background:#f5f8f6;border-top:1px solid var(--line);padding:28px 0 20px}.
 .qr-wrap{text-align:center;border:1px solid var(--line);border-radius:9px;padding:14px;margin:12px 0}.qr-wrap img{width:170px;height:170px;object-fit:contain}
 .points-check{display:flex;align-items:flex-start;gap:9px;padding:12px;background:#f1f8f3;border-radius:7px;font-size:12px}.points-check input{margin-top:2px}
 .status-message{font-size:12px;padding:10px;border-radius:7px;background:#f2f6f3;color:var(--dark);margin-top:10px;display:none}
+.pd-modal{width:min(680px,100%)}
+.pd-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start}
+.pd-meta{display:grid;gap:10px}
+.pd-badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pd-name{margin:0;font-size:21px;line-height:1.3;color:var(--ink)}
+.pd-pack{font-size:13px;color:var(--muted)}
+.pd-stock{font-size:13px;font-weight:800}
+.pd-panel{border:1px solid var(--line);border-radius:11px;padding:16px;background:#f8fbf9;display:grid;gap:14px}
+.pd-art{height:150px;border-radius:9px;background:linear-gradient(145deg,#f5faf6,#edf4ef);display:flex;align-items:center;justify-content:center}
+.pd-art svg{height:130px;width:100%;max-width:200px}
+.pd-price-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pd-price{font-size:22px;font-weight:900;color:var(--dark)}
+.pd-mrp{font-size:13px;color:var(--muted);text-decoration:line-through}
+.pd-action-row .qty-controls{justify-content:center;gap:12px}
+.pd-action-row .qty-controls button{width:34px;height:34px;font-size:16px;font-weight:800}
 .mobile-bottom{display:none}
 @media(max-width:1050px){.nav{gap:13px}.nav a{font-size:10px}.rx-form{grid-template-columns:repeat(2,1fr)}.rx-title{grid-column:1/-1}.rx-form button{grid-column:1/-1}}
 @media(max-width:760px){
@@ -100,6 +115,7 @@ footer{background:#f5f8f6;border-top:1px solid var(--line);padding:28px 0 20px}.
  .footer-grid{grid-template-columns:1fr 1fr}.footer-grid>div:first-child{grid-column:1/-1}
  .mobile-bottom{display:flex;position:fixed;bottom:0;left:0;right:0;height:57px;background:white;border-top:1px solid var(--line);z-index:45;justify-content:space-around;align-items:center}
  .mobile-bottom button{border:0;background:white;color:#5e6b63;font-size:10px;font-weight:750}.mobile-bottom span{display:block;font-size:18px;margin-bottom:2px}body{padding-bottom:57px}
+ .pd-grid{grid-template-columns:1fr}
 }
 @media(max-width:390px){.brand-name{font-size:11px}.top-actions{gap:2px}.cart-trigger{font-size:11px}.rx-form{grid-template-columns:1fr}.rx-form .address-field{grid-column:auto}}
 </style>
@@ -167,17 +183,34 @@ footer{background:#f5f8f6;border-top:1px solid var(--line);padding:28px 0 20px}.
 <div class="modal-backdrop" id="notFoundModal" onclick="backdropClose(event,'notFoundModal')"><div class="modal"><div class="modal-head"><h2>Request a Medicine</h2><button class="close-btn" onclick="closeModal('notFoundModal')">×</button></div>
  <form class="modal-form" id="notFoundForm"><label>Medicine Name<input class="field" name="medicine" placeholder="Enter medicine name" required></label><label>Your Name<input class="field" name="name" placeholder="Enter your name" required></label><label>Mobile Number<input class="field" name="mobile" placeholder="Mobile number" inputmode="tel" required></label><button class="primary-btn" type="submit">Send Request on WhatsApp</button></form>
 </div></div>
+<div class="modal-backdrop" id="productDetailModal" onclick="backdropClose(event,'productDetailModal')"><div class="modal pd-modal">
+ <div class="modal-head"><h2>Product Details</h2><button class="close-btn" onclick="closeModal('productDetailModal')">×</button></div>
+ <div class="pd-grid">
+  <div class="pd-meta">
+   <div class="pd-badges"><span class="category-badge" id="pdCategory">Category</span><span class="discount-badge" id="pdDiscount">Offer</span></div>
+   <h3 class="pd-name" id="pdName">Medicine Name</h3>
+   <div class="pd-pack" id="pdPack">Pack size</div>
+   <div class="pd-stock" id="pdStock">In Stock</div>
+   <p class="modal-note" id="pdNote">Genuine product sourced for Trilax Healthcare, Cuttack. Final billing and prescription checks apply where required.</p>
+  </div>
+  <div class="pd-panel">
+   <div class="pd-art" id="pdArt"></div>
+   <div class="pd-price-row"><span class="pd-price" id="pdPrice">Price on confirmation</span><span class="pd-mrp" id="pdMrp" style="display:none"></span></div>
+   <div class="pd-action-row" id="pdAction"></div>
+  </div>
+ </div>
+</div></div>
 
 <script>
 const API_BASE="https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
 const WHATSAPP_NUMBER="917381987345",PAGE_SIZE=12;
-let allProducts=[],filteredProducts=[],visibleCount=PAGE_SIZE,selectedCategory="all",cart=[],loyaltyPointsBalance=null,loyaltyCustomerName="Customer";
+let allProducts=[],filteredProducts=[],visibleCount=PAGE_SIZE,selectedCategory="all",cart=[],loyaltyPointsBalance=null,loyaltyCustomerName="Customer",activeDetailProductId=null;
 const $=id=>document.getElementById(id);
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function cleanPhone(v){return String(v||"").replace(/\D/g,"").slice(-10)}
 function validPhone(v){return cleanPhone(v).length===10}
 function sendWhatsApp(msg){window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank","noopener")}
-function openModal(id){$(id).classList.add("show")}function closeModal(id){$(id).classList.remove("show")}
+function openModal(id){$(id).classList.add("show")}function closeModal(id){$(id).classList.remove("show");if(id==="productDetailModal")activeDetailProductId=null}
 function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
 $("year").textContent=new Date().getFullYear();
 
@@ -231,6 +264,72 @@ function getProductPrice(p){
  const rawPrice=Number(pick(p.raw||{},["price","Price","rate","Rate","sellingPrice","mrp","MRP"],0));
  return Number.isFinite(rawPrice)?rawPrice:0;
 }
+function getProductMrp(p){
+ const rawMrp=Number(pick(p.raw||{},["mrp","MRP","listPrice","originalPrice"],0));
+ return Number.isFinite(rawMrp)?rawMrp:0;
+}
+function openProductDetail(productId){
+ const p=allProducts.find(x=>x.id===productId);if(!p)return;
+ activeDetailProductId=p.id;
+ $("pdCategory").textContent=p.category||"Other";
+ $("pdDiscount").textContent=discountInfo(p);
+ $("pdName").textContent=p.name;
+ $("pdPack").textContent=p.pack||"Pack size not specified";
+ const stockEl=$("pdStock");
+ if(p.stock>0){
+  stockEl.textContent=`In Stock: ${p.stock} units`;
+  stockEl.style.color="#16834b";
+ }else{
+  stockEl.textContent="Out of Stock";
+  stockEl.style.color="#d64d4d";
+ }
+ $("pdArt").innerHTML=productIllustration(getArtType(p));
+ const price=getProductPrice(p);
+ const mrp=getProductMrp(p);
+ const mrpEl=$("pdMrp");
+ if(price>0){
+  $("pdPrice").textContent=`₹${price}`;
+  if(mrp>price){mrpEl.textContent=`MRP ₹${mrp}`;mrpEl.style.display="inline";}
+  else{mrpEl.style.display="none";}
+ }else{
+  $("pdPrice").textContent="Price on confirmation";
+  mrpEl.style.display="none";
+ }
+ renderProductDetailAction(p);
+ openModal("productDetailModal");
+}
+function renderProductDetailAction(p){
+ if(!p||activeDetailProductId!==p.id)return;
+ const inCart=cart.find(x=>x.id===p.id);
+ if(p.stock<=0){
+  $("pdAction").innerHTML=`<button type="button" class="primary-btn" style="width:100%" onclick="requestProductWhatsApp('${escapeHTML(p.id)}')">Request on WhatsApp</button>`;
+ }else if(inCart){
+  $("pdAction").innerHTML=`<div class="qty-controls"><button type="button" data-pd-qty="-1" data-id="${escapeHTML(p.id)}">−</button><strong>${inCart.qty}</strong><button type="button" data-pd-qty="1" data-id="${escapeHTML(p.id)}">+</button></div>`;
+ }else{
+  $("pdAction").innerHTML=`<button type="button" class="primary-btn" style="width:100%" data-pd-add="${escapeHTML(p.id)}">+ Add to Cart</button>`;
+ }
+}
+function requestProductWhatsApp(productId){
+ const p=allProducts.find(x=>x.id===productId);if(!p)return;
+ sendWhatsApp("Hello Trilax Healthcare, I would like to request this medicine: "+p.name+" ("+p.pack+"). Please confirm availability.");
+}
+$("pdAction").addEventListener("click",e=>{
+ const qtyBtn=e.target.closest("[data-pd-qty]");
+ if(qtyBtn){
+  const id=qtyBtn.dataset.id,delta=Number(qtyBtn.dataset.pdQty);
+  const x=cart.find(i=>i.id===id);
+  if(x){x.qty+=delta;if(x.qty<=0)cart=cart.filter(i=>i.id!==id)}
+  updateCart();renderProducts();
+  const p=allProducts.find(x=>x.id===id);if(p)renderProductDetailAction(p);
+  return;
+ }
+ const addBtn=e.target.closest("[data-pd-add]");
+ if(addBtn){
+  const p=allProducts.find(x=>x.id===addBtn.dataset.pdAdd);if(!p)return;
+  addToCart(p);
+  renderProductDetailAction(p);
+ }
+});
 function getDropdownMatches(q){
  const base=allProducts.filter(p=>categoryMatches(p,selectedCategory)&&(p.name+" "+p.pack+" "+p.category).toLowerCase().includes(q));
  const starts=[];
@@ -300,12 +399,8 @@ $("searchDropdown").addEventListener("click",e=>{
  }
  const item=e.target.closest("[data-select-id]");if(!item)return;
  const p=allProducts.find(x=>x.id===item.dataset.selectId);if(!p)return;
- $("searchInput").value=p.name;
- filteredProducts=allProducts.filter(x=>x.id===p.id);
- visibleCount=PAGE_SIZE;
- renderProducts();
  $("searchDropdown").classList.remove("show");
- $("medicines").scrollIntoView({behavior:"smooth"});
+ openProductDetail(p.id);
 });
 document.addEventListener("click",e=>{if(!e.target.closest(".search-wrap"))$("searchDropdown").classList.remove("show")});
 $("categoryLinks").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;selectedCategory=b.dataset.category;document.querySelectorAll(".category-link").forEach(x=>x.classList.toggle("active",x===b));applyFilters()});
@@ -319,9 +414,9 @@ function renderProducts(){
   const stockText=p.stock>0?`${escapeHTML(p.stock)} in stock`:st.text;
   const label=st.out?"Request on WhatsApp":(inCart?"+ Add More":"+ Add to Order");
   return `<article class="product-card">
-   <div class="product-art">${productIllustration(type)}</div>
+   <div class="product-art" data-detail-id="${escapeHTML(p.id)}" style="cursor:pointer">${productIllustration(type)}</div>
    <div class="product-top"><span class="category-badge">${escapeHTML(p.category)}</span><span class="discount-badge">${escapeHTML(discountInfo(p))}</span></div>
-   <div class="product-name">${escapeHTML(p.name)}</div><div class="pack-size">${escapeHTML(p.pack||"Pack size not specified")}</div>
+   <div class="product-name" data-detail-id="${escapeHTML(p.id)}" style="cursor:pointer">${escapeHTML(p.name)}</div><div class="pack-size">${escapeHTML(p.pack||"Pack size not specified")}</div>
    <div class="stock-badge ${st.className}">${stockText}</div>
    <button class="add-btn" data-product-id="${escapeHTML(p.id)}">${label}</button>
   </article>`;
@@ -329,6 +424,8 @@ function renderProducts(){
  $("showMoreBtn").style.display=visibleCount<filteredProducts.length?"inline-block":"none";
 }
 $("productGrid").addEventListener("click",e=>{
+ const detailEl=e.target.closest("[data-detail-id]");
+ if(detailEl){openProductDetail(detailEl.dataset.detailId);return;}
  const b=e.target.closest("[data-product-id]");if(!b)return;const p=allProducts.find(x=>x.id===b.dataset.productId);if(!p)return;
  if(p.stock<=0){sendWhatsApp("Hello Trilax Healthcare, I would like to request this medicine: "+p.name+" ("+p.pack+"). Please confirm availability.");return}addToCart(p);
 });
@@ -343,7 +440,7 @@ function updateCart(){
  $("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);$("cartEmpty").style.display=cart.length?"none":"block";$("cartCheckout").style.display=cart.length?"block":"none";
  $("cartList").innerHTML=cart.map(x=>`<div class="cart-item"><div><strong>${escapeHTML(x.name)}</strong><small>${escapeHTML(x.pack)}</small></div><div class="qty-controls"><button data-qty="-1" data-id="${escapeHTML(x.id)}">−</button><strong>${x.qty}</strong><button data-qty="1" data-id="${escapeHTML(x.id)}">+</button></div><button class="remove-btn" data-remove="${escapeHTML(x.id)}">Remove</button></div>`).join("");
 }
-$("cartList").addEventListener("click",e=>{const q=e.target.closest("[data-qty]"),r=e.target.closest("[data-remove]");if(q){const x=cart.find(i=>i.id===q.dataset.id);if(x){x.qty+=Number(q.dataset.qty);if(x.qty<=0)cart=cart.filter(i=>i.id!==x.id)}}if(r)cart=cart.filter(i=>i.id!==r.dataset.remove);updateCart();renderProducts()});
+$("cartList").addEventListener("click",e=>{const q=e.target.closest("[data-qty]"),r=e.target.closest("[data-remove]");if(q){const x=cart.find(i=>i.id===q.dataset.id);if(x){x.qty+=Number(q.dataset.qty);if(x.qty<=0)cart=cart.filter(i=>i.id!==x.id)}}if(r)cart=cart.filter(i=>i.id!==r.dataset.remove);updateCart();renderProducts();if(activeDetailProductId){const p=allProducts.find(x=>x.id===activeDetailProductId);if(p)renderProductDetailAction(p);}});
 function openCart(){updateCart();openModal("cartModal")}
 function checkoutWhatsApp(){
  const name=$("cartName").value.trim(),mobile=$("cartMobile").value.trim(),address=$("cartAddress").value.trim();
