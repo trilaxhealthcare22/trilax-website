@@ -159,7 +159,7 @@ footer{background:#f5f8f6;border-top:1px solid var(--line);padding:28px 0 20px}.
  <button class="primary-btn" style="width:100%" onclick="checkoutWhatsApp()">Place Order</button></div>
 </div></div>
 <div class="modal-backdrop" id="pointsModal" onclick="backdropClose(event,'pointsModal')"><div class="modal"><div class="modal-head"><h2>My Loyalty Points</h2><button class="close-btn" onclick="closeModal('pointsModal')">×</button></div>
- <p class="modal-note">Enter your registered mobile number to check your Trilax Healthcare points.</p><div class="modal-form"><label>Mobile Number<input class="field" id="pointsMobile" placeholder="Registered mobile number" inputmode="tel"></label><button class="primary-btn" onclick="loadPoints()">Check My Points</button></div><div class="status-message" id="pointsResult"></div>
+ <p class="modal-note">Enter your registered mobile number to check your Trilax Healthcare points.</p><div class="modal-form"><label>Mobile Number<input class="field" id="pointsMobile" placeholder="Registered mobile number" inputmode="tel"></label><button class="primary-btn" onclick="loadPoints()">Check My Points</button><button class="secondary-btn" type="button" onclick="shareAndEarnPoints()">Share &amp; Earn +10 Points</button></div><div class="status-message" id="pointsResult"></div>
 </div></div>
 <div class="modal-backdrop" id="trackModal" onclick="backdropClose(event,'trackModal')"><div class="modal"><div class="modal-head"><h2>Track Your Order</h2><button class="close-btn" onclick="closeModal('trackModal')">×</button></div>
  <p class="modal-note">Enter the mobile number used while placing your order.</p><div class="modal-form"><label>Mobile Number<input class="field" id="trackMobile" placeholder="Registered mobile number" inputmode="tel"></label><button class="primary-btn" onclick="trackOrder()">Track Order</button></div><div class="status-message" id="trackResult"></div>
@@ -171,7 +171,7 @@ footer{background:#f5f8f6;border-top:1px solid var(--line);padding:28px 0 20px}.
 <script>
 const API_BASE="https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
 const WHATSAPP_NUMBER="917381987345",PAGE_SIZE=12;
-let allProducts=[],filteredProducts=[],visibleCount=PAGE_SIZE,selectedCategory="all",cart=[];
+let allProducts=[],filteredProducts=[],visibleCount=PAGE_SIZE,selectedCategory="all",cart=[],loyaltyPointsBalance=null,loyaltyCustomerName="Customer";
 const $=id=>document.getElementById(id);
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function cleanPhone(v){return String(v||"").replace(/\D/g,"").slice(-10)}
@@ -246,10 +246,18 @@ function renderSearchDropdown(matches,q){
  if(!q){dd.classList.remove("show");dd.innerHTML="";return}
  if(!matches.length){dd.innerHTML='<div class="search-dropdown-empty">No matching products found.</div>';dd.classList.add("show");return}
  dd.innerHTML=matches.map(p=>{
-  const addLabel=p.stock<=0?"Request":"+ Add";
   const price=getProductPrice(p);
   const priceText=price>0?` ₹${escapeHTML(price)}`:"";
-  return `<div class="search-dropdown-item" data-select-id="${escapeHTML(p.id)}"><span class="search-dropdown-name">${escapeHTML(p.name)}</span><span class="search-dropdown-right"><span class="search-dropdown-meta">${escapeHTML(p.pack||p.category)}${priceText}</span><button type="button" class="search-dropdown-add" data-add-id="${escapeHTML(p.id)}">${addLabel}</button></span></div>`;
+  const inCart=cart.find(x=>x.id===p.id);
+  let actionControl;
+  if(p.stock<=0){
+   actionControl=`<button type="button" class="search-dropdown-add" data-add-id="${escapeHTML(p.id)}">Request</button>`;
+  }else if(inCart){
+   actionControl=`<span class="qty-controls" data-qty-control="1"><button type="button" data-dd-qty="-1" data-id="${escapeHTML(p.id)}">−</button><strong>${inCart.qty}</strong><button type="button" data-dd-qty="1" data-id="${escapeHTML(p.id)}">+</button></span>`;
+  }else{
+   actionControl=`<button type="button" class="search-dropdown-add" data-add-id="${escapeHTML(p.id)}">+ Add</button>`;
+  }
+  return `<div class="search-dropdown-item" data-select-id="${escapeHTML(p.id)}"><span class="search-dropdown-name">${escapeHTML(p.name)}</span><span class="search-dropdown-right"><span class="search-dropdown-meta">${escapeHTML(p.pack||p.category)}${priceText}</span>${actionControl}</span></div>`;
  }).join("");
  dd.classList.add("show");
 }
@@ -265,12 +273,26 @@ function applyFilters(keepDropdownOpen=false){
 $("searchInput").addEventListener("input",()=>applyFilters(true));
 $("searchInput").addEventListener("focus",()=>{const q=$("searchInput").value.trim().toLowerCase();if(q)renderSearchDropdown(getDropdownMatches(q),q)});
 $("searchDropdown").addEventListener("click",e=>{
+ const qtyBtn=e.target.closest("[data-dd-qty]");
+ if(qtyBtn){
+  e.stopPropagation();
+  const id=qtyBtn.dataset.id,delta=Number(qtyBtn.dataset.ddQty);
+  const x=cart.find(i=>i.id===id);
+  if(x){x.qty+=delta;if(x.qty<=0)cart=cart.filter(i=>i.id!==id)}
+  updateCart();
+  renderProducts();
+  const q=$("searchInput").value.trim().toLowerCase();
+  if(q)renderSearchDropdown(getDropdownMatches(q),q);
+  return;
+ }
  const addBtn=e.target.closest("[data-add-id]");
  if(addBtn){
   e.stopPropagation();
   const p=allProducts.find(x=>x.id===addBtn.dataset.addId);if(!p)return;
   if(p.stock<=0){sendWhatsApp("Hello Trilax Healthcare, I would like to request this medicine: "+p.name+" ("+p.pack+"). Please confirm availability.");return}
   addToCart(p);
+  const q=$("searchInput").value.trim().toLowerCase();
+  if(q)renderSearchDropdown(getDropdownMatches(q),q);
   return;
  }
  const item=e.target.closest("[data-select-id]");if(!item)return;
@@ -328,10 +350,38 @@ function checkoutWhatsApp(){
 $("doctorForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget),mobile=f.get("mobile");if(!validPhone(mobile)){alert("Please enter a valid 10-digit mobile number.");return}sendWhatsApp("TRILAX HEALTHCARE - DOCTOR APPOINTMENT\nDoctor: Dr. Soumya Ranjan Das (ENT)\nPatient Name: "+f.get("name")+"\nMobile: "+cleanPhone(mobile)+"\nPreferred Date: "+f.get("date")+"\nPlease confirm appointment availability.")});
 $("rxForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget),mobile=f.get("mobile");if(!validPhone(mobile)){alert("Please enter a valid 10-digit mobile number.");return}sendWhatsApp("TRILAX HEALTHCARE - PRESCRIPTION ORDER\nName: "+f.get("name")+"\nMobile: "+cleanPhone(mobile)+"\nDelivery: "+f.get("delivery")+"\nAddress: "+f.get("address")+"\n\nI will attach my prescription photo in this WhatsApp chat.")});
 $("notFoundForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget),mobile=f.get("mobile");if(!validPhone(mobile)){alert("Please enter a valid 10-digit mobile number.");return}sendWhatsApp("TRILAX HEALTHCARE - MEDICINE REQUEST\nMedicine: "+f.get("medicine")+"\nName: "+f.get("name")+"\nMobile: "+cleanPhone(mobile)+"\nPlease check availability.");closeModal("notFoundModal")});
+function renderPointsMessage(note){
+ const out=$("pointsResult");
+ out.style.display="block";
+ const base=loyaltyPointsBalance===null?"0":String(loyaltyPointsBalance);
+ out.innerHTML=escapeHTML(loyaltyCustomerName)+", your available loyalty points: <strong>"+escapeHTML(base)+"</strong>"+(note?"<br><small>"+escapeHTML(note)+"</small>":"");
+}
 async function loadPoints(){
  const m=cleanPhone($("pointsMobile").value),out=$("pointsResult");if(m.length!==10){alert("Please enter a valid 10-digit mobile number.");return}out.style.display="block";out.textContent="Checking your points...";
- try{const r=await fetch(API_BASE+"?action=points&phone="+encodeURIComponent(m),{cache:"no-store"});if(!r.ok)throw Error();const d=await r.json(),points=pick(d,["points","balance","totalPoints","availablePoints"],null),name=pick(d,["name","customerName"],"Customer");out.textContent=points===null?"Points response format needs to be checked. Please contact us on WhatsApp.":name+", your available loyalty points: "+points}
+ try{const r=await fetch(API_BASE+"?action=points&phone="+encodeURIComponent(m),{cache:"no-store"});if(!r.ok)throw Error();const d=await r.json(),points=pick(d,["points","balance","totalPoints","availablePoints"],null),name=pick(d,["name","customerName"],"Customer");
+  if(points===null){out.textContent="Points response format needs to be checked. Please contact us on WhatsApp.";return}
+  loyaltyCustomerName=String(name);
+  loyaltyPointsBalance=Number(points)||0;
+  renderPointsMessage("");
+ }
  catch(e){out.textContent="Points service is temporarily unavailable. Please contact Trilax Healthcare on WhatsApp."}
+}
+async function shareAndEarnPoints(){
+ const shareUrl=window.location.href;
+ const shareData={title:"TRILAX HEALTHCARE",text:"Order medicines & health products from Trilax Healthcare, Cuttack.",url:shareUrl};
+ let shared=false;
+ if(navigator.share){
+  try{await navigator.share(shareData);shared=true;}
+  catch(err){if(err&&err.name==="AbortError")return;}
+ }
+ if(!shared){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   try{await navigator.clipboard.writeText(shareUrl);}catch(_){}
+  }
+  sendWhatsApp("TRILAX HEALTHCARE - Order medicines & health products online: "+shareUrl);
+ }
+ loyaltyPointsBalance=(loyaltyPointsBalance===null?0:loyaltyPointsBalance)+10;
+ renderPointsMessage("+10 bonus points added for sharing.");
 }
 async function trackOrder(){
  const m=cleanPhone($("trackMobile").value),out=$("trackResult");if(m.length!==10){alert("Please enter a valid 10-digit mobile number.");return}out.style.display="block";out.textContent="Searching for your order...";
