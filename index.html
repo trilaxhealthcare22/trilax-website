@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -1038,15 +1038,17 @@
       renderProducts();
 
       try {
-        const endpoint = `${API_BASE}${API_BASE.includes("?") ? "&" : "?"}action=medicines`;
-        const res = await fetch(endpoint, { cache: "no-store" });
+        let res = await fetch(API_BASE);
+        if (!res.ok) {
+          res = await fetch(`${API_BASE}?action=products`);
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const rows = extractRows(data);
         catalog = rows.map(normalizeMedicine).filter(Boolean);
         catalogById = new Map(catalog.map((item) => [item.id, item]));
       } catch (err) {
-        catalogError = `Unable to load live catalog from Google Apps Script (${err.message || "network error"}).`;
+        catalogError = `Unable to load live catalog from Google Apps Script (${err.message || "Failed to fetch"}).`;
       } finally {
         isLoadingCatalog = false;
         renderAll();
