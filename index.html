@@ -258,7 +258,24 @@ function checkoutWhatsApp(){
  const name=$("cartName").value.trim(),mobile=$("cartMobile").value.trim(),address=$("cartAddress").value.trim();
  if(!name||!validPhone(mobile)||!address){alert("Please enter your name, valid 10-digit mobile number and delivery address.");return}
  const lines=cart.map(x=>"- "+x.name+" ("+x.pack+") x "+x.qty).join("\n");
- sendWhatsApp("TRILAX HEALTHCARE - ORDER REQUEST\n\nName: "+name+"\nMobile: "+cleanPhone(mobile)+"\nAddress: "+address+"\nDelivery: "+$("cartDelivery").value+"\n\nProducts:\n"+lines+"\n\nLoyalty points redemption requested: "+($("redeemPoints").checked?"Yes, please check eligibility.":"No")+"\n\nPlease confirm availability and final payable amount.");
+fetch(API_BASE, {
+  method: "POST",
+  mode: "no-cors",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    name: name,
+    phone: cleanPhone(mobile),
+    area: "Online Store Order",
+    address: address,
+    medicines: cart.map(x => x.name + " (x" + x.qty + ")").join(", "),
+    total: "As per Bill",
+    payment: "COD / UPI",
+    pointsUsed: 0
+  })
+});
+cart = [];
+updateCart();
+alert("✅ Order Placed Successfully! Thank you for ordering from TRILAX HEALTHCARE. You can check your status anytime in 'Track Order'.");
 }
 $("doctorForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget),mobile=f.get("mobile");if(!validPhone(mobile)){alert("Please enter a valid 10-digit mobile number.");return}sendWhatsApp("TRILAX HEALTHCARE - DOCTOR APPOINTMENT\nDoctor: Dr. Soumya Ranjan Das (ENT)\nPatient Name: "+f.get("name")+"\nMobile: "+cleanPhone(mobile)+"\nPreferred Date: "+f.get("date")+"\nPlease confirm appointment availability.")});
 $("rxForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget),mobile=f.get("mobile");if(!validPhone(mobile)){alert("Please enter a valid 10-digit mobile number.");return}sendWhatsApp("TRILAX HEALTHCARE - PRESCRIPTION ORDER\nName: "+f.get("name")+"\nMobile: "+cleanPhone(mobile)+"\nDelivery: "+f.get("delivery")+"\nAddress: "+f.get("address")+"\n\nI will attach my prescription photo in this WhatsApp chat.")});
