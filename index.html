@@ -874,93 +874,86 @@
     }
 
     @media print {
-      html, body {
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #FFFFFF !important;
-        height: auto !important;
-        overflow: visible !important;
+      body * {
+        visibility: hidden;
       }
 
-      .app-header,
-      .search-band,
-      main.container,
-      .cart-drawer,
-      .bottom-nav,
-      .no-print,
-      .close-x,
-      #detailModal,
-      #loyaltyModal,
-      #rxModal,
-      #refillModal,
-      #installModal {
-        display: none !important;
+      #orderReceipt,
+      #orderReceipt * {
+        visibility: visible;
       }
 
       #receiptModal {
         position: static !important;
         inset: auto !important;
         display: block !important;
-        background: #FFFFFF !important;
+        background: transparent !important;
         padding: 0 !important;
         margin: 0 !important;
-        box-shadow: none !important;
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-        page-break-after: avoid !important;
       }
 
-      #receiptModal .modal-box {
+      #orderReceipt {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
         max-width: 100% !important;
-        width: 100% !important;
         max-height: none !important;
         overflow: visible !important;
-        padding: 8px 10px !important;
-        border: 1px solid #CBD5E1 !important;
-        border-radius: 6px !important;
+        padding: 6px 8px !important;
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
         box-shadow: none !important;
+        background: #FFFFFF !important;
         font-size: 10.5px !important;
         line-height: 1.28 !important;
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        page-break-after: avoid;
       }
 
-      #receiptModal .modal-head {
+      #orderReceipt .no-print,
+      #orderReceipt .close-x {
+        display: none !important;
+      }
+
+      #orderReceipt .modal-head {
         margin-bottom: 6px !important;
         padding-bottom: 4px !important;
         border-bottom: 1px solid #CBD5E1 !important;
       }
 
-      #receiptModal .modal-head h3 {
-        font-size: 13px !important;
+      #orderReceipt .modal-head h3 {
+        font-size: 13.5px !important;
         line-height: 1.2 !important;
       }
 
-      #receiptModal .order-id-pill {
+      #orderReceipt .order-id-pill {
         padding: 2px 8px !important;
         font-size: 10px !important;
         margin-bottom: 6px !important;
       }
 
-      #receiptModal #receiptContent,
-      #receiptModal #receiptContent div {
+      #orderReceipt #receiptContent,
+      #orderReceipt #receiptContent div {
         font-size: 10.5px !important;
         line-height: 1.28 !important;
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
 
-      #receiptModal hr {
+      #orderReceipt hr {
         margin: 5px 0 !important;
       }
 
-      #receiptModal .receipt-footer-note {
+      #orderReceipt .receipt-footer-note {
         margin-top: 6px !important;
         padding-top: 5px !important;
         font-size: 9.5px !important;
         line-height: 1.25 !important;
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
     }
   </style>
@@ -1283,7 +1276,7 @@
 
   <!-- Order Placed Confirmation Popup Modal -->
   <div class="modal-backdrop" id="receiptModal" aria-hidden="true" style="display:none;">
-    <div class="modal-box">
+    <div id="orderReceipt" class="modal-box">
       <div class="modal-head">
         <h3 style="margin:0;font-size:18px;color:var(--teal-dark);">Order Placed Successfully!</h3>
         <button type="button" class="close-x" data-close="receiptModal">×</button>
