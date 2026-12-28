@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -763,7 +763,7 @@
           <strong>Can't find your medicine? Request / Arrange in 24 Hrs on WhatsApp</strong>
           <p>Share the medicine name directly with our Rajendra Nagar pharmacist for distributor arrangement.</p>
         </div>
-        <button type="button" class="arrange-btn" id="gridArrangeBtn">Arrange in 24 Hrs (WhatsApp)</button>
+        <button type="button" class="arrange-btn" id="gridArrangeBtn">Request on WhatsApp (917381987345)</button>
       </div>
     </div>
 
@@ -1055,7 +1055,7 @@
 
     function arrangeOnWhatsApp(medicineName) {
       const med = String(medicineName || "").trim() || "Requested Medicine";
-      const text = `Hello Trilax Healthcare, please arrange this out-of-stock medicine for me: ${med}`;
+      const text = `Hello Trilax Healthcare, please arrange this medicine for me: ${med}`;
       window.open(`https://wa.me/${PHARMACY_WHATSAPP}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
     }
 
@@ -1076,7 +1076,7 @@
         return `<div class="nrx-badge">NRx Store Only</div>`;
       }
       if (prod.stock <= 0) {
-        return `<button type="button" class="arrange-btn" style="width:100%;" onclick="arrangeOnWhatsApp('${escapeHtml(prod.name).replace(/'/g, "\\'")}')">Arrange 24h</button>`;
+        return `<button type="button" class="arrange-btn" style="width:100%;" onclick="arrangeOnWhatsApp('${escapeHtml(prod.name).replace(/'/g, "\\'")}')">Arrange in 24h</button>`;
       }
       const q = cart[prod.id] || 0;
       if (!q) {
@@ -1159,10 +1159,10 @@
             <div class="request-card" style="justify-content:center;text-align:left;">
               <div>
                 <strong>No matching medicine found for "${escapeHtml(query)}"</strong>
-                <p>Can't find your medicine? Request / Arrange in 24 Hrs on WhatsApp.</p>
+                <p>Can't find your medicine? Request on WhatsApp (917381987345).</p>
               </div>
               <button type="button" class="arrange-btn" onclick="arrangeOnWhatsApp('${escapeHtml(query).replace(/'/g, "\\'")}')">
-                Arrange in 24 Hrs (WhatsApp)
+                Request on WhatsApp (917381987345)
               </button>
             </div>
           </div>
@@ -1223,10 +1223,10 @@
           <div class="request-card">
             <div>
               <strong>No matching medicine found for "${escapeHtml(rawQuery)}"</strong>
-              <p>Can't find your medicine? Request / Arrange in 24 Hrs on WhatsApp.</p>
+              <p>Can't find your medicine? Request on WhatsApp (917381987345).</p>
             </div>
             <button type="button" class="arrange-btn" onclick="arrangeOnWhatsApp('${escapedQuery}')">
-              Arrange in 24 Hrs (WhatsApp)
+              Request on WhatsApp (917381987345)
             </button>
           </div>
         `;
@@ -1260,7 +1260,7 @@
         <div class="dd-footer">
           <span style="font-size:13px;font-weight:700;color:#9A3412;">Can't find your medicine?</span>
           <button type="button" class="arrange-btn" onclick="arrangeOnWhatsApp('${escapedQuery}')">
-            Request / Arrange in 24 Hrs on WhatsApp
+            Request on WhatsApp (917381987345)
           </button>
         </div>
       `;
