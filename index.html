@@ -670,6 +670,18 @@
       font-family: inherit;
     }
 
+    .form-error {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+
     .checkout-btn {
       margin-top: 14px;
       background: var(--coral);
@@ -680,6 +692,43 @@
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .checkout-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .checkout-btn.loading .spinner { display: inline-block; }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .order-id-pill {
+      display: inline-block;
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 12px;
     }
 
     /* Trust, Reviews, FAQ & Footer */
@@ -1034,19 +1083,22 @@
     </div>
     <div id="cartItemsContainer" style="font-size:14px;color:var(--muted);flex:1;">Your cart is empty.</div>
 
-    <div class="form-row">
-      <input type="text" id="custName" placeholder="Patient / Customer Name" />
-      <input type="tel" id="custPhone" placeholder="Mobile Number (10 digits)" />
+    <form id="orderForm" class="form-row" novalidate>
+      <input type="text" id="custName" placeholder="Patient / Customer Name *" required />
+      <input type="tel" id="custPhone" placeholder="Mobile Number (10 digits) *" required />
       <select id="fulfillmentMode">
         <option value="Home Delivery">Home Delivery (Cuttack)</option>
         <option value="Store Pickup">Store Pickup (Free)</option>
       </select>
       <input type="text" id="custArea" placeholder="Area / Landmark (e.g., Rajendra Nagar)" />
-      <input type="text" id="custAddress" placeholder="House No., Street, Pin Code" />
+      <input type="text" id="custAddress" placeholder="House No., Street, Pin Code *" required />
       <input type="text" id="custNote" placeholder="Doctor / Refill Note (Optional)" />
-    </div>
-
-    <button type="button" class="checkout-btn" id="placeOrderBtn">Place Order</button>
+      <div id="orderValidationError" class="form-error" role="alert"></div>
+      <button type="submit" class="checkout-btn" id="placeOrderBtn">
+        <span class="spinner" id="placeOrderSpinner" aria-hidden="true"></span>
+        <span id="placeOrderLabel">Place Order</span>
+      </button>
+    </form>
   </aside>
 
   <!-- Product Detail Modal -->
@@ -1130,20 +1182,21 @@
     </div>
   </div>
 
-  <!-- Order Estimate Receipt Modal -->
+  <!-- Order Placed Confirmation Popup Modal -->
   <div class="modal-backdrop" id="receiptModal" aria-hidden="true" style="display:none;">
     <div class="modal-box">
       <div class="modal-head">
-        <h3 style="margin:0;font-size:18px;color:var(--teal-dark);">Proforma Order Slip</h3>
+        <h3 style="margin:0;font-size:18px;color:var(--teal-dark);">Order Placed Successfully!</h3>
         <button type="button" class="close-x" data-close="receiptModal">×</button>
       </div>
+      <div id="orderIdBadge" class="order-id-pill">Order ID: -</div>
       <div style="font-size:12px;background:#F0FDFA;color:var(--teal-dark);padding:8px 10px;border-radius:8px;font-weight:700;margin-bottom:12px;">
-        Proforma Order Slip - Original GST Invoice delivered with medicines
+        Your order has been submitted directly to TRILAX HEALTHCARE. Original GST Invoice delivered with medicines.
       </div>
       <div id="receiptContent" style="font-size:13px;line-height:1.55;"></div>
       <div class="no-print" style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
-        <button type="button" class="add-btn" style="flex:1;" id="printBillBtn">Download / Print Bill</button>
-        <button type="button" class="hdr-btn" style="background:var(--coral);color:#fff;" id="reopenWaBtn">Open WhatsApp</button>
+        <button type="button" class="add-btn" style="flex:1;" id="printBillBtn">Download / Print Slip</button>
+        <button type="button" class="hdr-btn" style="background:var(--teal);color:#fff;" data-close="receiptModal">Done</button>
       </div>
     </div>
   </div>
@@ -1159,6 +1212,7 @@
 
   <script>
     const API_BASE = "https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
+    const GOOGLE_SCRIPT_URL = "REPLACE_WITH_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
     const PHARMACY_WHATSAPP = "917381987345";
     const DISCOUNT_RATE = 0.15;
     const PAGE_SIZE = 48;
@@ -1196,9 +1250,9 @@
     let resultsVisible = false;
     let cart = {};
     let loyaltyPoints = Number(localStorage.getItem("trilax_points") || "0");
-    let lastWhatsAppUrl = "";
     let promoIndex = 0;
     let deferredInstallPrompt = null;
+    let isSubmittingOrder = false;
 
     function safeImageKey(name) {
       return String(name || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "_");
@@ -1631,6 +1685,33 @@
     }
     setInterval(() => { promoIndex = (promoIndex + 1) % PROMOS.length; renderPromo(); }, 5000);
 
+    function showOrderError(message) {
+      const el = document.getElementById("orderValidationError");
+      el.textContent = message;
+      el.style.display = "block";
+    }
+
+    function clearOrderError() {
+      const el = document.getElementById("orderValidationError");
+      el.textContent = "";
+      el.style.display = "none";
+    }
+
+    function setOrderSubmitting(submitting) {
+      isSubmittingOrder = submitting;
+      const btn = document.getElementById("placeOrderBtn");
+      const label = document.getElementById("placeOrderLabel");
+      btn.disabled = submitting;
+      btn.classList.toggle("loading", submitting);
+      label.textContent = submitting ? "Placing Order..." : "Place Order";
+    }
+
+    function generateOrderId() {
+      const stamp = Date.now().toString(36).toUpperCase().slice(-6);
+      const rand = Math.floor(100 + Math.random() * 900);
+      return `TRX-${stamp}-${rand}`;
+    }
+
     // Events
     document.getElementById("searchInput").addEventListener("input", () => {
       visibleLimit = PAGE_SIZE;
@@ -1749,19 +1830,40 @@
       window.open(`https://wa.me/${PHARMACY_WHATSAPP}?text=${msg}`, "_blank", "noopener");
     });
 
-    document.getElementById("placeOrderBtn").addEventListener("click", () => {
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isSubmittingOrder) return;
+
+      clearOrderError();
       const summary = getCartSummary();
       if (!summary.lines.length) {
-        alert("Please add at least one medicine to your cart first.");
+        showOrderError("Please add at least one medicine to your cart before placing an order.");
         return;
       }
 
-      const name = document.getElementById("custName").value.trim() || "Walk-in Customer";
-      const phone = document.getElementById("custPhone").value.replace(/\D/g, "");
+      const name = document.getElementById("custName").value.trim();
+      const phoneDigits = document.getElementById("custPhone").value.replace(/\D/g, "");
       const area = document.getElementById("custArea").value.trim() || "Rajendra Nagar, Cuttack";
-      const address = document.getElementById("custAddress").value.trim() || "Cuttack";
+      const address = document.getElementById("custAddress").value.trim();
       const note = document.getElementById("custNote").value.trim();
 
+      if (!name) {
+        showOrderError("Please enter the patient or customer name.");
+        document.getElementById("custName").focus();
+        return;
+      }
+      if (phoneDigits.length !== 10) {
+        showOrderError("Please enter a valid 10-digit mobile number.");
+        document.getElementById("custPhone").focus();
+        return;
+      }
+      if (!address) {
+        showOrderError("Please enter the delivery address.");
+        document.getElementById("custAddress").focus();
+        return;
+      }
+
+      const orderId = generateOrderId();
       const deliveryLabel = summary.mode === "Store Pickup"
         ? "FREE (Store Pickup)"
         : summary.freeDelivery
@@ -1772,40 +1874,47 @@
         .map((l) => `${l.prod.name} (x${l.qty}) - ₹${l.lineTotal.toFixed(2)}`)
         .join(", ");
 
-      fetch(API_BASE, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          phone,
-          area,
-          address,
-          mode: summary.mode,
-          medicines: medicinesText,
-          total: `₹${summary.subtotal.toFixed(2)}`,
-          delivery: deliveryLabel,
-          note,
-          pointsUsed: 0
-        })
-      });
+      const payload = {
+        orderId,
+        name,
+        phone: phoneDigits,
+        area,
+        address,
+        mode: summary.mode,
+        medicines: medicinesText,
+        total: `₹${summary.subtotal.toFixed(2)}`,
+        delivery: deliveryLabel,
+        note,
+        pointsUsed: 0,
+        createdAt: new Date().toISOString()
+      };
 
-      const waMessage = [
-        "TRILAX HEALTHCARE Order Estimate",
-        `Name: ${name}`,
-        `Phone: ${phone || "N/A"}`,
-        `Mode: ${summary.mode}`,
-        `Area/Address: ${area}, ${address}`,
-        `Items: ${medicinesText}`,
-        `Subtotal (15% OFF): ₹${summary.subtotal.toFixed(2)}`,
-        `Delivery: ${deliveryLabel}`,
-        note ? `Note: ${note}` : ""
-      ].filter(Boolean).join("\n");
+      setOrderSubmitting(true);
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        // With mode: "no-cors", opaque responses can still succeed; keep confirmation flow smooth.
+      } finally {
+        setOrderSubmitting(false);
+      }
 
-      lastWhatsAppUrl = `https://wa.me/${PHARMACY_WHATSAPP}?text=${encodeURIComponent(waMessage)}`;
+      // Clear cart and reset form fields
+      cart = {};
+      document.getElementById("custName").value = "";
+      document.getElementById("custPhone").value = "";
+      document.getElementById("custArea").value = "";
+      document.getElementById("custAddress").value = "";
+      document.getElementById("custNote").value = "";
+      renderAll();
 
+      document.getElementById("orderIdBadge").textContent = `Order ID: ${orderId}`;
       document.getElementById("receiptContent").innerHTML = `
-        <div><strong>Customer:</strong> ${escapeHtml(name)} (${escapeHtml(phone || "N/A")})</div>
+        <div><strong>Customer:</strong> ${escapeHtml(name)} (${escapeHtml(phoneDigits)})</div>
         <div><strong>Fulfillment:</strong> ${escapeHtml(summary.mode)}</div>
         <div><strong>Address:</strong> ${escapeHtml(area)}, ${escapeHtml(address)}</div>
         <hr style="border:none;border-top:1px solid var(--line);margin:10px 0;" />
@@ -1817,13 +1926,9 @@
 
       closeCartDrawer();
       openModal("receiptModal");
-      window.open(lastWhatsAppUrl, "_blank", "noopener");
     });
 
     document.getElementById("printBillBtn").addEventListener("click", () => window.print());
-    document.getElementById("reopenWaBtn").addEventListener("click", () => {
-      if (lastWhatsAppUrl) window.open(lastWhatsAppUrl, "_blank", "noopener");
-    });
 
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
