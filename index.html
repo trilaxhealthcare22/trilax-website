@@ -227,13 +227,29 @@ function categoryMatches(p,c){
  const map={medicines:["medicine","medicines","tablet","capsule","syrup","drug"],insulin:["insulin","diabetes","diabetic"],food:["food","nutrition","protein","supplement","health drink"],surgical:["surgical","surgery","dressing","bandage","medical device"],otc:["otc","general","personal care","wellness","hygiene"]};
  return map[c].some(w=>t.includes(w));
 }
+function getProductPrice(p){
+ const rawPrice=Number(pick(p.raw||{},["price","Price","rate","Rate","sellingPrice","mrp","MRP"],0));
+ return Number.isFinite(rawPrice)?rawPrice:0;
+}
+function getDropdownMatches(q){
+ const base=allProducts.filter(p=>categoryMatches(p,selectedCategory)&&(p.name+" "+p.pack+" "+p.category).toLowerCase().includes(q));
+ const starts=[];
+ const contains=[];
+ for(const p of base){
+  if(p.name.toLowerCase().startsWith(q))starts.push(p);
+  else contains.push(p);
+ }
+ return starts.concat(contains);
+}
 function renderSearchDropdown(matches,q){
  const dd=$("searchDropdown");
  if(!q){dd.classList.remove("show");dd.innerHTML="";return}
  if(!matches.length){dd.innerHTML='<div class="search-dropdown-empty">No matching products found.</div>';dd.classList.add("show");return}
  dd.innerHTML=matches.map(p=>{
   const addLabel=p.stock<=0?"Request":"+ Add";
-  return `<div class="search-dropdown-item" data-select-id="${escapeHTML(p.id)}"><span class="search-dropdown-name">${escapeHTML(p.name)}</span><span class="search-dropdown-right"><span class="search-dropdown-meta">${escapeHTML(p.pack||p.category)}</span><button type="button" class="search-dropdown-add" data-add-id="${escapeHTML(p.id)}">${addLabel}</button></span></div>`;
+  const price=getProductPrice(p);
+  const priceText=price>0?` ₹${escapeHTML(price)}`:"";
+  return `<div class="search-dropdown-item" data-select-id="${escapeHTML(p.id)}"><span class="search-dropdown-name">${escapeHTML(p.name)}</span><span class="search-dropdown-right"><span class="search-dropdown-meta">${escapeHTML(p.pack||p.category)}${priceText}</span><button type="button" class="search-dropdown-add" data-add-id="${escapeHTML(p.id)}">${addLabel}</button></span></div>`;
  }).join("");
  dd.classList.add("show");
 }
@@ -243,11 +259,11 @@ function applyFilters(keepDropdownOpen=false){
  filteredProducts=matches;
  visibleCount=PAGE_SIZE;
  renderProducts();
- if(keepDropdownOpen&&q)renderSearchDropdown(matches,q);
+ if(keepDropdownOpen&&q)renderSearchDropdown(getDropdownMatches(q),q);
  else if(!q)$("searchDropdown").classList.remove("show");
 }
 $("searchInput").addEventListener("input",()=>applyFilters(true));
-$("searchInput").addEventListener("focus",()=>{const q=$("searchInput").value.trim().toLowerCase();if(q)renderSearchDropdown(filteredProducts,q)});
+$("searchInput").addEventListener("focus",()=>{const q=$("searchInput").value.trim().toLowerCase();if(q)renderSearchDropdown(getDropdownMatches(q),q)});
 $("searchDropdown").addEventListener("click",e=>{
  const addBtn=e.target.closest("[data-add-id]");
  if(addBtn){
