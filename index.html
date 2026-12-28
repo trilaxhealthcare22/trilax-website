@@ -27,11 +27,14 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{text-decoratio
 .search-wrap input:focus{border-color:#a7cbb4;background:white}.search-icon{position:absolute;right:14px;top:11px;font-size:18px;color:#718078}
 .search-dropdown{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px rgba(20,50,35,.14);z-index:80}
 .search-dropdown.show{display:block}
-.search-dropdown-item{width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;text-align:left;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.search-dropdown-item{width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;text-align:left;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
 .search-dropdown-item:last-child{border-bottom:0}
 .search-dropdown-item:hover{background:#f4faf6}
 .search-dropdown-name{font-size:13px;font-weight:750;color:var(--ink)}
+.search-dropdown-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .search-dropdown-meta{font-size:11px;color:var(--muted);white-space:nowrap}
+.search-dropdown-add{border:1px solid var(--green);background:#fff;color:var(--green);border-radius:5px;padding:5px 10px;font-size:11px;font-weight:800;white-space:nowrap}
+.search-dropdown-add:hover{background:var(--green);color:#fff}
 .search-dropdown-empty{padding:12px 14px;font-size:12px;color:var(--muted)}
 .offer-text{font-size:12px;font-weight:800;color:var(--green);white-space:nowrap}.rx-quick-btn{border:0;background:var(--coral);color:white;border-radius:7px;padding:11px 15px;font-size:12px;font-weight:800;white-space:nowrap}
 .category-strip{border-bottom:1px solid var(--line);background:#fff}.category-inner{display:flex;align-items:center;gap:27px;overflow-x:auto;white-space:nowrap;min-height:44px}
@@ -228,7 +231,10 @@ function renderSearchDropdown(matches,q){
  const dd=$("searchDropdown");
  if(!q){dd.classList.remove("show");dd.innerHTML="";return}
  if(!matches.length){dd.innerHTML='<div class="search-dropdown-empty">No matching products found.</div>';dd.classList.add("show");return}
- dd.innerHTML=matches.map(p=>`<button type="button" class="search-dropdown-item" data-select-id="${escapeHTML(p.id)}"><span class="search-dropdown-name">${escapeHTML(p.name)}</span><span class="search-dropdown-meta">${escapeHTML(p.pack||p.category)}</span></button>`).join("");
+ dd.innerHTML=matches.map(p=>{
+  const addLabel=p.stock<=0?"Request":"+ Add";
+  return `<div class="search-dropdown-item" data-select-id="${escapeHTML(p.id)}"><span class="search-dropdown-name">${escapeHTML(p.name)}</span><span class="search-dropdown-right"><span class="search-dropdown-meta">${escapeHTML(p.pack||p.category)}</span><button type="button" class="search-dropdown-add" data-add-id="${escapeHTML(p.id)}">${addLabel}</button></span></div>`;
+ }).join("");
  dd.classList.add("show");
 }
 function applyFilters(keepDropdownOpen=false){
@@ -243,6 +249,14 @@ function applyFilters(keepDropdownOpen=false){
 $("searchInput").addEventListener("input",()=>applyFilters(true));
 $("searchInput").addEventListener("focus",()=>{const q=$("searchInput").value.trim().toLowerCase();if(q)renderSearchDropdown(filteredProducts,q)});
 $("searchDropdown").addEventListener("click",e=>{
+ const addBtn=e.target.closest("[data-add-id]");
+ if(addBtn){
+  e.stopPropagation();
+  const p=allProducts.find(x=>x.id===addBtn.dataset.addId);if(!p)return;
+  if(p.stock<=0){sendWhatsApp("Hello Trilax Healthcare, I would like to request this medicine: "+p.name+" ("+p.pack+"). Please confirm availability.");return}
+  addToCart(p);
+  return;
+ }
  const item=e.target.closest("[data-select-id]");if(!item)return;
  const p=allProducts.find(x=>x.id===item.dataset.selectId);if(!p)return;
  $("searchInput").value=p.name;
