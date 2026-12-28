@@ -1307,7 +1307,7 @@
 
   <script>
     const API_BASE = "https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
-    const GOOGLE_SCRIPT_URL = "REPLACE_WITH_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/mqpbnqpa";
     const PHARMACY_WHATSAPP = "917381987345";
     const DISCOUNT_RATE = 0.15;
     const PAGE_SIZE = 48;
@@ -1965,35 +1965,52 @@
           ? "FREE Home Delivery"
           : "Extra as per distance/convenience";
 
-      const medicinesText = summary.lines
-        .map((l) => `${l.prod.name} (x${l.qty}) - ₹${l.lineTotal.toFixed(2)}`)
-        .join(", ");
+      const fullDeliveryAddress = `${area}, ${address}`;
+      const medicineList = summary.lines
+        .map((l) => `${l.prod.name} (${l.prod.pack}) x ${l.qty} = ₹${l.lineTotal.toFixed(2)}`)
+        .join("\n");
+      const totalAmount = `₹${summary.subtotal.toFixed(2)}`;
 
       const payload = {
-        orderId,
-        name,
-        phone: phoneDigits,
-        area,
-        address,
-        mode: summary.mode,
-        medicines: medicinesText,
-        total: `₹${summary.subtotal.toFixed(2)}`,
-        delivery: deliveryLabel,
-        note,
-        pointsUsed: 0,
-        createdAt: new Date().toISOString()
+        "Order ID": orderId,
+        "Customer Name": name,
+        "Phone Number": phoneDigits,
+        "Delivery Address": fullDeliveryAddress,
+        "Medicine List": medicineList,
+        "Total Amount": totalAmount,
+        "Fulfillment Mode": summary.mode,
+        "Delivery Status": deliveryLabel,
+        "Doctor / Refill Note": note || "-",
+        "Submitted At": new Date().toISOString()
       };
 
       setOrderSubmitting(true);
       try {
-        await fetch(GOOGLE_SCRIPT_URL, {
+        const response = await fetch(FORMSPREE_ENDPOINT, {
           method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
           body: JSON.stringify(payload)
         });
+
+        if (!response.ok) {
+          let errText = "Could not submit your order. Please try again.";
+          try {
+            const errData = await response.json();
+            if (Array.isArray(errData.errors) && errData.errors.length) {
+              errText = errData.errors.map((item) => item.message).join(", ");
+            }
+          } catch (_) {
+            // Keep fallback error text
+          }
+          showOrderError(errText);
+          return;
+        }
       } catch (err) {
-        // With mode: "no-cors", opaque responses can still succeed; keep confirmation flow smooth.
+        showOrderError("Network error while placing order. Please check your connection and try again.");
+        return;
       } finally {
         setOrderSubmitting(false);
       }
@@ -2010,11 +2027,11 @@
       document.getElementById("receiptContent").innerHTML = `
         <div><strong>Customer:</strong> ${escapeHtml(name)} (${escapeHtml(phoneDigits)})</div>
         <div><strong>Fulfillment:</strong> ${escapeHtml(summary.mode)}</div>
-        <div><strong>Address:</strong> ${escapeHtml(area)}, ${escapeHtml(address)}</div>
+        <div><strong>Address:</strong> ${escapeHtml(fullDeliveryAddress)}</div>
         <hr style="border:none;border-top:1px solid var(--line);margin:10px 0;" />
         ${summary.lines.map((l) => `<div style="display:flex;justify-content:space-between;"><span>${escapeHtml(l.prod.name)} × ${l.qty}</span><span>₹${l.lineTotal.toFixed(2)}</span></div>`).join("")}
         <hr style="border:none;border-top:1px solid var(--line);margin:10px 0;" />
-        <div style="display:flex;justify-content:space-between;font-weight:800;"><span>Discounted Subtotal</span><span>₹${summary.subtotal.toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;font-weight:800;"><span>Total Amount</span><span>${escapeHtml(totalAmount)}</span></div>
         <div style="display:flex;justify-content:space-between;margin-top:4px;"><span>Delivery</span><span>${escapeHtml(deliveryLabel)}</span></div>
       `;
 
