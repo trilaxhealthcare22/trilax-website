@@ -25,6 +25,14 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{text-decoratio
 .location-pill{white-space:nowrap;background:#f5f8f6;border:1px solid var(--line);border-radius:30px;padding:10px 14px;font-size:12px;font-weight:700}
 .search-wrap{flex:1;position:relative;min-width:150px}.search-wrap input{width:100%;height:42px;background:#f1f4f6;border:1px solid transparent;border-radius:7px;padding:0 42px 0 15px;outline:none}
 .search-wrap input:focus{border-color:#a7cbb4;background:white}.search-icon{position:absolute;right:14px;top:11px;font-size:18px;color:#718078}
+.search-dropdown{display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px rgba(20,50,35,.14);z-index:80}
+.search-dropdown.show{display:block}
+.search-dropdown-item{width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;text-align:left;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.search-dropdown-item:last-child{border-bottom:0}
+.search-dropdown-item:hover{background:#f4faf6}
+.search-dropdown-name{font-size:13px;font-weight:750;color:var(--ink)}
+.search-dropdown-meta{font-size:11px;color:var(--muted);white-space:nowrap}
+.search-dropdown-empty{padding:12px 14px;font-size:12px;color:var(--muted)}
 .offer-text{font-size:12px;font-weight:800;color:var(--green);white-space:nowrap}.rx-quick-btn{border:0;background:var(--coral);color:white;border-radius:7px;padding:11px 15px;font-size:12px;font-weight:800;white-space:nowrap}
 .category-strip{border-bottom:1px solid var(--line);background:#fff}.category-inner{display:flex;align-items:center;gap:27px;overflow-x:auto;white-space:nowrap;min-height:44px}
 .category-link{border:0;background:transparent;padding:13px 0;color:#4e5b53;font-size:12px;font-weight:700;border-bottom:2px solid transparent}.category-link.active{color:var(--green);border-bottom-color:var(--green)}.category-link small{color:var(--coral);font-size:10px}
@@ -101,7 +109,7 @@ footer{background:#f5f8f6;border-top:1px solid var(--line);padding:28px 0 20px}.
 </div></header>
 <div class="subbar"><div class="container sub-inner">
  <div class="location-pill">📍 Cuttack • 60-Min Delivery</div>
- <div class="search-wrap"><input id="searchInput" type="search" placeholder="Search for Medicines and Health Products..." autocomplete="off"><span class="search-icon">⌕</span></div>
+ <div class="search-wrap"><input id="searchInput" type="search" placeholder="Search for Medicines and Health Products..." autocomplete="off"><span class="search-icon">⌕</span><div class="search-dropdown" id="searchDropdown" role="listbox" aria-label="Matching products"></div></div>
  <div class="offer-text">⚡ Get up to 15% off on medicines*</div><button class="rx-quick-btn" onclick="document.getElementById('prescription').scrollIntoView({behavior:'smooth'})">Quick Order Rx</button>
 </div></div>
 <div class="category-strip"><div class="container category-inner" id="categoryLinks">
@@ -145,7 +153,7 @@ footer{background:#f5f8f6;border-top:1px solid var(--line);padding:28px 0 20px}.
  <label>Delivery Address<textarea class="field" id="cartAddress" rows="2" placeholder="Full delivery address"></textarea></label><label>Delivery Method<select class="field" id="cartDelivery"><option>Inside Cuttack 60-Min</option><option>Outside Cuttack Bus Parcel - Charge Extra</option></select></label>
  <label class="points-check"><input type="checkbox" id="redeemPoints"><span><strong>Use my loyalty points</strong><br><small>Request points redemption. Final eligibility and adjustment will be confirmed by Trilax Healthcare.</small></span></label></div>
  <div class="qr-wrap"><strong>Federal Bank UPI Payment</strong><br><img alt="UPI QR code" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi%3A%2F%2Fpay%3Fpa%3Dtrilaxhealth42ms%40fbl%26pn%3DTRILAX%20HEALTHCARE"><div class="modal-note">UPI ID: <strong>trilaxhealth42ms@fbl</strong><br>Scan to pay. Confirm the final payable amount with our team before payment.</div></div>
- <button class="primary-btn" style="width:100%" onclick="checkoutWhatsApp()">Send Order on WhatsApp</button></div>
+ <button class="primary-btn" style="width:100%" onclick="checkoutWhatsApp()">Place Order</button></div>
 </div></div>
 <div class="modal-backdrop" id="pointsModal" onclick="backdropClose(event,'pointsModal')"><div class="modal"><div class="modal-head"><h2>My Loyalty Points</h2><button class="close-btn" onclick="closeModal('pointsModal')">×</button></div>
  <p class="modal-note">Enter your registered mobile number to check your Trilax Healthcare points.</p><div class="modal-form"><label>Mobile Number<input class="field" id="pointsMobile" placeholder="Registered mobile number" inputmode="tel"></label><button class="primary-btn" onclick="loadPoints()">Check My Points</button></div><div class="status-message" id="pointsResult"></div>
@@ -216,8 +224,35 @@ function categoryMatches(p,c){
  const map={medicines:["medicine","medicines","tablet","capsule","syrup","drug"],insulin:["insulin","diabetes","diabetic"],food:["food","nutrition","protein","supplement","health drink"],surgical:["surgical","surgery","dressing","bandage","medical device"],otc:["otc","general","personal care","wellness","hygiene"]};
  return map[c].some(w=>t.includes(w));
 }
-function applyFilters(){const q=$("searchInput").value.trim().toLowerCase();filteredProducts=allProducts.filter(p=>categoryMatches(p,selectedCategory)&&(p.name+" "+p.pack+" "+p.category).toLowerCase().includes(q));visibleCount=PAGE_SIZE;renderProducts()}
-$("searchInput").addEventListener("input",applyFilters);
+function renderSearchDropdown(matches,q){
+ const dd=$("searchDropdown");
+ if(!q){dd.classList.remove("show");dd.innerHTML="";return}
+ if(!matches.length){dd.innerHTML='<div class="search-dropdown-empty">No matching products found.</div>';dd.classList.add("show");return}
+ dd.innerHTML=matches.map(p=>`<button type="button" class="search-dropdown-item" data-select-id="${escapeHTML(p.id)}"><span class="search-dropdown-name">${escapeHTML(p.name)}</span><span class="search-dropdown-meta">${escapeHTML(p.pack||p.category)}</span></button>`).join("");
+ dd.classList.add("show");
+}
+function applyFilters(keepDropdownOpen=false){
+ const q=$("searchInput").value.trim().toLowerCase();
+ const matches=allProducts.filter(p=>categoryMatches(p,selectedCategory)&&(p.name+" "+p.pack+" "+p.category).toLowerCase().includes(q));
+ filteredProducts=matches;
+ visibleCount=PAGE_SIZE;
+ renderProducts();
+ if(keepDropdownOpen&&q)renderSearchDropdown(matches,q);
+ else if(!q)$("searchDropdown").classList.remove("show");
+}
+$("searchInput").addEventListener("input",()=>applyFilters(true));
+$("searchInput").addEventListener("focus",()=>{const q=$("searchInput").value.trim().toLowerCase();if(q)renderSearchDropdown(filteredProducts,q)});
+$("searchDropdown").addEventListener("click",e=>{
+ const item=e.target.closest("[data-select-id]");if(!item)return;
+ const p=allProducts.find(x=>x.id===item.dataset.selectId);if(!p)return;
+ $("searchInput").value=p.name;
+ filteredProducts=allProducts.filter(x=>x.id===p.id);
+ visibleCount=PAGE_SIZE;
+ renderProducts();
+ $("searchDropdown").classList.remove("show");
+ $("medicines").scrollIntoView({behavior:"smooth"});
+});
+document.addEventListener("click",e=>{if(!e.target.closest(".search-wrap"))$("searchDropdown").classList.remove("show")});
 $("categoryLinks").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;selectedCategory=b.dataset.category;document.querySelectorAll(".category-link").forEach(x=>x.classList.toggle("active",x===b));applyFilters()});
 function stockInfo(n){if(n<=0)return{text:"Out of Stock",className:"stock-out",out:true};if(n<=5)return{text:"Only "+n+" Left!",className:"stock-low",out:false};return{text:"In Stock",className:"stock-in",out:false}}
 function discountInfo(p){if(p.discount){const v=String(p.discount);return v.includes("%")?v:v+"% OFF"}const c=p.category.toLowerCase();if(c.includes("insulin"))return"10% OFF";if(/food|nutrition|surgical|otc/.test(c))return"5% OFF";if(c.includes("medicine"))return"15% OFF";return"Special Offer"}
