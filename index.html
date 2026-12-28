@@ -2080,17 +2080,13 @@
   <script>
 (function() {
   const ADMIN_PASS = "trilax123";
-  
-  // 1. Add Admin Button at bottom-left/header
-  const btn = document.createElement("button");
-  btn.textContent = "🔒 Admin Orders";
-  btn.style.cssText = "position:fixed;bottom:16px;left:16px;z-index:9999;background:#0f172a;color:#fff;border:none;padding:10px 16px;border-radius:30px;font-weight:bold;font-size:13px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.25);";
-  document.body.appendChild(btn);
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get("admin") !== ADMIN_PASS) return; // ଗ୍ରାହକଙ୍କୁ କିଛି ବି ଦେଖାଯିବ ନାହିଁ
 
-  // 2. Create Admin Dashboard Modal
+  // 1. Create Admin Dashboard Modal (Only for Secret Link)
   const modal = document.createElement("div");
   modal.id = "trilaxAdminModal";
-  modal.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;overflow-y:auto;padding:16px;";
+  modal.style.cssText = "display:block;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:10000;overflow-y:auto;padding:16px;";
   modal.innerHTML = `
     <div style="max-width:950px;margin:20px auto;background:#fff;border-radius:12px;padding:20px;font-family:sans-serif;">
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;">
@@ -2105,7 +2101,7 @@
   `;
   document.body.appendChild(modal);
 
-  // 3. Single-page Print Bill Helper
+  // 2. Single-page Print Bill Helper
   window.printTrilaxOrder = function(order) {
     const win = window.open("", "_blank", "width=800,height=700");
     win.document.write(`
@@ -2138,9 +2134,9 @@
     try {
       const res = await fetch(ORDER_SHEET_URL);
       const data = await res.json();
-      const orders = data.slice(1).reverse(); // Skip header row, newest first
+      const orders = data.slice(1).reverse();
       if (!orders.length) { container.innerHTML = "<p>No orders found yet.</p>"; return; }
-      container.innerHTML = orders.map((o, idx) => `
+      container.innerHTML = orders.map(o => `
         <div style="border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:12px;background:#f8fafc;">
           <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
             <div><strong>#${o.orderId}</strong> • <span style="color:#475569;font-size:13px;">${o.date}</span></div>
@@ -2152,21 +2148,13 @@
         </div>
       `).join("");
     } catch (e) {
-      container.innerHTML = "<p style='color:red;'>Error loading orders. Check Google Script deployment.</p>";
+      container.innerHTML = "<p style='color:red;'>Error loading orders.</p>";
     }
   }
 
-  btn.onclick = () => {
-    const pass = prompt("Enter Admin Password:");
-    if (pass === ADMIN_PASS) {
-      modal.style.display = "block";
-      loadAdminOrders();
-    } else if (pass !== null) {
-      alert("Wrong Password!");
-    }
-  };
   document.getElementById("closeAdminModal").onclick = () => modal.style.display = "none";
   document.getElementById("refreshAdminOrders").onclick = loadAdminOrders;
+  loadAdminOrders();
 })();
 </script>
 </body>
