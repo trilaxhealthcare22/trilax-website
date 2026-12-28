@@ -124,19 +124,19 @@
     }
 
     .search-dropdown {
-      display: none;
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      right: 0;
-      z-index: 999;
-      background: #ffffff;
-      border: 1px solid #dfe6e1;
-      border-radius: 10px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
-      max-height: 440px;
-      overflow-y: auto;
-    }
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 999;
+  background: #ffffff;
+  border: 1px solid #dfe6e1;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  max-height: none; /* ପୂର୍ବରୁ 440px ଥିଲା */
+  overflow-y: visible; /* ପୂର୍ବରୁ auto ଥିଲା */
+}
 
     .search-dropdown.open { display: block; }
 
