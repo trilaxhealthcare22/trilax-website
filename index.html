@@ -841,582 +841,168 @@
     <button type="button" class="nav-btn" data-nav="points"><span>⭐</span><span>My Points</span></button>
   </nav>
 
-  <script>
-    /* <--- PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE ---> */
-    const API_BASE = "https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
-    const PHARMACY_WHATSAPP = "917381987345";
-    const DISCOUNT_RATE = 0.15;
-    const PAGE_SIZE = 48;
+ <script>
+const API_BASE = "https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
+const WHATSAPP_NUMBER = "917381987345";
+const PAGE_SIZE = 24;
+const DISCOUNT_RATE = 0.15;
+const NRX_KEYWORDS = ["alprazolam","clonazepam","diazepam","lorazepam","zolpidem","tramadol","codeine","nitrazepam","etizolam","phenobarbital","pentazocine","buprenorphine","methylphenidate","morphine","fentanyl","tapentadol","midazolam","oxazepam","temazepam","chlordiazepoxide"];
 
-    const NRX_KEYWORDS = [
-      "alprazolam", "clonazepam", "diazepam", "lorazepam", "zolpidem",
-      "tramadol", "codeine", "nitrazepam", "etizolam", "phenobarbital",
-      "pentazocine", "buprenorphine", "methylphenidate"
-    ];
+let allProducts = [];
+let filteredProducts = [];
+let visibleCount = PAGE_SIZE;
+let selectedCategory = "all";
+let cart = [];
 
-    const PROMOS = [
-      {
-        kicker: "NEW YEAR SPECIAL",
-        title: "NEW YEAR SPECIAL: FLAT 15% OFF + FREE 60-Min Express Delivery on Orders Above ₹500",
-        sub: "Serving Rajendra Nagar, Link Road, Badambadi & all of Cuttack with genuine batch-verified stock."
-      },
-      {
-        kicker: "CUTTACK COVERAGE",
-        title: "Fast Local Dispatch Across Cuttack — Or Free Store Pickup at Rajendra Nagar",
-        sub: "Orders below ₹500 have extra delivery charges by distance/convenience; pickup is always Free."
-      },
-      {
-        kicker: "MONTHLY REFILL",
-        title: "Chronic Care & Diabetes Refill Alerts + Loyalty Points on Every Order",
-        sub: "Earn +10 Share Bonus Points on WhatsApp and keep original GST invoices with every delivery."
-      }
-    ];
+const $ = id => document.getElementById(id);
 
-    let catalog = [];
-    let catalogById = new Map();
-    let isLoadingCatalog = false;
-    let catalogError = "";
-    let visibleLimit = PAGE_SIZE;
-    let activeCategory = "All";
-    let cart = {};
-    let loyaltyPoints = Number(localStorage.getItem("trilax_points") || "0");
-    let lastWhatsAppUrl = "";
-    let promoIndex = 0;
-    let deferredInstallPrompt = null;
+function escapeHTML(v) {
+  return String(v || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 
-    function safeImageKey(name) {
-      return String(name || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "_");
+function getSafeImageName(name) {
+  return String(name || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "_");
+}
+
+function isNrxDrug(name) {
+  const lower = String(name || "").toLowerCase();
+  return NRX_KEYWORDS.some(k => lower.includes(k));
+}
+
+function getDiscountedPrice(price) {
+  const p = Number(price) || 0;
+  return p > 0 ? +(p * (1 - DISCOUNT_RATE)).toFixed(2) : 0;
+}
+
+function getProductImageHTML(p) {
+  const safeName = getSafeImageName(p.name);
+  return `<img src="images/${safeName}.jpg" alt="${escapeHTML(p.name)}" style="width:76px;height:76px;object-fit:contain;border-radius:10px;background:#fff;padding:4px;" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://w3.org viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23f0fdfa%22/><rect x=%2218%22 y=%2222%22 width=%2228%22 height=%2220%22 rx=%2210%22 fill=%22%230f766e%22/><rect x=%2232%22 y=%2222%22 width=%2214%22 height=%2220%22 rx=%224%22 fill=%22%23f97316%22/></svg>';">`;
+}
+
+function renderProducts() {
+  const grid = $("productGrid") || document.querySelector(".product-grid, #productsGrid");
+  if (!grid) return;
+
+  if (!filteredProducts.length) {
+    const q = ($("searchInput") || document.querySelector("input[type='search'], input[placeholder*='Search']"))?.value?.trim() || "";
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;background:#fff;border-radius:14px;border:1px dashed #cbd5e1;">
+      <div style="font-weight:700;color:#0f172a;margin-bottom:6px;">Medicine not found in live list</div>
+      <div style="font-size:13px;color:#64748b;margin-bottom:12px;">We can arrange almost any medicine within 24 hours in Cuttack!</div>
+      <button onclick="requestArrange('${escapeHTML(q || "Unavailable Medicine")}')" style="background:#f97316;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer;">Arrange in 24 Hrs (WhatsApp)</button>
+    </div>`;
+    return;
+  }
+
+  const list = filteredProducts.slice(0, visibleCount);
+  grid.innerHTML = list.map(p => {
+    const nrx = isNrxDrug(p.name);
+    const mrp = Number(p.price) || 0;
+    const finalPrice = getDiscountedPrice(mrp);
+    const inCart = cart.find(item => item.name === p.name);
+    const stockBadge = p.stock > 0
+      ? `<span style="color:#10b981;font-size:12px;font-weight:600;">In Stock: ${p.stock}</span>`
+      : `<span style="color:#ef4444;font-size:12px;font-weight:600;">Out of Stock</span>`;
+
+    let actionBtn = "";
+    if (nrx) {
+      actionBtn = `<div style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:6px 8px;border-radius:8px;font-size:11px;font-weight:600;text-align:center;">NRx: Store Visit Only (Original Rx)</div>`;
+    } else if (p.stock <= 0) {
+      actionBtn = `<button onclick="requestArrange('${escapeHTML(p.name)}')" style="width:100%;padding:8px;border-radius:8px;border:none;background:#f97316;color:#fff;font-weight:700;cursor:pointer;">Arrange in 24 Hrs</button>`;
+    } else if (inCart) {
+      actionBtn = `<div style="display:flex;align-items:center;justify-content:space-between;background:#0f766e;color:#fff;border-radius:8px;padding:4px 10px;">
+        <button onclick="updateQty('${escapeHTML(p.name)}', -1)" style="background:none;border:none;color:#fff;font-size:18px;font-weight:bold;cursor:pointer;">−</button>
+        <span style="font-weight:700;">${inCart.qty}</span>
+        <button onclick="updateQty('${escapeHTML(p.name)}', 1)" style="background:none;border:none;color:#fff;font-size:18px;font-weight:bold;cursor:pointer;">+</button>
+      </div>`;
+    } else {
+      actionBtn = `<button onclick="addToCart('${escapeHTML(p.name)}')" style="width:100%;padding:8px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-weight:600;cursor:pointer;">+ Add to Cart</button>`;
     }
 
-    function fallbackSvgDataUri(label) {
-      const text = encodeURIComponent(String(label || "RX").slice(0, 14));
-      return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='140' viewBox='0 0 220 140'><rect width='220' height='140' rx='14' fill='%23E6FFFA'/><rect x='78' y='24' width='64' height='92' rx='12' fill='%230F766E'/><rect x='104' y='44' width='12' height='52' rx='4' fill='%23FFFFFF'/><rect x='84' y='64' width='52' height='12' rx='4' fill='%23FFFFFF'/><text x='110' y='132' text-anchor='middle' font-family='Arial' font-size='11' fill='%230F766E'>${text}</text></svg>`;
-    }
-
-    function isNrxDrug(name) {
-      const lower = String(name || "").toLowerCase();
-      return NRX_KEYWORDS.some((kw) => lower.includes(kw));
-    }
-
-    function discountedPrice(mrp) {
-      return +(Number(mrp || 0) * (1 - DISCOUNT_RATE)).toFixed(2);
-    }
-
-    function escapeHtml(v) {
-      return String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function normalizeMedicine(raw, index) {
-      const name = String(raw.name || raw.medicine || raw.title || raw.Name || "").trim();
-      if (!name) return null;
-      const mrp = Number(raw.mrp ?? raw.MRP ?? raw.price ?? raw.rate ?? 0) || 0;
-      const stock = Number(raw.stock ?? raw.Stock ?? raw.qty ?? raw.quantity ?? 0);
-      return {
-        id: String(raw.id ?? raw.sku ?? raw.code ?? `MED-${index + 1}`),
-        name,
-        pack: String(raw.pack || raw.packSize || raw.unit || "Standard Pack").trim(),
-        category: String(raw.category || raw.Category || "Medicines").trim() || "Medicines",
-        mrp,
-        stock: Number.isFinite(stock) ? stock : 0,
-        desc: String(raw.desc || raw.description || raw.composition || "Genuine pharmacy stock from TRILAX HEALTHCARE.").trim()
-      };
-    }
-
-    function extractRows(payload) {
-      if (Array.isArray(payload)) return payload;
-      if (!payload || typeof payload !== "object") return [];
-      for (const key of ["medicines", "products", "items", "data", "rows"]) {
-        if (Array.isArray(payload[key])) return payload[key];
-      }
-      return [];
-    }
-
-    async function fetchLiveCatalog() {
-      if (!API_BASE || API_BASE === "YOUR_ACTUAL_APPS_SCRIPT_URL") {
-        catalogError = "Paste your deployed Google Apps Script URL into API_BASE to load live medicines.";
-        renderProducts();
-        return;
-      }
-
-      isLoadingCatalog = true;
-      catalogError = "";
-      renderProducts();
-
-      try {
-        const endpoint = `${API_BASE}${API_BASE.includes("?") ? "&" : "?"}action=medicines`;
-        const res = await fetch(endpoint, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const rows = extractRows(data);
-        const normalized = rows.map(normalizeMedicine).filter(Boolean);
-        catalog = normalized;
-        catalogById = new Map(catalog.map((item) => [item.id, item]));
-      } catch (err) {
-        catalogError = `Unable to load live catalog from Google Apps Script (${err.message || "network error"}).`;
-      } finally {
-        isLoadingCatalog = false;
-        renderAll();
-      }
-    }
-
-    function arrangeOnWhatsApp(medicineName) {
-      const med = String(medicineName || "").trim() || "Requested Medicine";
-      const text = `Hello Trilax Healthcare, please arrange this out-of-stock medicine for me: ${med}`;
-      window.open(`https://wa.me/${PHARMACY_WHATSAPP}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-    }
-
-    function addQty(id, delta) {
-      const prod = catalogById.get(id);
-      if (!prod || isNrxDrug(prod.name) || prod.stock <= 0) return;
-      const next = (cart[id] || 0) + delta;
-      if (next <= 0) {
-        delete cart[id];
-      } else {
-        cart[id] = Math.min(next, prod.stock);
-      }
-      renderAll();
-    }
-
-    function renderQtyControls(prod) {
-      if (isNrxDrug(prod.name)) {
-        return `<div class="nrx-badge">NRx Drug: Store Visit Only with Original Prescription</div>`;
-      }
-      if (prod.stock <= 0) {
-        return `<button type="button" class="arrange-btn" style="width:100%;" onclick="arrangeOnWhatsApp('${escapeHtml(prod.name).replace(/'/g, "\\'")}')">Arrange in 24 Hrs (WhatsApp)</button>`;
-      }
-      const q = cart[prod.id] || 0;
-      if (!q) {
-        return `<button type="button" class="add-btn" onclick="addQty('${prod.id}', 1)">+ Add</button>`;
-      }
-      return `
-        <div class="qty-ctrl">
-          <button type="button" class="qty-btn" onclick="addQty('${prod.id}', -1)">-</button>
-          <span style="min-width:22px;text-align:center;font-weight:800;">${q}</span>
-          <button type="button" class="qty-btn fill" onclick="addQty('${prod.id}', 1)">+</button>
+    return `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="background:#fff7ed;color:#ea580c;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;">15% OFF</span>
+          ${stockBadge}
         </div>
-      `;
-    }
-
-    function getFilteredCatalog() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      return catalog.filter((p) => {
-        const catOk = activeCategory === "All" || p.category.toLowerCase() === activeCategory.toLowerCase();
-        if (!catOk) return false;
-        if (!q) return true;
-        return (
-          p.name.toLowerCase().includes(q) ||
-          p.pack.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q)
-        );
-      });
-    }
-
-    function renderProducts() {
-      const grid = document.getElementById("productGrid");
-      const meta = document.getElementById("catalogMeta");
-      const loadMoreWrap = document.getElementById("loadMoreWrap");
-
-      if (isLoadingCatalog) {
-        meta.textContent = "Fetching live medicines from Google Apps Script...";
-        grid.innerHTML = `<div class="status-box">Loading live medicines from Google Sheet...</div>`;
-        loadMoreWrap.style.display = "none";
-        return;
-      }
-
-      if (catalogError) {
-        meta.textContent = "Catalog connection required";
-        grid.innerHTML = `<div class="status-box">${escapeHtml(catalogError)}</div>`;
-        loadMoreWrap.style.display = "none";
-        return;
-      }
-
-      const filtered = getFilteredCatalog();
-      meta.textContent = `Showing ${Math.min(visibleLimit, filtered.length)} of ${filtered.length} matching (${catalog.length} live in Google Sheet)`;
-
-      if (!filtered.length) {
-        const query = document.getElementById("searchInput").value.trim() || activeCategory;
-        grid.innerHTML = `
-          <div class="status-box">
-            <div class="request-card" style="justify-content:center;text-align:left;">
-              <div>
-                <strong>No matching medicine found for "${escapeHtml(query)}"</strong>
-                <p>Send the medicine name directly to our pharmacist on WhatsApp to arrange it.</p>
-              </div>
-              <button type="button" class="arrange-btn" onclick="arrangeOnWhatsApp('${escapeHtml(query).replace(/'/g, "\\'")}')">
-                Arrange in 24 Hrs (WhatsApp)
-              </button>
-            </div>
-          </div>
-        `;
-        loadMoreWrap.style.display = "none";
-        return;
-      }
-
-      const slice = filtered.slice(0, visibleLimit);
-      grid.innerHTML = slice.map((p) => {
-        const imgSrc = `images/${safeImageKey(p.name)}.jpg`;
-        const priceNow = discountedPrice(p.mrp);
-        const stockHtml = p.stock > 0
-          ? `<span class="stock-ok">Stock: ${p.stock}</span>`
-          : `<span class="stock-out">Out of stock</span>`;
-        return `
-          <article class="product-card">
-            <div>
-              <div class="prod-img-wrap" onclick="openDetail('${escapeHtml(p.id)}')">
-                <img src="${imgSrc}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src=fallbackSvgDataUri('${escapeHtml(p.name)}');" />
-              </div>
-              <div class="prod-name" style="margin-top:10px;" onclick="openDetail('${escapeHtml(p.id)}')">${escapeHtml(p.name)}</div>
-              <div class="prod-pack">${escapeHtml(p.pack)} • ${stockHtml}</div>
-              <div class="price-line">
-                <span class="price-now">₹${priceNow.toFixed(2)}</span>
-                <span class="price-mrp">₹${Number(p.mrp).toFixed(2)}</span>
-                <span class="disc-tag">15% OFF</span>
-              </div>
-            </div>
-            ${renderQtyControls(p)}
-          </article>
-        `;
-      }).join("");
-
-      loadMoreWrap.style.display = filtered.length > visibleLimit ? "flex" : "none";
-    }
-
-    function renderSearchDropdown() {
-      const input = document.getElementById("searchInput");
-      const dd = document.getElementById("searchDropdown");
-      const noMatch = document.getElementById("searchNoMatchCard");
-      const q = input.value.trim().toLowerCase();
-
-      if (!q) {
-        dd.style.display = "none";
-        dd.innerHTML = "";
-        noMatch.style.display = "none";
-        noMatch.innerHTML = "";
-        return;
-      }
-
-      const matches = catalog.filter((p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.pack.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q)
-      );
-
-      if (!matches.length) {
-        dd.style.display = "none";
-        dd.innerHTML = "";
-        noMatch.innerHTML = `
-          <div class="request-card">
-            <div>
-              <strong>No matching medicine found for "${escapeHtml(input.value.trim())}"</strong>
-              <p>Request this medicine from our pharmacist on WhatsApp.</p>
-            </div>
-            <button type="button" class="arrange-btn" onclick="arrangeOnWhatsApp('${escapeHtml(input.value.trim()).replace(/'/g, "\\'")}')">
-              Arrange in 24 Hrs (WhatsApp)
-            </button>
-          </div>
-        `;
-        noMatch.style.display = "block";
-        return;
-      }
-
-      noMatch.style.display = "none";
-      noMatch.innerHTML = "";
-
-      dd.innerHTML = matches.slice(0, 25).map((p) => {
-        const priceNow = discountedPrice(p.mrp);
-        const stockText = p.stock > 0
-          ? `<span class="stock-ok">Qty: ${p.stock}</span>`
-          : `<span class="stock-out">Out of stock</span>`;
-        return `
-          <div class="dd-row" onclick="openDetail('${escapeHtml(p.id)}')">
-            <div>
-              <div style="font-weight:800;font-size:14px;">${escapeHtml(p.name)}</div>
-              <div class="dd-meta">${escapeHtml(p.pack)} • ₹${priceNow.toFixed(2)} • ${stockText}</div>
-            </div>
-            <div onclick="event.stopPropagation();">${renderQtyControls(p)}</div>
-          </div>
-        `;
-      }).join("");
-      dd.style.display = "block";
-    }
-
-    function getCartSummary() {
-      let itemsCount = 0;
-      let subtotal = 0;
-      const lines = [];
-      for (const [id, qty] of Object.entries(cart)) {
-        const prod = catalogById.get(id);
-        if (!prod || qty <= 0) continue;
-        const unit = discountedPrice(prod.mrp);
-        itemsCount += qty;
-        subtotal += unit * qty;
-        lines.push({ prod, qty, unit, lineTotal: +(unit * qty).toFixed(2) });
-      }
-      const mode = document.getElementById("fulfillmentMode").value;
-      const freeDelivery = mode === "Store Pickup" || subtotal >= 500;
-      return { itemsCount, subtotal: +subtotal.toFixed(2), mode, freeDelivery, lines };
-    }
-
-    function renderCart() {
-      const { itemsCount, subtotal, mode, freeDelivery, lines } = getCartSummary();
-      document.getElementById("topCartCount").textContent = String(itemsCount);
-      document.getElementById("cartTotalsText").textContent = `${itemsCount} items • ₹${subtotal.toFixed(2)}`;
-
-      const banner = document.getElementById("deliveryRuleBanner");
-      if (mode === "Store Pickup") {
-        banner.className = "delivery-banner";
-        banner.textContent = "Store Pickup: FREE (Rajendra Nagar, Cuttack)";
-      } else if (freeDelivery) {
-        banner.className = "delivery-banner";
-        banner.textContent = "FREE Home Delivery unlocked (Order subtotal ₹500 or above)";
-      } else {
-        banner.className = "delivery-banner extra";
-        banner.textContent = "Delivery Charge: Extra as per distance/convenience (Store Pickup is always Free)";
-      }
-
-      const container = document.getElementById("cartItemsContainer");
-      if (!lines.length) {
-        container.textContent = "Your cart is empty.";
-      } else {
-        container.innerHTML = lines.map((l) => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F1F5F9;">
-            <div><strong>${escapeHtml(l.prod.name)}</strong> <span style="font-size:12px;">(${escapeHtml(l.prod.pack)})</span></div>
-            ${renderQtyControls(l.prod)}
-          </div>
-        `).join("");
-      }
-    }
-
-    function renderPoints() {
-      localStorage.setItem("trilax_points", String(loyaltyPoints));
-      document.getElementById("pointsCount").textContent = String(loyaltyPoints);
-      document.getElementById("modalPointsBalance").textContent = `${loyaltyPoints} Points`;
-    }
-
-    function renderAll() {
-      renderProducts();
-      renderSearchDropdown();
-      renderCart();
-      renderPoints();
-    }
-
-    function openCartDrawer() {
-      document.getElementById("cartDrawer").classList.add("open");
-    }
-
-    function closeCartDrawer() {
-      document.getElementById("cartDrawer").classList.remove("open");
-    }
-
-    function openModal(id) {
-      document.getElementById(id).style.display = "flex";
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).style.display = "none";
-    }
-
-    function openDetail(id) {
-      const p = catalogById.get(id);
-      if (!p) return;
-      document.getElementById("detailTitle").textContent = p.name;
-      document.getElementById("detailBody").innerHTML = `
-        <div class="prod-img-wrap" style="margin-bottom:12px;">
-          <img src="images/${safeImageKey(p.name)}.jpg" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src=fallbackSvgDataUri('${escapeHtml(p.name)}');" />
+        <div style="text-align:center;margin-bottom:8px;">${getProductImageHTML(p)}</div>
+        <div style="font-weight:700;font-size:14px;color:#0f172a;margin-bottom:2px;">${escapeHTML(p.name)}</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:8px;">${escapeHTML(p.pack || "Pack")}</div>
+      </div>
+      <div>
+        <div style="margin-bottom:8px;">
+          <span style="font-weight:800;font-size:15px;color:#0f766e;">₹${finalPrice}</span>
+          ${mrp > 0 ? `<span style="text-decoration:line-through;color:#94a3b8;font-size:12px;margin-left:6px;">₹${mrp.toFixed(2)}</span>` : ""}
         </div>
-        <p style="margin:0 0 8px;font-size:13px;color:var(--muted);">${escapeHtml(p.pack)} • ${escapeHtml(p.category)}</p>
-        <p style="margin:0 0 12px;font-size:14px;">${escapeHtml(p.desc)}</p>
-        <div class="price-line" style="margin-bottom:14px;">
-          <span class="price-now">₹${discountedPrice(p.mrp).toFixed(2)}</span>
-          <span class="price-mrp">₹${Number(p.mrp).toFixed(2)}</span>
-          <span class="disc-tag">15% OFF</span>
-        </div>
-        ${renderQtyControls(p)}
-      `;
-      openModal("detailModal");
-    }
+        ${actionBtn}
+      </div>
+    </div>`;
+  }).join("");
+}
 
-    function renderPromo() {
-      const item = PROMOS[promoIndex % PROMOS.length];
-      document.getElementById("promoKicker").textContent = item.kicker;
-      document.getElementById("promoTitle").textContent = item.title;
-      document.getElementById("promoSub").textContent = item.sub;
-      const dots = document.getElementById("promoDots");
-      dots.innerHTML = PROMOS.map((_, i) =>
-        `<button type="button" class="promo-dot ${i === promoIndex ? "active" : ""}" onclick="promoIndex=${i};renderPromo();"></button>`
-      ).join("");
-    }
-    setInterval(() => { promoIndex = (promoIndex + 1) % PROMOS.length; renderPromo(); }, 5000);
+function addToCart(name) {
+  const prod = allProducts.find(p => p.name === name);
+  if (!prod || prod.stock <= 0 || isNrxDrug(name)) return;
+  const existing = cart.find(c => c.name === name);
+  if (existing) {
+    if (existing.qty < prod.stock) existing.qty += 1;
+  } else {
+    cart.push({ name: prod.name, pack: prod.pack, price: getDiscountedPrice(prod.price), mrp: prod.price, qty: 1, maxStock: prod.stock });
+  }
+  const badge = $("cartCount") || document.querySelector("[data-cart-count]");
+  if (badge) badge.textContent = cart.reduce((s, i) => s + i.qty, 0);
+  renderProducts();
+}
 
-    // Events
-    document.getElementById("searchInput").addEventListener("input", () => {
-      visibleLimit = PAGE_SIZE;
-      renderProducts();
-      renderSearchDropdown();
-    });
-    document.getElementById("searchInput").addEventListener("focus", renderSearchDropdown);
-    document.getElementById("loadMoreBtn").addEventListener("click", () => {
-      visibleLimit += PAGE_SIZE;
-      renderProducts();
-    });
+function updateQty(name, delta) {
+  const idx = cart.findIndex(c => c.name === name);
+  if (idx === -1) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  else if (cart[idx].qty > cart[idx].maxStock) cart[idx].qty = cart[idx].maxStock;
+  const badge = $("cartCount") || document.querySelector("[data-cart-count]");
+  if (badge) badge.textContent = cart.reduce((s, i) => s + i.qty, 0);
+  renderProducts();
+}
 
-    document.addEventListener("click", (e) => {
-      if (!document.getElementById("searchBand").contains(e.target)) {
-        document.getElementById("searchDropdown").style.display = "none";
-      }
-      if (e.target.dataset.close) closeModal(e.target.dataset.close);
-      if (e.target.classList.contains("modal-backdrop")) e.target.style.display = "none";
-    });
+function requestArrange(name) {
+  const msg = encodeURIComponent(`Hello Trilax Healthcare, please arrange this out-of-stock medicine for me within 24 hours: ${name}`);
+  window.open(`https://wa.me{WHATSAPP_NUMBER}?text=${msg}`, "_blank");
+}
 
-    document.getElementById("categoryPills").addEventListener("click", (e) => {
-      const btn = e.target.closest(".cat-pill");
-      if (!btn) return;
-      activeCategory = btn.dataset.cat;
-      visibleLimit = PAGE_SIZE;
-      document.querySelectorAll(".cat-pill").forEach((b) => b.classList.toggle("active", b === btn));
-      renderProducts();
-    });
+function filterProducts(query = "") {
+  const q = query.trim().toLowerCase();
+  filteredProducts = allProducts.filter(p => {
+    const catMatch = selectedCategory === "all" || (p.category || "").toLowerCase().includes(selectedCategory);
+    const textMatch = !q || p.name.toLowerCase().includes(q);
+    return catMatch && textMatch;
+  });
+  if (q) {
+    filteredProducts.sort((a, b) => (a.name.toLowerCase().startsWith(q) ? 0 : 1) - (b.name.toLowerCase().startsWith(q) ? 0 : 1));
+  }
+  visibleCount = PAGE_SIZE;
+  renderProducts();
+}
 
-    document.getElementById("fulfillmentMode").addEventListener("change", renderCart);
-    document.getElementById("topCartBtn").addEventListener("click", openCartDrawer);
-    document.getElementById("closeCartDrawer").addEventListener("click", closeCartDrawer);
-    document.getElementById("loyaltyBtn").addEventListener("click", () => openModal("loyaltyModal"));
+async function loadProducts() {
+  const grid = $("productGrid") || document.querySelector(".product-grid, #productsGrid");
+  try {
+    const res = await fetch(API_BASE, { redirect: "follow" });
+    const text = await res.text();
+    const data = JSON.parse(text);
+    allProducts = Array.isArray(data) ? data : [];
+    filteredProducts = [...allProducts];
+    renderProducts();
+  } catch (err) {
+    console.error("Load error:", err);
+    if (grid) grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#ef4444;padding:20px;">Unable to load products. Check API_BASE URL.</div>`;
+  }
+}
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-
-    document.getElementById("installAppBtn").addEventListener("click", async () => {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-      } else {
-        alert("Open your browser menu and select Install App or Add to Home Screen.");
-      }
-    });
-
-    document.getElementById("shareBonusBtn").addEventListener("click", () => {
-      loyaltyPoints += 10;
-      renderPoints();
-      const text = encodeURIComponent("Order genuine medicines with 15% OFF from TRILAX HEALTHCARE, Rajendra Nagar, Cuttack: https://wa.me/" + PHARMACY_WHATSAPP);
-      window.open(`https://wa.me/?text=${text}`, "_blank", "noopener");
-    });
-
-    document.getElementById("uploadRxBtn").addEventListener("click", () => {
-      const msg = encodeURIComponent("Hello TRILAX HEALTHCARE, I would like to upload my prescription for verification.");
-      window.open(`https://wa.me/${PHARMACY_WHATSAPP}?text=${msg}`, "_blank", "noopener");
-    });
-
-    document.getElementById("whatsappHelpBtn").addEventListener("click", () => {
-      const msg = encodeURIComponent("Hello TRILAX HEALTHCARE, I need help with my medicine order.");
-      window.open(`https://wa.me/${PHARMACY_WHATSAPP}?text=${msg}`, "_blank", "noopener");
-    });
-
-    document.getElementById("refillBtn").addEventListener("click", () => {
-      const msg = encodeURIComponent("Hello TRILAX HEALTHCARE, please set up my monthly medicine refill reminder.");
-      window.open(`https://wa.me/${PHARMACY_WHATSAPP}?text=${msg}`, "_blank", "noopener");
-    });
-
-    document.getElementById("placeOrderBtn").addEventListener("click", () => {
-      const summary = getCartSummary();
-      if (!summary.lines.length) {
-        alert("Please add at least one medicine to your cart first.");
-        return;
-      }
-
-      const name = document.getElementById("custName").value.trim() || "Walk-in Customer";
-      const phone = document.getElementById("custPhone").value.replace(/\D/g, "");
-      const area = document.getElementById("custArea").value.trim() || "Rajendra Nagar, Cuttack";
-      const address = document.getElementById("custAddress").value.trim() || "Cuttack";
-      const note = document.getElementById("custNote").value.trim();
-
-      const deliveryLabel = summary.mode === "Store Pickup"
-        ? "FREE (Store Pickup)"
-        : summary.freeDelivery
-          ? "FREE Home Delivery"
-          : "Extra as per distance/convenience";
-
-      const medicinesText = summary.lines
-        .map((l) => `${l.prod.name} (x${l.qty}) - ₹${l.lineTotal.toFixed(2)}`)
-        .join(", ");
-
-      if (API_BASE && API_BASE !== "YOUR_ACTUAL_APPS_SCRIPT_URL") {
-        fetch(API_BASE, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name,
-            phone,
-            area,
-            address,
-            mode: summary.mode,
-            medicines: medicinesText,
-            total: `₹${summary.subtotal.toFixed(2)}`,
-            delivery: deliveryLabel,
-            note,
-            pointsUsed: 0
-          })
-        });
-      }
-
-      const waMessage = [
-        "TRILAX HEALTHCARE Order Estimate",
-        `Name: ${name}`,
-        `Phone: ${phone || "N/A"}`,
-        `Mode: ${summary.mode}`,
-        `Area/Address: ${area}, ${address}`,
-        `Items: ${medicinesText}`,
-        `Subtotal (15% OFF): ₹${summary.subtotal.toFixed(2)}`,
-        `Delivery: ${deliveryLabel}`,
-        note ? `Note: ${note}` : ""
-      ].filter(Boolean).join("\n");
-
-      lastWhatsAppUrl = `https://wa.me/${PHARMACY_WHATSAPP}?text=${encodeURIComponent(waMessage)}`;
-
-      document.getElementById("receiptContent").innerHTML = `
-        <div><strong>Customer:</strong> ${escapeHtml(name)} (${escapeHtml(phone || "N/A")})</div>
-        <div><strong>Fulfillment:</strong> ${escapeHtml(summary.mode)}</div>
-        <div><strong>Address:</strong> ${escapeHtml(area)}, ${escapeHtml(address)}</div>
-        <hr style="border:none;border-top:1px solid var(--line);margin:10px 0;" />
-        ${summary.lines.map((l) => `<div style="display:flex;justify-content:space-between;"><span>${escapeHtml(l.prod.name)} × ${l.qty}</span><span>₹${l.lineTotal.toFixed(2)}</span></div>`).join("")}
-        <hr style="border:none;border-top:1px solid var(--line);margin:10px 0;" />
-        <div style="display:flex;justify-content:space-between;font-weight:800;"><span>Discounted Subtotal</span><span>₹${summary.subtotal.toFixed(2)}</span></div>
-        <div style="display:flex;justify-content:space-between;margin-top:4px;"><span>Delivery</span><span>${escapeHtml(deliveryLabel)}</span></div>
-      `;
-
-      closeCartDrawer();
-      openModal("receiptModal");
-      window.open(lastWhatsAppUrl, "_blank", "noopener");
-    });
-
-    document.getElementById("printBillBtn").addEventListener("click", () => window.print());
-    document.getElementById("reopenWaBtn").addEventListener("click", () => {
-      if (lastWhatsAppUrl) window.open(lastWhatsAppUrl, "_blank", "noopener");
-    });
-
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const nav = btn.dataset.nav;
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        if (nav === "home") window.scrollTo({ top: 0, behavior: "smooth" });
-        if (nav === "cats") document.getElementById("categoriesSection").scrollIntoView({ behavior: "smooth" });
-        if (nav === "rx") document.getElementById("uploadRxBtn").click();
-        if (nav === "cart") openCartDrawer();
-        if (nav === "points") openModal("loyaltyModal");
-      });
-    });
-
-    renderPromo();
-    renderPoints();
-    renderCart();
-    fetchLiveCatalog();
-  </script>
+document.addEventListener("DOMContentLoaded", () => {
+  const searchInput = $("searchInput") || document.querySelector("input[type='search'], input[placeholder*='Search']");
+  if (searchInput) searchInput.addEventListener("input", e => filterProducts(e.target.value));
+  loadProducts();
+});
+</script>
 </body>
 </html>
