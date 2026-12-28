@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TRILAX HEALTHCARE — Rajendra Nagar, Cuttack</title>
   <meta name="theme-color" content="#0F766E" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
     :root {
       --teal: #0F766E;
@@ -1834,6 +1836,12 @@
         if (nav === "points") openModal("loyaltyModal");
       });
     });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
 
     renderPromo();
     renderPoints();
