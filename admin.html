@@ -433,9 +433,12 @@
   </main>
 
   <script>
-    const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbyFVWEU1VLq7Ul9I9t7XKOQdZYZce8XGG4wydWoZcuG1l26XmTV19963Nj91Wwe1J0K/exec";
+    const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbxSMnugHfRPyh9kUTMGpihFPmuWRLt46w4EgxCCtW2HEVtXS4TqsXWQ1RBrBT7xyEdbDw/exec";
     const SETTINGS_KEY = "trilax_admin_settings";
 
+    if (window.location.search) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
     let adminKey = "";
     let allOrders = [];
     let filteredOrders = [];
@@ -517,10 +520,13 @@
       const url = ORDER_SHEET_URL + "?action=orders&key=" + encodeURIComponent(password);
       const res = await fetch(url);
       const data = await res.json();
-      if (data && data.error === "Unauthorized") {
+      if (data && data.error) {
         return { unauthorized: true, orders: [] };
       }
-      const list = Array.isArray(data?.orders) ? data.orders : (Array.isArray(data) ? data.slice(1) : []);
+      if (data && Array.isArray(data.orders)) {
+        return { unauthorized: false, orders: data.orders.map(normalizeOrder).reverse() };
+      }
+      const list = Array.isArray(data) ? data.slice(1) : [];
       return { unauthorized: false, orders: list.map(normalizeOrder).reverse() };
     }
 
