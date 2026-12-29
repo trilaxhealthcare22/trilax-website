@@ -472,6 +472,15 @@
       border-radius: 50%; font-weight: 800; cursor: pointer;
     }
 
+    .track-result-card {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #F8FAFC;
+      font-size: 13px;
+    }
+
     /* Floating Pharmacy Chatbot */
     .chatbot-fab {
       position: fixed; right: 16px; bottom: 76px; z-index: 140;
@@ -571,6 +580,7 @@
         </div>
       </div>
       <div class="header-actions">
+        <button type="button" class="hdr-btn" id="trackOrderBtn">Track Order</button>
         <button type="button" class="hdr-btn" id="installAppBtn">Install App</button>
         <button type="button" class="hdr-btn" id="loyaltyBtn">Points: <span id="pointsCount">0</span></button>
         <button type="button" class="hdr-btn coral" id="topCartBtn">Cart (<span id="topCartCount">0</span>)</button>
@@ -802,6 +812,24 @@
     </form>
   </div>
 
+  <!-- Track Order Modal -->
+  <div class="modal-backdrop" id="trackModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="margin:0;font-size:18px;color:var(--teal-dark);">Track Your Order</h3>
+        <button type="button" class="close-x" data-close="trackModal">×</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
+        Enter your <strong>Order ID</strong> (e.g., <code>TRX-...</code>) or <strong>10-digit mobile number</strong>.
+      </p>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="trackQueryInput" placeholder="Order ID or Phone Number" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;" />
+        <button type="button" class="add-btn" style="width:auto;padding:0 16px;" id="trackSearchBtn">Track</button>
+      </div>
+      <div id="trackResultsBox"></div>
+    </div>
+  </div>
+
   <!-- Cart Drawer -->
   <aside class="cart-drawer" id="cartDrawer" aria-label="Cart Drawer">
     <div class="modal-head">
@@ -955,6 +983,7 @@
     const PHARMACY_WHATSAPP = "917381987345";
     const DISCOUNT_RATE = 0.15;
     const PAGE_SIZE = 48;
+    const CART_STORAGE_KEY = "trilax_cart_v1";
 
     const NRX_KEYWORDS = [
       "alprazolam", "clonazepam", "diazepam", "lorazepam", "zolpidem",
@@ -992,12 +1021,27 @@
     let visibleLimit = PAGE_SIZE;
     let activeCategory = "";
     let resultsVisible = false;
-    let cart = {};
+    let cart = loadSavedCart();
     let loyaltyPoints = Number(localStorage.getItem("trilax_points") || "0");
     let promoIndex = 0;
     let deferredInstallPrompt = null;
     let isSubmittingOrder = false;
     let searchDebounceTimer = null;
+
+    function loadSavedCart() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "{}");
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveCart() {
+      try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      } catch (_) {}
+    }
 
     function safeImageKey(name) {
       return String(name || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "_");
@@ -1129,6 +1173,7 @@
       const next = (cart[id] || 0) + delta;
       if (next <= 0) delete cart[id];
       else cart[id] = Math.min(next, prod.stock);
+      saveCart();
       renderAll();
     }
 
@@ -1598,6 +1643,60 @@
       openModal("refillModal");
     });
     document.getElementById("installAppBtn").addEventListener("click", () => openModal("installModal"));
+    document.getElementById("trackOrderBtn").addEventListener("click", () => {
+      document.getElementById("trackResultsBox").innerHTML = "";
+      openModal("trackModal");
+    });
+
+    // Track Order Lookup against ORDER_SHEET_URL
+    async function lookupOrderStatus() {
+      const rawQuery = document.getElementById("trackQueryInput").value.trim();
+      const box = document.getElementById("trackResultsBox");
+      if (!rawQuery) {
+        box.innerHTML = `<div class="track-result-card" style="color:var(--danger);">Please enter an Order ID or 10-digit phone number.</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="track-result-card">Checking latest status from Google Sheet...</div>`;
+      try {
+        const res = await fetch(ORDER_SHEET_URL);
+        const data = await res.json();
+        const rawList = Array.isArray(data) ? data.slice(1) : (Array.isArray(data?.orders) ? data.orders : []);
+        const rows = rawList.map((row) => Array.isArray(row)
+          ? { date: row[0] ?? "", orderId: row[1] ?? "", name: row[2] ?? "", phone: row[3] ?? "", address: row[4] ?? "", items: row[5] ?? "", total: row[6] ?? "" }
+          : (row || {})
+        ).reverse();
+
+        const qUpper = rawQuery.toUpperCase();
+        const qDigits = rawQuery.replace(/\D/g, "");
+        const matched = rows.filter((o) =>
+          String(o.orderId || "").toUpperCase().includes(qUpper) ||
+          (qDigits.length >= 6 && String(o.phone || "").replace(/\D/g, "").includes(qDigits))
+        ).slice(0, 5);
+
+        if (!matched.length) {
+          box.innerHTML = `<div class="track-result-card">No matching record found for "<strong>${escapeHtml(rawQuery)}</strong>". Call <a href="tel:7381987345">7381987345</a> for help.</div>`;
+          return;
+        }
+
+        box.innerHTML = matched.map((o) => `
+          <div class="track-result-card">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>#${escapeHtml(o.orderId || "-")}</strong>
+              <span class="stock-ok">Submitted / Received</span>
+            </div>
+            <div style="margin-top:4px;color:var(--muted);">${escapeHtml(o.date || "")} • <strong>${escapeHtml(o.total || "")}</strong></div>
+            <div style="margin-top:4px;"><strong>${escapeHtml(o.name || "")}</strong> (${escapeHtml(o.phone || "")})</div>
+            <div style="margin-top:6px;white-space:pre-line;background:#fff;padding:8px;border-radius:8px;border:1px solid var(--line);">${escapeHtml(o.items || "")}</div>
+          </div>
+        `).join("");
+      } catch (_) {
+        box.innerHTML = `<div class="track-result-card" style="color:var(--danger);">Unable to fetch status right now. Please call <a href="tel:7381987345">7381987345</a>.</div>`;
+      }
+    }
+    document.getElementById("trackSearchBtn").addEventListener("click", lookupOrderStatus);
+    document.getElementById("trackQueryInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); lookupOrderStatus(); }
+    });
 
     const chatbotToggleBtn = document.getElementById("chatbotToggleBtn");
     const chatbotPanel = document.getElementById("chatbotPanel");
@@ -1976,6 +2075,7 @@
       }
 
       cart = {};
+      saveCart();
       document.getElementById("custName").value = "";
       document.getElementById("custPhone").value = "";
       document.getElementById("custArea").value = "";
@@ -2032,17 +2132,26 @@
     if (urlParams.get("admin") !== ADMIN_PASS) return;
 
     let adminOrders = [];
+    let adminFilter = "all";
+
     const modal = document.createElement("div");
     modal.id = "trilaxAdminModal";
     modal.style.cssText = "display:block;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:10000;overflow-y:auto;padding:16px;";
     modal.innerHTML = `
       <div style="max-width:950px;margin:20px auto;background:#fff;border-radius:12px;padding:20px;font-family:sans-serif;">
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:12px;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
           <h2 style="margin:0;color:#0f172a;font-size:20px;">🏥 TRILAX HEALTHCARE - Live Online Orders</h2>
           <div>
             <button id="refreshAdminOrders" style="background:#0284c7;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;margin-right:8px;">🔄 Refresh</button>
             <button id="closeAdminModal" style="background:#ef4444;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">✕ Close</button>
           </div>
+        </div>
+        <div id="adminSummaryBar" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;" id="adminFilterBar">
+          <button type="button" data-filter="all" style="padding:6px 12px;border-radius:999px;border:1px solid #0f766e;background:#0f766e;color:#fff;font-weight:bold;cursor:pointer;">All</button>
+          <button type="button" data-filter="orders" style="padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:bold;cursor:pointer;">Orders</button>
+          <button type="button" data-filter="requests" style="padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:bold;cursor:pointer;">Requests</button>
+          <button type="button" data-filter="rxrefill" style="padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:bold;cursor:pointer;">Rx &amp; Refill</button>
         </div>
         <div id="adminOrdersList" style="overflow-x:auto;">Loading orders...</div>
       </div>
@@ -2090,6 +2199,66 @@
       return row || {};
     }
 
+    function classifyRecord(o) {
+      const n = String(o.name || "").toUpperCase();
+      if (n.includes("[MEDICINE REQUEST]")) return "requests";
+      if (n.includes("[RX UPLOAD]") || n.includes("[REFILL REMINDER]")) return "rxrefill";
+      return "orders";
+    }
+
+    function renderAdminList() {
+      const container = document.getElementById("adminOrdersList");
+      const summary = document.getElementById("adminSummaryBar");
+
+      let revenue = 0;
+      let orderCount = 0;
+      let reqCount = 0;
+      let rxRefCount = 0;
+      for (const o of adminOrders) {
+        const kind = classifyRecord(o);
+        if (kind === "orders") {
+          orderCount++;
+          const num = parseFloat(String(o.total || "").replace(/[^0-9.]/g, ""));
+          if (Number.isFinite(num)) revenue += num;
+        } else if (kind === "requests") {
+          reqCount++;
+        } else {
+          rxRefCount++;
+        }
+      }
+      summary.innerHTML = `
+        <span style="background:#f0fdfa;border:1px solid #99f6e4;padding:6px 10px;border-radius:8px;font-weight:bold;color:#115e59;">Total Records: ${adminOrders.length}</span>
+        <span style="background:#eff6ff;border:1px solid #bfdbfe;padding:6px 10px;border-radius:8px;font-weight:bold;color:#1d4ed8;">Orders: ${orderCount}</span>
+        <span style="background:#fff7ed;border:1px solid #fed7aa;padding:6px 10px;border-radius:8px;font-weight:bold;color:#9a3412;">Requests: ${reqCount}</span>
+        <span style="background:#f5f3ff;border:1px solid #ddd6fe;padding:6px 10px;border-radius:8px;font-weight:bold;color:#5b21b6;">Rx/Refill: ${rxRefCount}</span>
+        <span style="background:#ecfdf5;border:1px solid #a7f3d0;padding:6px 10px;border-radius:8px;font-weight:bold;color:#047857;">Est. Revenue: ₹${revenue.toFixed(2)}</span>
+      `;
+
+      const filtered = adminFilter === "all"
+        ? adminOrders
+        : adminOrders.filter((o) => classifyRecord(o) === adminFilter);
+
+      if (!filtered.length) {
+        container.innerHTML = "<p>No matching records found.</p>";
+        return;
+      }
+
+      container.innerHTML = filtered.map((o) => {
+        const realIdx = adminOrders.indexOf(o);
+        return `
+          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:12px;background:#f8fafc;">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <div><strong>#${esc(o.orderId)}</strong> • <span style="color:#475569;font-size:13px;">${esc(o.date)}</span></div>
+              <div style="font-weight:bold;color:#059669;font-size:16px;">${esc(o.total)}</div>
+            </div>
+            <p style="margin:6px 0;font-size:14px;"><strong>👤 ${esc(o.name)}</strong> | 📞 ${esc(o.phone)}<br>📍 ${esc(o.address)}</p>
+            <div style="background:#fff;padding:8px;border-radius:6px;border:1px solid #e2e8f0;font-size:13px;white-space:pre-line;margin-bottom:10px;">${esc(o.items)}</div>
+            <button type="button" data-print-idx="${realIdx}" style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">🖨️ Print Bill (1 Page)</button>
+          </div>
+        `;
+      }).join("");
+    }
+
     async function loadAdminOrders() {
       const container = document.getElementById("adminOrdersList");
       container.innerHTML = "<p>Fetching latest orders from Google Sheet...</p>";
@@ -2098,24 +2267,25 @@
         const data = await res.json();
         const rawList = Array.isArray(data) ? data.slice(1) : (Array.isArray(data?.orders) ? data.orders : []);
         adminOrders = rawList.map(normalizeOrderRow).reverse();
-        if (!adminOrders.length) { container.innerHTML = "<p>No orders found yet.</p>"; return; }
-        container.innerHTML = adminOrders.map((o, idx) => `
-          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:12px;background:#f8fafc;">
-            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-              <div><strong>#${esc(o.orderId)}</strong> • <span style="color:#475569;font-size:13px;">${esc(o.date)}</span></div>
-              <div style="font-weight:bold;color:#059669;font-size:16px;">${esc(o.total)}</div>
-            </div>
-            <p style="margin:6px 0;font-size:14px;"><strong>👤 ${esc(o.name)}</strong> | 📞 ${esc(o.phone)}<br>📍 ${esc(o.address)}</p>
-            <div style="background:#fff;padding:8px;border-radius:6px;border:1px solid #e2e8f0;font-size:13px;white-space:pre-line;margin-bottom:10px;">${esc(o.items)}</div>
-            <button type="button" data-print-idx="${idx}" style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">🖨️ Print Bill (1 Page)</button>
-          </div>
-        `).join("");
+        renderAdminList();
       } catch (e) {
         container.innerHTML = "<p style='color:red;'>Error loading orders.</p>";
       }
     }
 
     modal.addEventListener("click", (e) => {
+      const filterBtn = e.target.closest("#adminFilterBar [data-filter]");
+      if (filterBtn) {
+        adminFilter = filterBtn.dataset.filter;
+        document.querySelectorAll("#adminFilterBar [data-filter]").forEach((b) => {
+          const active = b === filterBtn;
+          b.style.background = active ? "#0f766e" : "#fff";
+          b.style.color = active ? "#fff" : "#0f172a";
+          b.style.borderColor = active ? "#0f766e" : "#cbd5e1";
+        });
+        renderAdminList();
+        return;
+      }
       const btn = e.target.closest("[data-print-idx]");
       if (!btn) return;
       const order = adminOrders[Number(btn.dataset.printIdx)];
