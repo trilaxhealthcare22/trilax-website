@@ -1405,6 +1405,11 @@
     ];
 
     const PROMOS = [
+    {
+    kicker: "DOCTOR CONSULTATION",
+    title: "Dr. Soumya — Specialist Consultation Available at TRILAX HEALTHCARE",
+    sub: "Book your clinic appointment & get genuine prescribed medicines with 15% OFF at Rajendra Nagar, Cuttack."
+  },
       {
         kicker: "NEW YEAR SPECIAL",
         title: "NEW YEAR SPECIAL: FLAT 15% OFF + FREE 60-Min Express Delivery on Orders Above ₹500",
@@ -1487,6 +1492,7 @@
     function extractRows(payload) {
       if (Array.isArray(payload)) return payload;
       if (!payload || typeof payload !== "object") return [];
+      if (Array.isArray(payload)) return payload;
       for (const key of ["medicines", "products", "items", "data", "rows"]) {
         if (Array.isArray(payload[key])) return payload[key];
       }
