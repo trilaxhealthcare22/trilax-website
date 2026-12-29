@@ -388,6 +388,7 @@
       background: #FFFFFF; color: var(--teal); font-weight: 800; cursor: pointer;
     }
     .qty-btn.fill { background: var(--mint); border-color: var(--mint); color: #FFFFFF; }
+    .qty-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .grid-bottom-actions { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 20px; }
     .load-more-btn {
       border: 2px solid var(--teal); background: #FFFFFF; color: var(--teal);
@@ -397,6 +398,26 @@
       grid-column: 1 / -1; background: #FFFFFF; border: 1px solid var(--line);
       border-radius: 16px; padding: 28px 20px; text-align: center; color: var(--muted);
     }
+
+    /* Stock Cap Toast */
+    .stock-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(16px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 250;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+    }
+    .stock-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     /* Cart Drawer */
     .cart-drawer {
@@ -445,7 +466,29 @@
       font-size: 12px; color: var(--muted); text-align: center;
     }
 
-    /* Reviews, FAQ, Footer */
+    /* Map + Reviews, FAQ, Footer */
+    .map-panel {
+      margin-top: 24px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .map-frame-wrap {
+      margin-top: 12px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      height: 260px;
+      background: #F1F5F9;
+    }
+    .map-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
     .info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
     .panel { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
     .review-item { padding: 10px 0; border-bottom: 1px solid #F1F5F9; font-size: 13px; }
@@ -639,6 +682,7 @@
       </div>
     </div>
 
+    <!-- Hidden by default for faster page load; opens only on Enter or View All -->
     <section id="resultsSection" class="results-section" style="display:none;" aria-label="Search Results">
       <div class="results-bar">
         <h2 class="section-title" id="resultsTitle">Matching Medicines</h2>
@@ -751,6 +795,25 @@
       </div>
     </div>
 
+    <!-- Store Location Map -->
+    <section class="map-panel" aria-label="Store Location Map">
+      <div class="section-head" style="margin:0;">
+        <div>
+          <h3 class="section-title" style="font-size:16px;">📍 TRILAX HEALTHCARE — Rajendra Nagar, Cuttack</h3>
+          <div class="catalog-meta">Open Daily 8:00 AM – 11:00 PM • Store Pickup Always Free</div>
+        </div>
+        <a class="hdr-btn" style="background:var(--teal);color:#fff;" href="https://maps.google.com/?q=Rajendra+Nagar,+Cuttack,+Odisha" target="_blank" rel="noopener">Open in Google Maps</a>
+      </div>
+      <div class="map-frame-wrap">
+        <iframe
+          title="TRILAX HEALTHCARE Rajendra Nagar Cuttack Map"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          src="https://www.google.com/maps?q=Rajendra+Nagar,+Cuttack,+Odisha&output=embed">
+        </iframe>
+      </div>
+    </section>
+
     <section class="info-grid">
       <div class="panel">
         <h3 class="section-title" style="font-size:16px;margin-bottom:8px;">Patient Reviews (4.9 ★ Cuttack Customer Ratings)</h3>
@@ -784,6 +847,8 @@
       <strong>TRILAX HEALTHCARE</strong> — Rajendra Nagar, Cuttack | Open Daily 8 AM – 11 PM | 100% Genuine Medicines | Original GST Invoice Delivered with Medicines
     </footer>
   </main>
+
+  <div id="stockToast" class="stock-toast" role="status" aria-live="polite"></div>
 
   <!-- Floating Pharmacy Chatbot -->
   <button type="button" class="chatbot-fab" id="chatbotToggleBtn" aria-label="Open Pharmacy Chatbot">
@@ -982,7 +1047,7 @@
     const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbyFVWEU1VLq7Ul9I9t7XKOQdZYZce8XGG4wydWoZcuG1l26XmTV19963Nj91Wwe1J0K/exec";
     const PHARMACY_WHATSAPP = "917381987345";
     const DISCOUNT_RATE = 0.15;
-    const PAGE_SIZE = 48;
+    const PAGE_SIZE = 24;
     const CART_STORAGE_KEY = "trilax_cart_v1";
 
     const NRX_KEYWORDS = [
@@ -1027,6 +1092,16 @@
     let deferredInstallPrompt = null;
     let isSubmittingOrder = false;
     let searchDebounceTimer = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("stockToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
 
     function loadSavedCart() {
       try {
@@ -1117,7 +1192,7 @@
         pack,
         category,
         mrp,
-        stock: Number.isFinite(stock) ? stock : 0,
+        stock: Number.isFinite(stock) ? Math.max(0, Math.floor(stock)) : 0,
         desc,
         _nameLower: name.toLowerCase(),
         _searchText: `${name} ${pack} ${category} ${desc}`.toLowerCase()
@@ -1144,6 +1219,19 @@
         const rows = extractRows(data);
         catalog = rows.map(normalizeMedicine).filter(Boolean);
         catalogById = new Map(catalog.map((item) => [item.id, item]));
+        // Clamp any saved cart qty against live stock
+        let clamped = false;
+        for (const [id, qty] of Object.entries(cart)) {
+          const prod = catalogById.get(id);
+          if (!prod || prod.stock <= 0 || isNrxDrug(prod.name)) {
+            delete cart[id];
+            clamped = true;
+          } else if (qty > prod.stock) {
+            cart[id] = prod.stock;
+            clamped = true;
+          }
+        }
+        if (clamped) saveCart();
       } catch (err) {
         catalogError = `Unable to load live catalog from Google Apps Script (${err.message || "Failed to fetch"}).`;
       } finally {
@@ -1167,10 +1255,16 @@
       }
     }
 
+    // Strict stock cap: cannot exceed prod.stock
     function addQty(id, delta) {
       const prod = catalogById.get(id);
       if (!prod || isNrxDrug(prod.name) || prod.stock <= 0) return;
-      const next = (cart[id] || 0) + delta;
+      const current = Math.min(Number(cart[id] || 0), prod.stock);
+      if (delta > 0 && current >= prod.stock) {
+        showToast(`Only ${prod.stock} in stock — cannot add more.`);
+        return;
+      }
+      const next = current + delta;
       if (next <= 0) delete cart[id];
       else cart[id] = Math.min(next, prod.stock);
       saveCart();
@@ -1184,15 +1278,16 @@
       if (prod.stock <= 0) {
         return `<button type="button" class="arrange-btn" style="width:100%;" data-wa-med="${escapeHtml(prod.name)}">Arrange in 24h</button>`;
       }
-      const q = cart[prod.id] || 0;
+      const q = Math.min(Number(cart[prod.id] || 0), prod.stock);
       if (!q) {
         return `<button type="button" class="add-btn" data-cart-id="${escapeHtml(prod.id)}" data-delta="1">+ Add</button>`;
       }
+      const atMax = q >= prod.stock;
       return `
         <div class="qty-ctrl">
           <button type="button" class="qty-btn" data-cart-id="${escapeHtml(prod.id)}" data-delta="-1">-</button>
           <span style="min-width:22px;text-align:center;font-weight:800;">${q}</span>
-          <button type="button" class="qty-btn fill" data-cart-id="${escapeHtml(prod.id)}" data-delta="1">+</button>
+          <button type="button" class="qty-btn fill" data-cart-id="${escapeHtml(prod.id)}" data-delta="1" ${atMax ? 'disabled title="Max stock reached"' : ""}>+</button>
         </div>
       `;
     }
@@ -1244,14 +1339,14 @@
       const loadMoreBtn = document.getElementById("loadMoreBtn");
       const rawQuery = document.getElementById("searchInput").value.trim();
 
-      const shouldShow = resultsVisible || Boolean(rawQuery) || Boolean(activeCategory);
-      if (!shouldShow) {
+      // Keep bottom product grid hidden unless user explicitly requested resultsVisible
+      if (!resultsVisible) {
         section.style.display = "none";
         grid.innerHTML = "";
         loadMoreBtn.style.display = "none";
         meta.textContent = catalog.length
-          ? `${catalog.length} live medicines ready — search or pick a category`
-          : "Search or select a category to view live medicines";
+          ? `${catalog.length} live medicines ready — type to search (press Enter for full grid)`
+          : "Search to view live medicines";
         return;
       }
 
@@ -1341,7 +1436,7 @@
         return;
       }
 
-      const matches = getMatchingCatalog(rawQuery, 10);
+      const matches = getMatchingCatalog(rawQuery, 8);
       if (!matches.length) {
         dd.style.display = "none";
         dd.innerHTML = "";
@@ -1385,9 +1480,12 @@
       const footerHtml = `
         <div class="dd-footer">
           <span style="font-size:13px;font-weight:700;color:#9A3412;">Can't find your medicine?</span>
-          <button type="button" class="arrange-btn" data-open-req-med="${escapeHtml(rawQuery)}">
-            Request Medicine
-          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="clear-search-btn" id="ddShowGridBtn">Show Grid</button>
+            <button type="button" class="arrange-btn" data-open-req-med="${escapeHtml(rawQuery)}">
+              Request Medicine
+            </button>
+          </div>
         </div>
       `;
 
@@ -1400,21 +1498,23 @@
       const input = document.getElementById("searchInput");
       input.value = term;
       activeCategory = "";
-      resultsVisible = true;
+      resultsVisible = false;
       visibleLimit = PAGE_SIZE;
       document.querySelectorAll(".cat-pill").forEach((b) => b.classList.remove("active"));
       renderProducts();
       renderSearchDropdown();
-      document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      input.focus();
     }
 
     function getCartSummary() {
       let itemsCount = 0;
       let subtotal = 0;
       const lines = [];
-      for (const [id, qty] of Object.entries(cart)) {
+      for (const [id, rawQty] of Object.entries(cart)) {
         const prod = catalogById.get(id);
-        if (!prod || qty <= 0) continue;
+        if (!prod || rawQty <= 0) continue;
+        const qty = Math.min(Number(rawQty), prod.stock);
+        if (qty <= 0) continue;
         const unit = discountedPrice(prod.mrp);
         itemsCount += qty;
         subtotal += unit * qty;
@@ -1450,7 +1550,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F1F5F9;">
             <div>
               <strong>${escapeHtml(l.prod.name)}</strong>
-              <div style="font-size:12px;color:var(--muted);">${escapeHtml(l.prod.pack)} • ₹${l.lineTotal.toFixed(2)}</div>
+              <div style="font-size:12px;color:var(--muted);">${escapeHtml(l.prod.pack)} • Stock: ${l.prod.stock} • ₹${l.lineTotal.toFixed(2)}</div>
             </div>
             ${renderQtyControls(l.prod)}
           </div>
@@ -1487,7 +1587,7 @@
         <div class="prod-img-wrap" style="margin-bottom:12px;">
           <img ${productImgAttrs(p.name, "")} />
         </div>
-        <p style="margin:0 0 8px;font-size:13px;color:var(--muted);">${escapeHtml(p.pack)} • ${escapeHtml(p.category)}</p>
+        <p style="margin:0 0 8px;font-size:13px;color:var(--muted);">${escapeHtml(p.pack)} • ${escapeHtml(p.category)} • Stock: ${p.stock}</p>
         <p style="margin:0 0 12px;font-size:14px;">${escapeHtml(p.desc)}</p>
         <div class="price-line" style="margin-bottom:14px;">
           <span class="price-now">₹${discountedPrice(p.mrp).toFixed(2)}</span>
@@ -1554,6 +1654,14 @@
     attachImageFallback(document.getElementById("brandLogoImg"), fallbackSvgDataUri("TRILAX"));
 
     document.addEventListener("click", (e) => {
+      if (e.target.closest("#ddShowGridBtn")) {
+        resultsVisible = true;
+        visibleLimit = PAGE_SIZE;
+        document.getElementById("searchDropdown").style.display = "none";
+        renderProducts();
+        document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
       const promoDot = e.target.closest("[data-promo-idx]");
       if (promoDot) {
         promoIndex = Number(promoDot.dataset.promoIdx) || 0;
@@ -1589,15 +1697,25 @@
       if (e.target.classList.contains("modal-backdrop")) e.target.style.display = "none";
     });
 
-    document.getElementById("searchInput").addEventListener("input", () => {
+    const searchInputEl = document.getElementById("searchInput");
+    searchInputEl.addEventListener("input", () => {
       clearTimeout(searchDebounceTimer);
       searchDebounceTimer = setTimeout(() => {
-        visibleLimit = PAGE_SIZE;
-        renderProducts();
         renderSearchDropdown();
-      }, 120);
+        if (resultsVisible) renderProducts();
+      }, 150);
     });
-    document.getElementById("searchInput").addEventListener("focus", renderSearchDropdown);
+    searchInputEl.addEventListener("focus", renderSearchDropdown);
+    searchInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        resultsVisible = true;
+        visibleLimit = PAGE_SIZE;
+        document.getElementById("searchDropdown").style.display = "none";
+        renderProducts();
+        document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
 
     document.getElementById("loadMoreBtn").addEventListener("click", () => {
       visibleLimit += PAGE_SIZE;
@@ -1606,10 +1724,8 @@
     document.getElementById("clearResultsBtn").addEventListener("click", () => {
       resultsVisible = false;
       activeCategory = "";
-      document.getElementById("searchInput").value = "";
       document.querySelectorAll(".cat-pill").forEach((b) => b.classList.remove("active"));
       renderProducts();
-      renderSearchDropdown();
     });
 
     document.getElementById("concernGrid").addEventListener("click", (e) => {
@@ -1628,6 +1744,7 @@
       visibleLimit = PAGE_SIZE;
       document.querySelectorAll(".cat-pill").forEach((b) => b.classList.toggle("active", b === btn));
       renderProducts();
+      document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     document.getElementById("fulfillmentMode").addEventListener("change", renderCart);
@@ -1648,7 +1765,6 @@
       openModal("trackModal");
     });
 
-    // Track Order Lookup against ORDER_SHEET_URL
     async function lookupOrderStatus() {
       const rawQuery = document.getElementById("trackQueryInput").value.trim();
       const box = document.getElementById("trackResultsBox");
