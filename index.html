@@ -1,4 +1,4 @@
-<!DOCTYPE html>  
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -100,6 +100,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
     }
 
     .hdr-btn.coral {
@@ -308,6 +309,7 @@
       text-align: left;
       cursor: pointer;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      text-decoration: none;
     }
 
     .quick-green { background: var(--mint); }
@@ -460,10 +462,8 @@
       background: #F0FDFA;
     }
 
-    /* Product Grid (hidden by default until search or category click) */
-    .results-section {
-      margin-top: 24px;
-    }
+    /* Product Grid */
+    .results-section { margin-top: 24px; }
 
     .results-bar {
       display: flex;
@@ -698,10 +698,7 @@
       gap: 8px;
     }
 
-    .checkout-btn:disabled {
-      opacity: 0.72;
-      cursor: not-allowed;
-    }
+    .checkout-btn:disabled { opacity: 0.72; cursor: not-allowed; }
 
     .spinner {
       width: 16px;
@@ -715,9 +712,7 @@
 
     .checkout-btn.loading .spinner { display: inline-block; }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     .order-id-pill {
       display: inline-block;
@@ -782,6 +777,7 @@
       inset: 0;
       background: rgba(15, 23, 42, 0.56);
       z-index: 200;
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -868,21 +864,11 @@
       .product-grid { grid-template-columns: 1fr; }
     }
 
-    @page {
-      size: auto;
-      margin: 10mm;
-    }
+    @page { size: auto; margin: 10mm; }
 
     @media print {
-      body * {
-        visibility: hidden;
-      }
-
-      #orderReceipt,
-      #orderReceipt * {
-        visibility: visible;
-      }
-
+      body * { visibility: hidden; }
+      #orderReceipt, #orderReceipt * { visibility: visible; }
       #receiptModal {
         position: static !important;
         inset: auto !important;
@@ -891,7 +877,6 @@
         padding: 0 !important;
         margin: 0 !important;
       }
-
       #orderReceipt {
         position: fixed;
         top: 0;
@@ -912,49 +897,7 @@
         page-break-inside: avoid;
         page-break-after: avoid;
       }
-
-      #orderReceipt .no-print,
-      #orderReceipt .close-x {
-        display: none !important;
-      }
-
-      #orderReceipt .modal-head {
-        margin-bottom: 6px !important;
-        padding-bottom: 4px !important;
-        border-bottom: 1px solid #CBD5E1 !important;
-      }
-
-      #orderReceipt .modal-head h3 {
-        font-size: 13.5px !important;
-        line-height: 1.2 !important;
-      }
-
-      #orderReceipt .order-id-pill {
-        padding: 2px 8px !important;
-        font-size: 10px !important;
-        margin-bottom: 6px !important;
-      }
-
-      #orderReceipt #receiptContent,
-      #orderReceipt #receiptContent div {
-        font-size: 10.5px !important;
-        line-height: 1.28 !important;
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
-
-      #orderReceipt hr {
-        margin: 5px 0 !important;
-      }
-
-      #orderReceipt .receipt-footer-note {
-        margin-top: 6px !important;
-        padding-top: 5px !important;
-        font-size: 9.5px !important;
-        line-height: 1.25 !important;
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
+      #orderReceipt .no-print, #orderReceipt .close-x { display: none !important; }
     }
   </style>
 </head>
@@ -966,7 +909,7 @@
           src="logo.png"
           alt="TRILAX HEALTHCARE Logo"
           class="brand-logo"
-          onerror="this.onerror=null;this.src=fallbackSvgDataUri('TRILAX');"
+          id="brandLogoImg"
         />
         <div>
           <h1 class="brand-title">TRILAX HEALTHCARE - Rajendra Nagar, Cuttack</h1>
@@ -1009,7 +952,7 @@
         <strong>Upload Prescription</strong>
         <span>Fast pharmacist verification &amp; WhatsApp order</span>
       </button>
-      <a class="quick-card quick-blue" href="tel:7381987345" style="text-decoration:none;">
+      <a class="quick-card quick-blue" href="tel:7381987345">
         <strong>Call Pharmacist: 7381987345</strong>
         <span>Direct dosage &amp; stock assistance</span>
       </a>
@@ -1032,7 +975,6 @@
       </div>
     </div>
 
-    <!-- Search / Category Results Grid (hidden on initial load) -->
     <section id="resultsSection" class="results-section" style="display:none;" aria-label="Search Results">
       <div class="results-bar">
         <h2 class="section-title" id="resultsTitle">Matching Medicines</h2>
@@ -1044,7 +986,6 @@
       </div>
     </section>
 
-    <!-- Homepage Section 1: Shop by Health Concern -->
     <section style="margin-top:24px;" aria-label="Shop by Health Concern">
       <div class="section-head" style="margin-top:0;">
         <h2 class="section-title">Shop by Health Concern</h2>
@@ -1083,7 +1024,6 @@
       </div>
     </section>
 
-    <!-- Homepage Section 2: How Trilax Healthcare Works -->
     <section style="margin-top:24px;" aria-label="How Trilax Healthcare Works">
       <div class="section-head" style="margin-top:0;">
         <h2 class="section-title">How Trilax Healthcare Works</h2>
@@ -1107,7 +1047,6 @@
       </div>
     </section>
 
-    <!-- Homepage Section 3: Top Trusted Brands -->
     <section style="margin-top:24px;" aria-label="Top Trusted Brands">
       <div class="section-head" style="margin-top:0;">
         <h2 class="section-title">Top Trusted Brands</h2>
@@ -1124,98 +1063,29 @@
     </section>
 
     <div class="grid-bottom-actions">
-  <div class="request-card" style="width:100%;">
-    <div>
-      <strong>Can't find your medicine? Request / Arrange in 24 Hrs</strong>
-      <p>Share the medicine name directly with our Rajendra Nagar pharmacist for distributor arrangement.</p>
+      <div class="request-card" style="width:100%;">
+        <div>
+          <strong>Can't find your medicine? Request / Arrange in 24 Hrs</strong>
+          <p>Share the medicine name directly with our Rajendra Nagar pharmacist for distributor arrangement.</p>
+        </div>
+        <button type="button" class="arrange-btn" id="directReqOpenBtn">Request Medicine</button>
+      </div>
     </div>
-    <button type="button" class="arrange-btn" id="directReqOpenBtn">Request Medicine</button>
-  </div>
-</div>
 
-<!-- Direct Medicine Request Popup -->
-<div id="directReqModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#fff;max-width:420px;width:100%;border-radius:12px;padding:20px;font-family:sans-serif;box-shadow:0 10px 25px rgba(0,0,0,0.2);">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <h3 style="margin:0;color:#0f172a;font-size:18px;">💊 Request Medicine (24 Hrs)</h3>
-      <button type="button" id="closeDirectReqBtn" style="background:none;border:none;font-size:20px;cursor:pointer;">✕</button>
+    <!-- Direct Medicine Request Popup -->
+    <div id="directReqModal" class="modal-backdrop" aria-hidden="true">
+      <div style="background:#fff;max-width:420px;width:100%;border-radius:12px;padding:20px;font-family:sans-serif;box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;color:#0f172a;font-size:18px;">💊 Request Medicine (24 Hrs)</h3>
+          <button type="button" id="closeDirectReqBtn" style="background:none;border:none;font-size:20px;cursor:pointer;">✕</button>
+        </div>
+        <input type="text" id="reqCustName" placeholder="Your Full Name *" style="width:100%;padding:10px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:6px;">
+        <input type="tel" id="reqCustPhone" placeholder="Phone Number (10 digits) *" style="width:100%;padding:10px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:6px;">
+        <textarea id="reqMedDetails" rows="3" placeholder="Medicine Name(s) &amp; Quantity needed *" style="width:100%;padding:10px;margin-bottom:12px;border:1px solid #cbd5e1;border-radius:6px;"></textarea>
+        <button type="button" id="submitDirectReqBtn" style="width:100%;background:#0284c7;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;font-size:15px;cursor:pointer;">Submit Request</button>
+        <p id="directReqStatus" style="margin:10px 0 0 0;font-size:13px;text-align:center;font-weight:bold;"></p>
+      </div>
     </div>
-    <input type="text" id="reqCustName" placeholder="Your Full Name *" style="width:100%;padding:10px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;">
-    <input type="tel" id="reqCustPhone" placeholder="Phone Number (10 digits) *" style="width:100%;padding:10px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;">
-    <textarea id="reqMedDetails" rows="3" placeholder="Medicine Name(s) & Quantity needed *" style="width:100%;padding:10px;margin-bottom:12px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;"></textarea>
-    <button type="button" id="submitDirectReqBtn" style="width:100%;background:#0284c7;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;font-size:15px;cursor:pointer;">Submit Request</button>
-    <p id="directReqStatus" style="margin:10px 0 0 0;font-size:13px;text-align:center;font-weight:bold;"></p>
-  </div>
-</div>
-
-<script>
-
-  const openBtn = document.getElementById("directReqOpenBtn");
-  const modal = document.getElementById("directReqModal");
-  const closeBtn = document.getElementById("closeDirectReqBtn");
-  const submitBtn = document.getElementById("submitDirectReqBtn");
-  const statusEl = document.getElementById("directReqStatus");
-
-  if (openBtn) openBtn.onclick = () => { modal.style.display = "flex"; statusEl.textContent = ""; };
-  if (closeBtn) closeBtn.onclick = () => { modal.style.display = "none"; };
-
-  if (submitBtn) {
-    submitBtn.onclick = async () => {
-      const name = document.getElementById("reqCustName").value.trim();
-      const phone = document.getElementById("reqCustPhone").value.trim();
-      const meds = document.getElementById("reqMedDetails").value.trim();
-
-      if (!name || !phone || !meds) {
-        statusEl.style.color = "red";
-        statusEl.textContent = "Please fill in all fields.";
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Sending Request...";
-      const reqId = "REQ-" + Math.floor(100000 + Math.random() * 900000);
-
-      try {
-        await fetch(ORDER_SHEET_URL, {
-          method: "POST",
-          mode: "no-cors",
-          body: JSON.stringify({
-            orderId: reqId,
-            name: name + " [MEDICINE REQUEST]",
-            phone: phone,
-            address: "24-Hr Arrangement Request",
-            items: meds,
-            total: "Request Only"
-          })
-        });
-
-        await fetch(FORMSPREE_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({
-            "Request ID": reqId,
-            "Customer Name": name,
-            "Phone": phone,
-            "Requested Medicine": meds
-          })
-        }).catch(() => {});
-
-        statusEl.style.color = "green";
-        statusEl.textContent = "✅ Request Sent! Our pharmacist will contact you soon.";
-        document.getElementById("reqCustName").value = "";
-        document.getElementById("reqCustPhone").value = "";
-        document.getElementById("reqMedDetails").value = "";
-        setTimeout(() => { modal.style.display = "none"; }, 2000);
-      } catch (err) {
-        statusEl.style.color = "red";
-        statusEl.textContent = "Failed to send. Please try again.";
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Request";
-     }
-  };
-
-</script>
 
     <section class="info-grid">
       <div class="panel">
@@ -1278,7 +1148,7 @@
   </aside>
 
   <!-- Product Detail Modal -->
-  <div class="modal-backdrop" id="detailModal" aria-hidden="true" style="display:none;">
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
     <div class="modal-box">
       <div class="modal-head">
         <h3 id="detailTitle" style="margin:0;font-size:18px;color:var(--teal-dark);"></h3>
@@ -1289,7 +1159,7 @@
   </div>
 
   <!-- Loyalty Points Modal -->
-  <div class="modal-backdrop" id="loyaltyModal" aria-hidden="true" style="display:none;">
+  <div class="modal-backdrop" id="loyaltyModal" aria-hidden="true">
     <div class="modal-box">
       <div class="modal-head">
         <h3 style="margin:0;font-size:18px;color:var(--teal-dark);">Loyalty Points &amp; Share Bonus</h3>
@@ -1306,7 +1176,7 @@
   </div>
 
   <!-- Upload Prescription Modal -->
-  <div class="modal-backdrop" id="rxModal" aria-hidden="true" style="display:none;">
+  <div class="modal-backdrop" id="rxModal" aria-hidden="true">
     <div class="modal-box">
       <div class="modal-head">
         <h3 style="margin:0;font-size:18px;color:var(--teal-dark);">Upload Prescription</h3>
@@ -1323,7 +1193,7 @@
   </div>
 
   <!-- Monthly Refill Reminder Modal -->
-  <div class="modal-backdrop" id="refillModal" aria-hidden="true" style="display:none;">
+  <div class="modal-backdrop" id="refillModal" aria-hidden="true">
     <div class="modal-box">
       <div class="modal-head">
         <h3 style="margin:0;font-size:18px;color:var(--teal-dark);">Monthly Refill Reminder</h3>
@@ -1344,7 +1214,7 @@
   </div>
 
   <!-- Install App Modal -->
-  <div class="modal-backdrop" id="installModal" aria-hidden="true" style="display:none;">
+  <div class="modal-backdrop" id="installModal" aria-hidden="true">
     <div class="modal-box">
       <div class="modal-head">
         <h3 style="margin:0;font-size:18px;color:var(--teal-dark);">Install TRILAX HEALTHCARE App</h3>
@@ -1359,7 +1229,7 @@
   </div>
 
   <!-- Order Placed Confirmation Popup Modal -->
-  <div class="modal-backdrop" id="receiptModal" aria-hidden="true" style="display:none;">
+  <div class="modal-backdrop" id="receiptModal" aria-hidden="true">
     <div id="orderReceipt" class="modal-box">
       <div class="modal-head">
         <h3 style="margin:0;font-size:18px;color:var(--teal-dark);">Order Placed Successfully!</h3>
@@ -1405,11 +1275,11 @@
 
     const PROMOS = [
       {
-    kicker: "DOCTOR CONSULTATION",
-    title: "Dr. Soumya — Specialist Consultation Available at TRILAX HEALTHCARE",
-    sub: "Book your clinic appointment & get genuine prescribed medicines with 15% OFF at Rajendra Nagar, Cuttack."
-  },
-      { 
+        kicker: "DOCTOR CONSULTATION",
+        title: "Dr. Soumya — Specialist Consultation Available at TRILAX HEALTHCARE",
+        sub: "Book your clinic appointment & get genuine prescribed medicines with 15% OFF at Rajendra Nagar, Cuttack."
+      },
+      {
         kicker: "NEW YEAR SPECIAL",
         title: "NEW YEAR SPECIAL: FLAT 15% OFF + FREE 60-Min Express Delivery on Orders Above ₹500",
         sub: "Serving Rajendra Nagar, Link Road, Badambadi & all of Cuttack with genuine batch-verified stock."
@@ -1448,11 +1318,30 @@
       return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='96' viewBox='0 0 120 96'><rect width='120' height='96' rx='12' fill='%23E6FFFA'/><rect x='42' y='14' width='36' height='54' rx='8' fill='%230F766E'/><rect x='56' y='26' width='8' height='30' rx='2' fill='%23FFFFFF'/><rect x='45' y='37' width='30' height='8' rx='2' fill='%23FFFFFF'/><text x='60' y='86' text-anchor='middle' font-family='Arial' font-size='10' font-weight='bold' fill='%230F766E'>${text}</text></svg>`;
     }
 
+    function attachImageFallback(img, fallbackUri) {
+      img.addEventListener("error", function onErr() {
+        if (img.dataset.altSrc) {
+          img.src = img.dataset.altSrc;
+          img.dataset.altSrc = "";
+        } else {
+          img.removeEventListener("error", onErr);
+          img.src = fallbackUri;
+        }
+      });
+    }
+
     function productImgAttrs(name, cls) {
       const safe = escapeHtml(safeImageKey(name));
       const alt = escapeHtml(name);
-      const fallback = fallbackSvgDataUri(name);
-      return `class="${cls}" src="images/${safe}.jpg" data-alt-src="./${safe}.jpg" alt="${alt}" onerror="if(this.dataset.altSrc){this.src=this.dataset.altSrc;this.dataset.altSrc='';}else{this.onerror=null;this.src='${fallback}';}"`;
+      return `class="${cls}" src="images/${safe}.jpg" data-alt-src="./${safe}.jpg" data-fallback-label="${escapeHtml(String(name || "RX").slice(0, 12))}" alt="${alt}"`;
+    }
+
+    function wireGridImages(root) {
+      root.querySelectorAll("img[data-fallback-label]").forEach((img) => {
+        if (img.dataset.wired) return;
+        img.dataset.wired = "1";
+        attachImageFallback(img, fallbackSvgDataUri(img.dataset.fallbackLabel));
+      });
     }
 
     function isNrxDrug(name) {
@@ -1491,7 +1380,6 @@
     function extractRows(payload) {
       if (Array.isArray(payload)) return payload;
       if (!payload || typeof payload !== "object") return [];
-      if (Array.isArray(payload)) return payload;
       for (const key of ["medicines", "products", "items", "data", "rows"]) {
         if (Array.isArray(payload[key])) return payload[key];
       }
@@ -1501,12 +1389,9 @@
     async function fetchLiveCatalog() {
       isLoadingCatalog = true;
       catalogError = "";
-
       try {
         let res = await fetch(API_BASE);
-        if (!res.ok) {
-          res = await fetch(`${API_BASE}?action=products`);
-        }
+        if (!res.ok) res = await fetch(`${API_BASE}?action=products`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const rows = extractRows(data);
@@ -1530,11 +1415,8 @@
       const prod = catalogById.get(id);
       if (!prod || isNrxDrug(prod.name) || prod.stock <= 0) return;
       const next = (cart[id] || 0) + delta;
-      if (next <= 0) {
-        delete cart[id];
-      } else {
-        cart[id] = Math.min(next, prod.stock);
-      }
+      if (next <= 0) delete cart[id];
+      else cart[id] = Math.min(next, prod.stock);
       renderAll();
     }
 
@@ -1543,17 +1425,17 @@
         return `<div class="nrx-badge">NRx Store Only</div>`;
       }
       if (prod.stock <= 0) {
-        return `<button type="button" class="arrange-btn" style="width:100%;" onclick="arrangeOnWhatsApp('${escapeHtml(prod.name).replace(/'/g, "\\'")}')">Arrange in 24h</button>`;
+        return `<button type="button" class="arrange-btn" style="width:100%;" data-wa-med="${escapeHtml(prod.name)}">Arrange in 24h</button>`;
       }
       const q = cart[prod.id] || 0;
       if (!q) {
-        return `<button type="button" class="add-btn" onclick="addQty('${prod.id}', 1)">+ Add</button>`;
+        return `<button type="button" class="add-btn" data-cart-id="${escapeHtml(prod.id)}" data-delta="1">+ Add</button>`;
       }
       return `
         <div class="qty-ctrl">
-          <button type="button" class="qty-btn" onclick="addQty('${prod.id}', -1)">-</button>
+          <button type="button" class="qty-btn" data-cart-id="${escapeHtml(prod.id)}" data-delta="-1">-</button>
           <span style="min-width:22px;text-align:center;font-weight:800;">${q}</span>
-          <button type="button" class="qty-btn fill" onclick="addQty('${prod.id}', 1)">+</button>
+          <button type="button" class="qty-btn fill" data-cart-id="${escapeHtml(prod.id)}" data-delta="1">+</button>
         </div>
       `;
     }
@@ -1651,7 +1533,7 @@
                 <strong>No matching medicine found for "${escapeHtml(query)}"</strong>
                 <p>Can't find your medicine? Request on WhatsApp (917381987345).</p>
               </div>
-              <button type="button" class="arrange-btn" onclick="arrangeOnWhatsApp('${escapeHtml(query).replace(/'/g, "\\'")}')">
+              <button type="button" class="arrange-btn" data-wa-med="${escapeHtml(query)}">
                 Request on WhatsApp (917381987345)
               </button>
             </div>
@@ -1670,10 +1552,10 @@
         return `
           <article class="product-card">
             <div>
-              <div class="prod-img-wrap" onclick="openDetail('${escapeHtml(p.id)}')">
+              <div class="prod-img-wrap" data-detail-id="${escapeHtml(p.id)}">
                 <img ${productImgAttrs(p.name, "")} />
               </div>
-              <div class="prod-name" style="margin-top:10px;" onclick="openDetail('${escapeHtml(p.id)}')">${escapeHtml(p.name)}</div>
+              <div class="prod-name" style="margin-top:10px;" data-detail-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</div>
               <div class="prod-pack">${escapeHtml(p.pack)} • ${stockHtml}</div>
               <div class="price-line">
                 <span class="price-now">₹${priceNow.toFixed(2)}</span>
@@ -1686,6 +1568,7 @@
         `;
       }).join("");
 
+      wireGridImages(grid);
       loadMoreBtn.style.display = filtered.length > visibleLimit ? "inline-block" : "none";
     }
 
@@ -1704,8 +1587,6 @@
       }
 
       const matches = getMatchingCatalog(rawQuery);
-      const escapedQuery = escapeHtml(rawQuery).replace(/'/g, "\\'");
-
       if (!matches.length) {
         dd.style.display = "none";
         dd.innerHTML = "";
@@ -1715,7 +1596,7 @@
               <strong>No matching medicine found for "${escapeHtml(rawQuery)}"</strong>
               <p>Can't find your medicine? Request on WhatsApp (917381987345).</p>
             </div>
-            <button type="button" class="arrange-btn" onclick="arrangeOnWhatsApp('${escapedQuery}')">
+            <button type="button" class="arrange-btn" data-wa-med="${escapeHtml(rawQuery)}">
               Request on WhatsApp (917381987345)
             </button>
           </div>
@@ -1733,7 +1614,7 @@
           ? `<span class="stock-ok">Qty: ${p.stock}</span>`
           : `<span class="stock-out">Out of stock</span>`;
         return `
-          <div class="dd-row" onclick="openDetail('${escapeHtml(p.id)}')">
+          <div class="dd-row" data-detail-id="${escapeHtml(p.id)}">
             <div class="dd-left">
               <img ${productImgAttrs(p.name, "dd-thumb")} />
               <div>
@@ -1741,7 +1622,7 @@
                 <div class="dd-meta">${escapeHtml(p.pack)} • ₹${priceNow.toFixed(2)} (15% OFF) • ${stockText}</div>
               </div>
             </div>
-            <div onclick="event.stopPropagation();">${renderQtyControls(p)}</div>
+            <div data-stop-detail="1">${renderQtyControls(p)}</div>
           </div>
         `;
       }).join("");
@@ -1749,13 +1630,14 @@
       const footerHtml = `
         <div class="dd-footer">
           <span style="font-size:13px;font-weight:700;color:#9A3412;">Can't find your medicine?</span>
-          <button type="button" class="arrange-btn" onclick="arrangeOnWhatsApp('${escapedQuery}')">
+          <button type="button" class="arrange-btn" data-wa-med="${escapeHtml(rawQuery)}">
             Request on WhatsApp (917381987345)
           </button>
         </div>
       `;
 
       dd.innerHTML = rowsHtml + footerHtml;
+      wireGridImages(dd);
       dd.style.display = "block";
     }
 
@@ -1843,7 +1725,8 @@
       const p = catalogById.get(id);
       if (!p) return;
       document.getElementById("detailTitle").textContent = p.name;
-      document.getElementById("detailBody").innerHTML = `
+      const body = document.getElementById("detailBody");
+      body.innerHTML = `
         <div class="prod-img-wrap" style="margin-bottom:12px;">
           <img ${productImgAttrs(p.name, "")} />
         </div>
@@ -1856,6 +1739,7 @@
         </div>
         ${renderQtyControls(p)}
       `;
+      wireGridImages(body);
       openModal("detailModal");
     }
 
@@ -1866,7 +1750,7 @@
       document.getElementById("promoSub").textContent = item.sub;
       const dots = document.getElementById("promoDots");
       dots.innerHTML = PROMOS.map((_, i) =>
-        `<button type="button" class="promo-dot ${i === promoIndex ? "active" : ""}" onclick="promoIndex=${i};renderPromo();"></button>`
+        `<button type="button" class="promo-dot ${i === promoIndex ? "active" : ""}" data-promo-idx="${i}"></button>`
       ).join("");
     }
     setInterval(() => { promoIndex = (promoIndex + 1) % PROMOS.length; renderPromo(); }, 5000);
@@ -1898,7 +1782,45 @@
       return `TRX-${stamp}-${rand}`;
     }
 
-    // Events
+    // Wire brand logo fallback
+    attachImageFallback(document.getElementById("brandLogoImg"), fallbackSvgDataUri("TRILAX"));
+
+    // Delegated clicks for cart qty, WhatsApp arrange, detail views, promo dots, modals
+    document.addEventListener("click", (e) => {
+      const promoDot = e.target.closest("[data-promo-idx]");
+      if (promoDot) {
+        promoIndex = Number(promoDot.dataset.promoIdx) || 0;
+        renderPromo();
+        return;
+      }
+
+      const cartBtn = e.target.closest("[data-cart-id]");
+      if (cartBtn) {
+        addQty(cartBtn.dataset.cartId, Number(cartBtn.dataset.delta) || 0);
+        return;
+      }
+
+      const waBtn = e.target.closest("[data-wa-med]");
+      if (waBtn) {
+        arrangeOnWhatsApp(waBtn.dataset.waMed);
+        return;
+      }
+
+      if (!e.target.closest("[data-stop-detail]")) {
+        const detailEl = e.target.closest("[data-detail-id]");
+        if (detailEl) {
+          openDetail(detailEl.dataset.detailId);
+          return;
+        }
+      }
+
+      if (!document.getElementById("searchBand").contains(e.target)) {
+        document.getElementById("searchDropdown").style.display = "none";
+      }
+      if (e.target.dataset.close) closeModal(e.target.dataset.close);
+      if (e.target.classList.contains("modal-backdrop")) e.target.style.display = "none";
+    });
+
     document.getElementById("searchInput").addEventListener("input", () => {
       visibleLimit = PAGE_SIZE;
       renderProducts();
@@ -1917,7 +1839,6 @@
       renderProducts();
       renderSearchDropdown();
     });
-  
 
     document.getElementById("concernGrid").addEventListener("click", (e) => {
       const card = e.target.closest(".concern-card");
@@ -1927,14 +1848,6 @@
     document.getElementById("brandsGrid").addEventListener("click", (e) => {
       const chip = e.target.closest(".brand-chip");
       if (chip) triggerSearch(chip.dataset.brand);
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!document.getElementById("searchBand").contains(e.target)) {
-        document.getElementById("searchDropdown").style.display = "none";
-      }
-      if (e.target.dataset.close) closeModal(e.target.dataset.close);
-      if (e.target.classList.contains("modal-backdrop")) e.target.style.display = "none";
     });
 
     document.getElementById("categoryPills").addEventListener("click", (e) => {
@@ -1954,6 +1867,73 @@
     document.getElementById("uploadRxBtn").addEventListener("click", () => openModal("rxModal"));
     document.getElementById("refillBtn").addEventListener("click", () => openModal("refillModal"));
     document.getElementById("installAppBtn").addEventListener("click", () => openModal("installModal"));
+
+    // Direct 24-Hr Medicine Request modal (runs after ORDER_SHEET_URL & FORMSPREE_ENDPOINT exist)
+    const reqOpenBtn = document.getElementById("directReqOpenBtn");
+    const reqModal = document.getElementById("directReqModal");
+    const reqCloseBtn = document.getElementById("closeDirectReqBtn");
+    const reqSubmitBtn = document.getElementById("submitDirectReqBtn");
+    const reqStatusEl = document.getElementById("directReqStatus");
+
+    if (reqOpenBtn) reqOpenBtn.onclick = () => { reqModal.style.display = "flex"; reqStatusEl.textContent = ""; };
+    if (reqCloseBtn) reqCloseBtn.onclick = () => { reqModal.style.display = "none"; };
+
+    if (reqSubmitBtn) {
+      reqSubmitBtn.onclick = async () => {
+        const name = document.getElementById("reqCustName").value.trim();
+        const phone = document.getElementById("reqCustPhone").value.trim();
+        const meds = document.getElementById("reqMedDetails").value.trim();
+
+        if (!name || !phone || !meds) {
+          reqStatusEl.style.color = "red";
+          reqStatusEl.textContent = "Please fill in all fields.";
+          return;
+        }
+
+        reqSubmitBtn.disabled = true;
+        reqSubmitBtn.textContent = "Sending Request...";
+        const reqId = "REQ-" + Math.floor(100000 + Math.random() * 900000);
+
+        try {
+          await fetch(ORDER_SHEET_URL, {
+            method: "POST",
+            mode: "no-cors",
+            body: JSON.stringify({
+              orderId: reqId,
+              name: name + " [MEDICINE REQUEST]",
+              phone,
+              address: "24-Hr Arrangement Request",
+              items: meds,
+              total: "Request Only"
+            })
+          });
+
+          await fetch(FORMSPREE_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              "Request ID": reqId,
+              "Customer Name": name,
+              "Phone": phone,
+              "Requested Medicine": meds
+            })
+          }).catch(() => {});
+
+          reqStatusEl.style.color = "green";
+          reqStatusEl.textContent = "✅ Request Sent! Our pharmacist will contact you soon.";
+          document.getElementById("reqCustName").value = "";
+          document.getElementById("reqCustPhone").value = "";
+          document.getElementById("reqMedDetails").value = "";
+          setTimeout(() => { reqModal.style.display = "none"; }, 2000);
+        } catch (err) {
+          reqStatusEl.style.color = "red";
+          reqStatusEl.textContent = "Failed to send. Please try again.";
+        } finally {
+          reqSubmitBtn.disabled = false;
+          reqSubmitBtn.textContent = "Submit Request";
+        }
+      };
+    }
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -2076,23 +2056,21 @@
       setOrderSubmitting(true);
       try {
         fetch(ORDER_SHEET_URL, {
-      method: "POST",
-      mode: "no-cors",
-      body: JSON.stringify({
-        orderId: orderId,
-        name: name,
-        phone: phoneDigits,
-        address: fullDeliveryAddress,
-        items: medicineList,
-        total: totalAmount
-      })
-    }).catch(() => {});
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({
+            orderId,
+            name,
+            phone: phoneDigits,
+            address: fullDeliveryAddress,
+            items: medicineList,
+            total: totalAmount
+          })
+        }).catch(() => {});
+
         const response = await fetch(FORMSPREE_ENDPOINT, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify(payload)
         });
 
@@ -2103,9 +2081,7 @@
             if (Array.isArray(errData.errors) && errData.errors.length) {
               errText = errData.errors.map((item) => item.message).join(", ");
             }
-          } catch (_) {
-            // Keep fallback error text
-          }
+          } catch (_) {}
           showOrderError(errText);
           return;
         }
@@ -2165,85 +2141,123 @@
     renderCart();
     fetchLiveCatalog();
   </script>
+
   <script>
-(function() {
-  const ADMIN_PASS = "trilax123";
-  const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get("admin") !== ADMIN_PASS) return; // ଗ୍ରାହକଙ୍କୁ କିଛି ବି ଦେଖାଯିବ ନାହିଁ
+  (function() {
+    const ADMIN_PASS = "trilax123";
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("admin") !== ADMIN_PASS) return;
 
-  // 1. Create Admin Dashboard Modal (Only for Secret Link)
-  const modal = document.createElement("div");
-  modal.id = "trilaxAdminModal";
-  modal.style.cssText = "display:block;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:10000;overflow-y:auto;padding:16px;";
-  modal.innerHTML = `
-    <div style="max-width:950px;margin:20px auto;background:#fff;border-radius:12px;padding:20px;font-family:sans-serif;">
-      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;">
-        <h2 style="margin:0;color:#0f172a;font-size:20px;">🏥 TRILAX HEALTHCARE - Live Online Orders</h2>
-        <div>
-          <button id="refreshAdminOrders" style="background:#0284c7;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;margin-right:8px;">🔄 Refresh</button>
-          <button id="closeAdminModal" style="background:#ef4444;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">✕ Close</button>
-        </div>
-      </div>
-      <div id="adminOrdersList" style="overflow-x:auto;">Loading orders...</div>
-    </div>
-  `;
-  document.body.appendChild(modal);
+    let adminOrders = [];
 
-  // 2. Single-page Print Bill Helper
-  window.printTrilaxOrder = function(order) {
-    const win = window.open("", "_blank", "width=800,height=700");
-    win.document.write(`
-      <html><head><title>Invoice - ${order.orderId}</title>
-      <style>
-        body{font-family:sans-serif;padding:20px;color:#000;max-width:700px;margin:auto;}
-        h2{margin:0 0 4px 0;} .box{border:1px solid #333;padding:15px;border-radius:6px;}
-        table{width:100%;border-collapse:collapse;margin:15px 0;} th,td{border:1px solid #ccc;padding:8px;text-align:left;}
-        @media print{@page{margin:10mm;}}
-      </style></head><body>
-      <div class="box">
-        <h2>TRILAX HEALTHCARE</h2>
-        <p style="margin:0 0 12px 0;font-size:13px;">Rajendra Nagar, Cuttack | Phone: +91 917381987345</p><hr>
-        <p><strong>Order ID:</strong> ${order.orderId} &nbsp;|&nbsp; <strong>Date:</strong> ${order.date}</p>
-        <p><strong>Customer:</strong> ${order.name} (${order.phone})</p>
-        <p><strong>Address:</strong> ${order.address}</p>
-        <table><tr><th>Medicines Ordered</th><th>Total Amount</th></tr>
-        <tr><td style="white-space:pre-line;">${order.items}</td><td><strong>${order.total}</strong></td></tr></table>
-        <p style="text-align:center;font-size:12px;margin-top:20px;">Thank you for ordering from TRILAX HEALTHCARE!</p>
-      </div>
-      <script>window.onload=function(){window.print();window.close();}<\/script>
-      </body></html>
-    `);
-    win.document.close();
-  };
-
-  async function loadAdminOrders() {
-    const container = document.getElementById("adminOrdersList");
-    container.innerHTML = "<p>Fetching latest orders from Google Sheet...</p>";
-    try {
-      const res = await fetch(ORDER_SHEET_URL);
-      const data = await res.json();
-      const orders = data.slice(1).reverse();
-      if (!orders.length) { container.innerHTML = "<p>No orders found yet.</p>"; return; }
-      container.innerHTML = orders.map(o => `
-        <div style="border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:12px;background:#f8fafc;">
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-            <div><strong>#${o.orderId}</strong> • <span style="color:#475569;font-size:13px;">${o.date}</span></div>
-            <div style="font-weight:bold;color:#059669;font-size:16px;">${o.total}</div>
+    const modal = document.createElement("div");
+    modal.id = "trilaxAdminModal";
+    modal.style.cssText = "display:block;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:10000;overflow-y:auto;padding:16px;";
+    modal.innerHTML = `
+      <div style="max-width:950px;margin:20px auto;background:#fff;border-radius:12px;padding:20px;font-family:sans-serif;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;">
+          <h2 style="margin:0;color:#0f172a;font-size:20px;">🏥 TRILAX HEALTHCARE - Live Online Orders</h2>
+          <div>
+            <button id="refreshAdminOrders" style="background:#0284c7;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;margin-right:8px;">🔄 Refresh</button>
+            <button id="closeAdminModal" style="background:#ef4444;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">✕ Close</button>
           </div>
-          <p style="margin:6px 0;font-size:14px;"><strong>👤 ${o.name}</strong> | 📞 ${o.phone}<br>📍 ${o.address}</p>
-          <div style="background:#fff;padding:8px;border-radius:6px;border:1px solid #e2e8f0;font-size:13px;white-space:pre-line;margin-bottom:10px;">${o.items}</div>
-          <button onclick='printTrilaxOrder(${JSON.stringify(o).replace(/'/g, "&#39;")})' style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">🖨️ Print Bill (1 Page)</button>
         </div>
-      `).join("");
-    } catch (e) {
-      container.innerHTML = "<p style='color:red;'>Error loading orders.</p>";
-    }
-  }
+        <div id="adminOrdersList" style="overflow-x:auto;">Loading orders...</div>
+      </div>
+    `;
+    document.body.appendChild(modal);
 
-  document.getElementById("closeAdminModal").onclick = () => modal.style.display = "none";
-  document.getElementById("refreshAdminOrders").onclick = loadAdminOrders;
-  loadAdminOrders();
-})();
-</script>
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function printTrilaxOrder(order) {
+      const win = window.open("", "_blank", "width=800,height=700");
+      if (!win) return;
+      win.document.write(`
+        <html><head><title>Invoice - ${esc(order.orderId)}</title>
+        <style>
+          body{font-family:sans-serif;padding:20px;color:#000;max-width:700px;margin:auto;}
+          h2{margin:0 0 4px 0;} .box{border:1px solid #333;padding:15px;border-radius:6px;}
+          table{width:100%;border-collapse:collapse;margin:15px 0;} th,td{border:1px solid #ccc;padding:8px;text-align:left;}
+          @media print{@page{margin:10mm;}}
+        </style></head><body>
+        <div class="box">
+          <h2>TRILAX HEALTHCARE</h2>
+          <p style="margin:0 0 12px 0;font-size:13px;">Rajendra Nagar, Cuttack | Phone: +91 917381987345</p><hr>
+          <p><strong>Order ID:</strong> ${esc(order.orderId)} &nbsp;|&nbsp; <strong>Date:</strong> ${esc(order.date)}</p>
+          <p><strong>Customer:</strong> ${esc(order.name)} (${esc(order.phone)})</p>
+          <p><strong>Address:</strong> ${esc(order.address)}</p>
+          <table><tr><th>Medicines Ordered</th><th>Total Amount</th></tr>
+          <tr><td style="white-space:pre-line;">${esc(order.items)}</td><td><strong>${esc(order.total)}</strong></td></tr></table>
+          <p style="text-align:center;font-size:12px;margin-top:20px;">Thank you for ordering from TRILAX HEALTHCARE!</p>
+        </div>
+        <script>window.onload=function(){window.print();window.close();}<\/script>
+        </body></html>
+      `);
+      win.document.close();
+    }
+
+    function normalizeOrderRow(row) {
+      if (Array.isArray(row)) {
+        return {
+          date: row[0] ?? "",
+          orderId: row[1] ?? "",
+          name: row[2] ?? "",
+          phone: row[3] ?? "",
+          address: row[4] ?? "",
+          items: row[5] ?? "",
+          total: row[6] ?? ""
+        };
+      }
+      return row || {};
+    }
+
+    async function loadAdminOrders() {
+      const container = document.getElementById("adminOrdersList");
+      container.innerHTML = "<p>Fetching latest orders from Google Sheet...</p>";
+      try {
+        const res = await fetch(ORDER_SHEET_URL);
+        const data = await res.json();
+        const rawList = Array.isArray(data) ? data.slice(1) : (Array.isArray(data?.orders) ? data.orders : []);
+        adminOrders = rawList.map(normalizeOrderRow).reverse();
+
+        if (!adminOrders.length) {
+          container.innerHTML = "<p>No orders found yet.</p>";
+          return;
+        }
+
+        container.innerHTML = adminOrders.map((o, idx) => `
+          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:12px;background:#f8fafc;">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <div><strong>#${esc(o.orderId)}</strong> • <span style="color:#475569;font-size:13px;">${esc(o.date)}</span></div>
+              <div style="font-weight:bold;color:#059669;font-size:16px;">${esc(o.total)}</div>
+            </div>
+            <p style="margin:6px 0;font-size:14px;"><strong>👤 ${esc(o.name)}</strong> | 📞 ${esc(o.phone)}<br>📍 ${esc(o.address)}</p>
+            <div style="background:#fff;padding:8px;border-radius:6px;border:1px solid #e2e8f0;font-size:13px;white-space:pre-line;margin-bottom:10px;">${esc(o.items)}</div>
+            <button type="button" data-print-idx="${idx}" style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">🖨️ Print Bill (1 Page)</button>
+          </div>
+        `).join("");
+      } catch (e) {
+        container.innerHTML = "<p style='color:red;'>Error loading orders.</p>";
+      }
+    }
+
+    modal.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-print-idx]");
+      if (!btn) return;
+      const order = adminOrders[Number(btn.dataset.printIdx)];
+      if (order) printTrilaxOrder(order);
+    });
+
+    document.getElementById("closeAdminModal").onclick = () => { modal.style.display = "none"; };
+    document.getElementById("refreshAdminOrders").onclick = loadAdminOrders;
+    loadAdminOrders();
+  })();
+  </script>
 </body>
 </html>
