@@ -388,7 +388,6 @@
       background: #FFFFFF; color: var(--teal); font-weight: 800; cursor: pointer;
     }
     .qty-btn.fill { background: var(--mint); border-color: var(--mint); color: #FFFFFF; }
-    .qty-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .grid-bottom-actions { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 20px; }
     .load-more-btn {
       border: 2px solid var(--teal); background: #FFFFFF; color: var(--teal);
@@ -398,26 +397,6 @@
       grid-column: 1 / -1; background: #FFFFFF; border: 1px solid var(--line);
       border-radius: 16px; padding: 28px 20px; text-align: center; color: var(--muted);
     }
-
-    /* Stock Cap Toast */
-    .stock-toast {
-      position: fixed;
-      left: 50%;
-      bottom: 84px;
-      transform: translateX(-50%) translateY(16px);
-      background: #0F172A;
-      color: #FFFFFF;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      z-index: 250;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
-    }
-    .stock-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     /* Cart Drawer */
     .cart-drawer {
@@ -682,7 +661,7 @@
       </div>
     </div>
 
-    <!-- Hidden by default for faster page load; opens only on Enter or View All -->
+    <!-- Hidden by default for faster page load -->
     <section id="resultsSection" class="results-section" style="display:none;" aria-label="Search Results">
       <div class="results-bar">
         <h2 class="section-title" id="resultsTitle">Matching Medicines</h2>
@@ -847,8 +826,6 @@
       <strong>TRILAX HEALTHCARE</strong> — Rajendra Nagar, Cuttack | Open Daily 8 AM – 11 PM | 100% Genuine Medicines | Original GST Invoice Delivered with Medicines
     </footer>
   </main>
-
-  <div id="stockToast" class="stock-toast" role="status" aria-live="polite"></div>
 
   <!-- Floating Pharmacy Chatbot -->
   <button type="button" class="chatbot-fab" id="chatbotToggleBtn" aria-label="Open Pharmacy Chatbot">
@@ -1092,16 +1069,6 @@
     let deferredInstallPrompt = null;
     let isSubmittingOrder = false;
     let searchDebounceTimer = null;
-    let toastTimer = null;
-
-    function showToast(msg) {
-      const el = document.getElementById("stockToast");
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
-    }
 
     function loadSavedCart() {
       try {
@@ -1219,19 +1186,6 @@
         const rows = extractRows(data);
         catalog = rows.map(normalizeMedicine).filter(Boolean);
         catalogById = new Map(catalog.map((item) => [item.id, item]));
-        // Clamp any saved cart qty against live stock
-        let clamped = false;
-        for (const [id, qty] of Object.entries(cart)) {
-          const prod = catalogById.get(id);
-          if (!prod || prod.stock <= 0 || isNrxDrug(prod.name)) {
-            delete cart[id];
-            clamped = true;
-          } else if (qty > prod.stock) {
-            cart[id] = prod.stock;
-            clamped = true;
-          }
-        }
-        if (clamped) saveCart();
       } catch (err) {
         catalogError = `Unable to load live catalog from Google Apps Script (${err.message || "Failed to fetch"}).`;
       } finally {
@@ -1255,18 +1209,14 @@
       }
     }
 
-    // Strict stock cap: cannot exceed prod.stock
+    // Unlimited stock ordering: customers can add any quantity (NRx remains store-only)
     function addQty(id, delta) {
       const prod = catalogById.get(id);
-      if (!prod || isNrxDrug(prod.name) || prod.stock <= 0) return;
-      const current = Math.min(Number(cart[id] || 0), prod.stock);
-      if (delta > 0 && current >= prod.stock) {
-        showToast(`Only ${prod.stock} in stock — cannot add more.`);
-        return;
-      }
+      if (!prod || isNrxDrug(prod.name)) return;
+      const current = Math.max(0, Number(cart[id] || 0));
       const next = current + delta;
       if (next <= 0) delete cart[id];
-      else cart[id] = Math.min(next, prod.stock);
+      else cart[id] = next;
       saveCart();
       renderAll();
     }
@@ -1275,19 +1225,15 @@
       if (isNrxDrug(prod.name)) {
         return `<div class="nrx-badge">NRx Store Only</div>`;
       }
-      if (prod.stock <= 0) {
-        return `<button type="button" class="arrange-btn" style="width:100%;" data-wa-med="${escapeHtml(prod.name)}">Arrange in 24h</button>`;
-      }
-      const q = Math.min(Number(cart[prod.id] || 0), prod.stock);
+      const q = Math.max(0, Number(cart[prod.id] || 0));
       if (!q) {
         return `<button type="button" class="add-btn" data-cart-id="${escapeHtml(prod.id)}" data-delta="1">+ Add</button>`;
       }
-      const atMax = q >= prod.stock;
       return `
         <div class="qty-ctrl">
           <button type="button" class="qty-btn" data-cart-id="${escapeHtml(prod.id)}" data-delta="-1">-</button>
           <span style="min-width:22px;text-align:center;font-weight:800;">${q}</span>
-          <button type="button" class="qty-btn fill" data-cart-id="${escapeHtml(prod.id)}" data-delta="1" ${atMax ? 'disabled title="Max stock reached"' : ""}>+</button>
+          <button type="button" class="qty-btn fill" data-cart-id="${escapeHtml(prod.id)}" data-delta="1">+</button>
         </div>
       `;
     }
@@ -1339,14 +1285,13 @@
       const loadMoreBtn = document.getElementById("loadMoreBtn");
       const rawQuery = document.getElementById("searchInput").value.trim();
 
-      // Keep bottom product grid hidden unless user explicitly requested resultsVisible
       if (!resultsVisible) {
         section.style.display = "none";
         grid.innerHTML = "";
         loadMoreBtn.style.display = "none";
         meta.textContent = catalog.length
-          ? `${catalog.length} live medicines ready — type to search (press Enter for full grid)`
-          : "Search to view live medicines";
+          ? `${catalog.length} live medicines ready — search or pick a category`
+          : "Search or select a category to view live medicines";
         return;
       }
 
@@ -1398,7 +1343,7 @@
         const priceNow = discountedPrice(p.mrp);
         const stockHtml = p.stock > 0
           ? `<span class="stock-ok">Qty: ${p.stock}</span>`
-          : `<span class="stock-out">Out of stock</span>`;
+          : `<span class="stock-out">Out of stock (Orderable)</span>`;
         return `
           <article class="product-card">
             <div>
@@ -1512,9 +1457,8 @@
       const lines = [];
       for (const [id, rawQty] of Object.entries(cart)) {
         const prod = catalogById.get(id);
-        if (!prod || rawQty <= 0) continue;
-        const qty = Math.min(Number(rawQty), prod.stock);
-        if (qty <= 0) continue;
+        const qty = Math.max(0, Number(rawQty || 0));
+        if (!prod || qty <= 0) continue;
         const unit = discountedPrice(prod.mrp);
         itemsCount += qty;
         subtotal += unit * qty;
@@ -1550,7 +1494,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F1F5F9;">
             <div>
               <strong>${escapeHtml(l.prod.name)}</strong>
-              <div style="font-size:12px;color:var(--muted);">${escapeHtml(l.prod.pack)} • Stock: ${l.prod.stock} • ₹${l.lineTotal.toFixed(2)}</div>
+              <div style="font-size:12px;color:var(--muted);">${escapeHtml(l.prod.pack)} • ₹${l.lineTotal.toFixed(2)}</div>
             </div>
             ${renderQtyControls(l.prod)}
           </div>
@@ -1871,7 +1815,7 @@
       }
 
       if (lower.includes("hi") || lower === "hello" || lower === "hey") {
-        appendChatMsg(`Hi! Ask me about <strong>Store Timing (8 AM – 10 PM)</strong>, <strong>Dr. Soumya</strong>, or type a <strong>medicine name</strong> to check live stock.`);
+        appendChatMsg(`Hi! Ask me about <strong>Store Timing (8 AM – 11 PM)</strong>, <strong>Dr. Soumya</strong>, or type a <strong>medicine name</strong> to check live stock.`);
         return;
       }
 
@@ -1906,7 +1850,7 @@
           : p.stock > 0
             ? `<span class="stock-ok">In stock (${p.stock})</span>`
             : `<span class="stock-out">Out of stock</span>`;
-        const action = !isNrxDrug(p.name) && p.stock > 0
+        const action = !isNrxDrug(p.name)
           ? `<button type="button" class="chat-chip" style="margin-left:6px;" data-cart-id="${escapeHtml(p.id)}" data-delta="1">+ Add</button>`
           : "";
         return `<div style="padding:5px 0;border-bottom:1px solid #E2E8F0;"><strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.pack)})<br />₹${priceNow} (15% OFF) • ${status}${action}</div>`;
