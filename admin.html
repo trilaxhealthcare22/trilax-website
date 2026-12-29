@@ -3,214 +3,58 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Dashboard — TRILAX HEALTHCARE</title>
+  <title>Admin Dashboard — TRILAX HEALTH CARE</title>
   <meta name="theme-color" content="#0f766e" />
   <style>
-    :root {
-      --teal: #0f766e;
-      --emerald-dark: #064e3b;
-      --emerald: #10b981;
-      --gold: #fbbf24;
-      --ice: #f0fdfa;
-      --ink: #0f172a;
-      --muted: #475569;
-      --line: #cbd5e1;
-      --danger: #dc2626;
-      --blue: #0284c7;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--ice);
-      color: var(--ink);
-    }
-
-    .topbar {
-      background: linear-gradient(120deg, var(--teal) 0%, var(--emerald-dark) 100%);
-      color: #ffffff;
-      padding: 14px 20px;
-      box-shadow: 0 6px 20px rgba(6, 78, 59, 0.25);
-      border-bottom: 2px solid rgba(251, 191, 36, 0.55);
-    }
-
-    .topbar-inner {
-      max-width: 1260px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .brand-title { margin: 0; font-size: 18px; font-weight: 800; }
-    .brand-sub { margin: 2px 0 0; font-size: 12px; color: #a7f3d0; }
-
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-    }
-
-    .btn-teal { background: var(--teal); color: #ffffff; }
-    .btn-emerald { background: var(--emerald); color: #ffffff; }
-    .btn-blue { background: var(--blue); color: #ffffff; }
-    .btn-red { background: var(--danger); color: #ffffff; }
-    .btn-light {
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      border: 1px solid rgba(251, 191, 36, 0.55);
-    }
-
-    .login-wrap {
-      min-height: calc(100vh - 80px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 420px;
-      background: #ffffff;
-      border: 1.5px solid #99f6e4;
-      border-radius: 16px;
-      padding: 26px;
-      box-shadow: 0 18px 40px rgba(6, 78, 59, 0.12);
-    }
-
-    .login-card h2 { margin: 0 0 6px; font-size: 20px; color: var(--emerald-dark); }
-    .login-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
-
-    .field {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      font-size: 14px;
-      background: #ffffff;
-    }
-
-    .error-msg {
-      color: var(--danger);
-      font-size: 13px;
-      font-weight: 700;
-      min-height: 18px;
-      margin-top: 10px;
-    }
-
-    .dashboard {
-      display: none;
-      max-width: 1260px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .stat-card {
-      background: #ffffff;
-      border: 1px solid #99f6e4;
-      border-left: 5px solid var(--teal);
-      border-radius: 14px;
-      padding: 14px 16px;
-      box-shadow: 0 4px 14px rgba(6, 78, 59, 0.05);
-    }
-
-    .stat-card.gold { border-left-color: var(--gold); }
-    .stat-card.emerald { border-left-color: var(--emerald); }
-
-    .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 22px; font-weight: 800; color: var(--emerald-dark); margin-top: 4px; }
-
-    .toolbar {
-      display: grid;
-      grid-template-columns: 1fr auto auto;
-      gap: 10px;
-      margin-bottom: 14px;
-      align-items: center;
-    }
-
-    .table-wrap {
-      background: #ffffff;
-      border: 1px solid #99f6e4;
-      border-radius: 14px;
-      overflow-x: auto;
-      box-shadow: 0 6px 18px rgba(6, 78, 59, 0.05);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      min-width: 980px;
-    }
-
-    th, td {
-      padding: 11px 12px;
-      border-bottom: 1px solid #e2e8f0;
-      text-align: left;
-      vertical-align: top;
-    }
-
-    th {
-      background: linear-gradient(90deg, #0f766e 0%, #064e3b 100%);
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    .meds-cell { white-space: pre-line; max-width: 280px; }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      background: #fef3c7;
-      color: #92400e;
-    }
-    .badge.confirmed { background: #dbeafe; color: #1e40af; }
-    .badge.delivered { background: #d1fae5; color: #065f46; }
-    .badge.cancelled { background: #fee2e2; color: #991b1b; }
-
-    @media (max-width: 900px) {
-      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 640px) {
-      .stats-grid { grid-template-columns: 1fr; }
-      .toolbar { grid-template-columns: 1fr; }
-    }
+    :root { --teal:#0f766e; --emerald-dark:#064e3b; --emerald:#10b981; --gold:#fbbf24; --ice:#f0fdfa; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --danger:#dc2626; --blue:#0284c7; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--ice); color:var(--ink); }
+    .topbar { background:linear-gradient(120deg,var(--teal) 0%,var(--emerald-dark) 100%); color:#fff; padding:14px 20px; border-bottom:2px solid rgba(251,191,36,0.55); }
+    .topbar-inner { max-width:1280px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .brand-title { margin:0; font-size:18px; font-weight:800; }
+    .brand-sub { margin:2px 0 0; font-size:12px; color:#a7f3d0; }
+    .btn { border:none; border-radius:8px; padding:8px 12px; font-size:12px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
+    .btn-teal { background:var(--teal); color:#fff; }
+    .btn-emerald { background:var(--emerald); color:#fff; }
+    .btn-blue { background:var(--blue); color:#fff; }
+    .btn-gold { background:var(--gold); color:#0f172a; }
+    .btn-red { background:var(--danger); color:#fff; }
+    .btn-light { background:rgba(255,255,255,0.14); color:#fff; border:1px solid rgba(251,191,36,0.55); }
+    .login-wrap { min-height:calc(100vh - 80px); display:flex; align-items:center; justify-content:center; padding:20px; }
+    .login-card { width:100%; max-width:420px; background:#fff; border:1.5px solid #99f6e4; border-radius:16px; padding:26px; }
+    .field { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:14px; background:#fff; }
+    .dashboard { display:none; max-width:1280px; margin:0 auto; padding:20px; }
+    .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+    .stat-card { background:#fff; border:1px solid #99f6e4; border-left:5px solid var(--teal); border-radius:14px; padding:14px 16px; }
+    .stat-card.gold { border-left-color:var(--gold); }
+    .stat-card.emerald { border-left-color:var(--emerald); }
+    .stat-label { font-size:12px; color:var(--muted); font-weight:700; }
+    .stat-val { font-size:22px; font-weight:800; color:var(--emerald-dark); margin-top:4px; }
+    .toolbar { display:grid; grid-template-columns:1fr auto auto auto auto; gap:8px; margin-bottom:14px; align-items:center; }
+    .table-wrap { background:#fff; border:1px solid #99f6e4; border-radius:14px; overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:13px; min-width:1040px; }
+    th,td { padding:10px 11px; border-bottom:1px solid #e2e8f0; text-align:left; vertical-align:top; }
+    th { background:linear-gradient(90deg,#0f766e 0%,#064e3b 100%); color:#fff; }
+    .meds-cell { white-space:pre-line; max-width:260px; }
+    @media (max-width:900px) { .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .toolbar { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div style="display:flex;align-items:center;gap:12px;">
-        <img src="/logo.png" alt="TRILAX" style="width:46px;height:46px;border-radius:12px;object-fit:cover;border:2px solid #34d399;background:#064e3b;filter:brightness(1.8) contrast(1.2);box-shadow:0 4px 10px rgba(0,0,0,0.2);flex-shrink:0;">
+        <svg width="46" height="46" viewBox="0 0 40 40" fill="none">
+          <rect x="2" y="2" width="36" height="36" rx="10" fill="#064e3b" stroke="#fbbf24" stroke-width="2.2"/>
+          <text x="20" y="25" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="15">TL</text>
+        </svg>
         <div>
-          <h1 class="brand-title">TRILAX HEALTHCARE — Admin Dashboard</h1>
-          <p class="brand-sub">Rajendra Nagar, Cuttack • Open Daily 8 AM – 11 PM</p>
+          <h1 class="brand-title">TRILAX HEALTH CARE — Admin Dashboard</h1>
+          <p class="brand-sub">Prop: R.P. TRILAX HEALTH CARE • Rajendra Nagar, Madhupatna, Cuttack • 8 AM – 11 PM</p>
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <a class="btn btn-light" href="/">← Storefront</a>
+        <a class="btn btn-light" href="/poster.html">🖼️ Counter Poster</a>
         <button type="button" class="btn btn-red" id="logoutBtn" style="display:none;">Lock</button>
       </div>
     </div>
@@ -218,58 +62,33 @@
 
   <section class="login-wrap" id="loginSection">
     <form class="login-card" id="loginForm">
-      <h2>🔐 Admin Login</h2>
-      <p>Enter your admin password to view live orders.</p>
-      <input
-        type="password"
-        id="adminPassword"
-        class="field"
-        style="margin-bottom:12px;"
-        placeholder="Enter Admin Password"
-        autocomplete="current-password"
-        required
-      />
-      <button type="submit" class="btn btn-teal" id="loginBtn" style="width:100%;justify-content:center;padding:12px;">
-        Login to Admin Dashboard
-      </button>
-      <div class="error-msg" id="loginError"></div>
+      <h2 style="margin:0 0 6px;color:var(--emerald-dark);">🔐 Admin Login</h2>
+      <p style="margin:0 0 14px;font-size:13px;color:var(--muted);">Enter your admin password to view live orders.</p>
+      <input type="password" id="adminPassword" class="field" style="margin-bottom:12px;" placeholder="Enter Admin Password" required />
+      <button type="submit" class="btn btn-teal" style="width:100%;justify-content:center;padding:12px;">Login to Admin Dashboard</button>
+      <div id="loginError" style="color:var(--danger);font-size:13px;font-weight:700;margin-top:10px;"></div>
     </form>
   </section>
 
   <main class="dashboard" id="dashboardSection">
-    <section class="stats-grid" aria-label="Order Statistics">
-      <div class="stat-card">
-        <div class="stat-label">Total Orders</div>
-        <div class="stat-val" id="statTotalOrders">0</div>
-      </div>
-      <div class="stat-card gold">
-        <div class="stat-label">Pending Orders</div>
-        <div class="stat-val" id="statPendingOrders">0</div>
-      </div>
-      <div class="stat-card emerald">
-        <div class="stat-label">Total Revenue</div>
-        <div class="stat-val" id="statTotalRevenue">₹0.00</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Last Sync</div>
-        <div class="stat-val" id="statLastSync" style="font-size:16px;">—</div>
-      </div>
+    <section class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Today's Orders</div><div class="stat-val" id="statTotalOrders">0</div></div>
+      <div class="stat-card gold"><div class="stat-label">UPI Paid</div><div class="stat-val" id="statUpiPaid">₹0.00</div></div>
+      <div class="stat-card emerald"><div class="stat-label">Cash Paid</div><div class="stat-val" id="statCashPaid">₹0.00</div></div>
+      <div class="stat-card"><div class="stat-label">Unpaid / Pending</div><div class="stat-val" id="statUnpaid">₹0.00</div></div>
     </section>
 
     <div class="toolbar">
-      <input
-        type="search"
-        id="orderSearch"
-        class="field"
-        placeholder="Search by Order ID, Customer Name, Phone, Area, Address, Medicine, Status..."
-      />
+      <input type="search" id="orderSearch" class="field" placeholder="Search Order ID, Name, Phone, Area, Medicine..." />
       <select id="statusFilter" class="field" style="width:auto;">
         <option value="">All Statuses</option>
-        <option value="Pending">Pending</option>
-        <option value="Confirmed">Confirmed</option>
+        <option value="New">New</option>
+        <option value="Packing">Packing</option>
+        <option value="Out for Delivery">Out for Delivery</option>
         <option value="Delivered">Delivered</option>
-        <option value="Cancelled">Cancelled</option>
       </select>
+      <button type="button" class="btn btn-gold" id="shareLaunchMsgBtn">📢 Copy / Share New Year Launch Message</button>
+      <button type="button" class="btn btn-emerald" id="soundAlertBtn">🔔 Sound Alert: ON</button>
       <button type="button" class="btn btn-blue" id="refreshBtn">🔄 Refresh</button>
     </div>
 
@@ -277,166 +96,124 @@
       <table>
         <thead>
           <tr>
-            <th>Order ID / Date</th>
-            <th>Customer Name</th>
-            <th>Phone</th>
-            <th>Area</th>
-            <th>Address</th>
-            <th>Medicines</th>
-            <th>Total Amount</th>
-            <th>Payment Mode</th>
-            <th>Order Status</th>
-            <th>Action</th>
+            <th>Order ID / Date</th><th>Customer</th><th>Phone</th><th>Area</th><th>Address</th>
+            <th>Medicines</th><th>Total</th><th>Payment</th><th>Status</th><th>Actions</th>
           </tr>
         </thead>
-        <tbody id="ordersTbody">
-          <tr><td colspan="10" style="text-align:center;color:var(--muted);">No orders loaded.</td></tr>
-        </tbody>
+        <tbody id="ordersTbody"></tbody>
       </table>
     </div>
   </main>
 
   <script>
-    const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
+    const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbxSMnugHfRPyh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
+    let adminKey = "", allOrders = [], filteredOrders = [], soundEnabled = true, lastOrderCount = 0;
 
-    if (window.location.search) {
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
+    function esc(v) { return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function parseAmount(v) { const n = parseFloat(String(v || "0").replace(/[^0-9.]/g,"")); return Number.isFinite(n)?n:0; }
 
-    let adminKey = "";
-    let allOrders = [];
-    let filteredOrders = [];
-
-    function esc(v) {
-      return String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function parseAmount(val) {
-      const n = parseFloat(String(val || "0").replace(/[^0-9.]/g, ""));
-      return Number.isFinite(n) ? n : 0;
-    }
-
-    function statusClass(status) {
-      const s = String(status || "Pending").toLowerCase();
-      if (s === "confirmed") return "badge confirmed";
-      if (s === "delivered") return "badge delivered";
-      if (s === "cancelled") return "badge cancelled";
-      return "badge";
+    function playAlertSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = "triangle"; osc.frequency.value = 880;
+        osc.connect(ctx.destination); osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+      } catch (_) {}
     }
 
     function normalizeOrder(row) {
       if (Array.isArray(row)) {
-        return {
-          date: row[0] ?? "",
-          orderId: row[1] ?? "",
-          name: row[2] ?? "",
-          phone: row[3] ?? "",
-          area: row[4] ?? "",
-          address: row[5] ?? "",
-          items: row[6] ?? "",
-          total: row[7] ?? "",
-          paymentMode: row[8] ?? "COD / Pay on Delivery",
-          status: row[9] ?? "Pending"
-        };
+        return { date:row[0]||"", orderId:row[1]||"", name:row[2]||"", phone:row[3]||"", area:row[4]||"", address:row[5]||"", items:row[6]||"", total:row[7]||"", paymentMode:row[8]||"COD • UNPAID", status:row[9]||"New" };
       }
       const r = row || {};
       return {
-        date: r.date ?? r.Date ?? r.timestamp ?? "",
-        orderId: r.orderId ?? r.OrderId ?? r["Order ID"] ?? "",
-        name: r.name ?? r.Name ?? r["Customer Name"] ?? "",
-        phone: r.phone ?? r.Phone ?? r["Phone Number"] ?? "",
-        area: r.area ?? r.Area ?? "",
-        address: r.address ?? r.Address ?? r["Delivery Address"] ?? "",
-        items: r.items ?? r.medicines ?? r["Medicine List"] ?? "",
-        total: r.total ?? r.amount ?? r["Total Amount"] ?? "",
-        paymentMode: r.paymentMode ?? r.payment ?? r["Payment Mode"] ?? "COD / Pay on Delivery",
-        status: r.status ?? r.orderStatus ?? r["Order Status"] ?? "Pending"
+        date: r.date || r.Date || "", orderId: r.orderId || r["Order ID"] || "", name: r.name || r["Customer Name"] || "",
+        phone: r.phone || r["Phone Number"] || "", area: r.area || "", address: r.address || r["Delivery Address"] || "",
+        items: r.items || r["Medicine List"] || "", total: r.total || r["Total Amount"] || "",
+        paymentMode: r.paymentMode || "COD • UNPAID", status: r.status || "New"
       };
     }
 
-    async function fetchOrders(password) {
-      const endpoint = ORDER_SHEET_URL + "?action=orders&key=" + encodeURIComponent(password);
-      const res = await fetch(endpoint);
+    async function fetchOrders(pwd) {
+      const res = await fetch(`${ORDER_SHEET_URL}?action=orders&key=${encodeURIComponent(pwd)}`);
       const data = await res.json();
-      if (data && data.error) {
-        return { unauthorized: true, orders: [] };
-      }
-      if (data && Array.isArray(data.orders)) {
-        return { unauthorized: false, orders: data.orders.map(normalizeOrder).reverse() };
-      }
-      return { unauthorized: true, orders: [] };
+      if (data?.error) return { unauthorized: true, orders: [] };
+      const list = Array.isArray(data?.orders) ? data.orders.map(normalizeOrder).reverse() : [];
+      return { unauthorized: false, orders: list };
     }
 
     function updateStats() {
       document.getElementById("statTotalOrders").textContent = String(allOrders.length);
-      const pending = allOrders.filter((o) => String(o.status || "Pending").toLowerCase() === "pending").length;
-      document.getElementById("statPendingOrders").textContent = String(pending);
-      const revenue = allOrders
-        .filter((o) => String(o.status || "").toLowerCase() !== "cancelled")
-        .reduce((acc, o) => acc + parseAmount(o.total), 0);
-      document.getElementById("statTotalRevenue").textContent = `₹${revenue.toFixed(2)}`;
-      document.getElementById("statLastSync").textContent = new Date().toLocaleTimeString();
+      let upi = 0, cash = 0, unpaid = 0;
+      for (const o of allOrders) {
+        const amt = parseAmount(o.total);
+        const pay = String(o.paymentMode || "").toUpperCase();
+        if (pay.includes("UPI") && pay.includes("PAID")) upi += amt;
+        else if (pay.includes("CASH") && pay.includes("PAID")) cash += amt;
+        else unpaid += amt;
+      }
+      document.getElementById("statUpiPaid").textContent = `₹${upi.toFixed(2)}`;
+      document.getElementById("statCashPaid").textContent = `₹${cash.toFixed(2)}`;
+      document.getElementById("statUnpaid").textContent = `₹${unpaid.toFixed(2)}`;
+    }
+
+    async function syncOrderField(orderId, patch) {
+      await fetch(ORDER_SHEET_URL, {
+        method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "updateOrder", key: adminKey, orderId, ...patch })
+      });
     }
 
     function renderOrders() {
       updateStats();
       const q = document.getElementById("orderSearch").value.trim().toLowerCase();
-      const statusVal = document.getElementById("statusFilter").value.trim().toLowerCase();
-
-      filteredOrders = allOrders.filter((o) => {
-        const matchesStatus = !statusVal || String(o.status || "").toLowerCase() === statusVal;
-        if (!matchesStatus) return false;
-        if (!q) return true;
-        const hay = `${o.orderId} ${o.name} ${o.phone} ${o.area} ${o.address} ${o.items} ${o.total} ${o.paymentMode} ${o.status}`.toLowerCase();
-        return hay.includes(q);
-      });
-
-      const tbody = document.getElementById("ordersTbody");
-      if (!filteredOrders.length) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);">No matching orders found.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filteredOrders.map((o, idx) => `
-        <tr>
-          <td><strong>#${esc(o.orderId)}</strong><br><span style="color:var(--muted);font-size:11px;">${esc(o.date)}</span></td>
-          <td><strong>${esc(o.name)}</strong></td>
-          <td>${esc(o.phone)}</td>
-          <td>${esc(o.area || "—")}</td>
-          <td>${esc(o.address)}</td>
-          <td class="meds-cell">${esc(o.items)}</td>
-          <td><strong>${esc(o.total)}</strong></td>
-          <td>${esc(o.paymentMode)}</td>
-          <td><span class="${statusClass(o.status)}">${esc(o.status || "Pending")}</span></td>
-          <td><button type="button" class="btn btn-emerald" data-print-idx="${idx}">🖨️ Print</button></td>
-        </tr>
-      `).join("");
+      const st = document.getElementById("statusFilter").value;
+      filteredOrders = allOrders.filter(o => (!st || o.status === st) && (!q || `${o.orderId} ${o.name} ${o.phone} ${o.area} ${o.items}`.toLowerCase().includes(q)));
+      document.getElementById("ordersTbody").innerHTML = filteredOrders.map((o, idx) => {
+        const isPaid = String(o.paymentMode || "").toUpperCase().includes("PAID");
+        return `
+          <tr>
+            <td><strong>#${esc(o.orderId)}</strong><br><span style="font-size:11px;color:var(--muted);">${esc(o.date)}</span></td>
+            <td><strong>${esc(o.name)}</strong></td>
+            <td>${esc(o.phone)}</td>
+            <td>${esc(o.area || "—")}</td>
+            <td>${esc(o.address)}</td>
+            <td class="meds-cell">${esc(o.items)}</td>
+            <td><strong>${esc(o.total)}</strong></td>
+            <td>
+              <button type="button" class="btn ${isPaid ? "btn-emerald" : "btn-red"}" data-toggle-pay="${idx}">${isPaid ? "PAID ✅" : "UNPAID ❌"}</button>
+              <div style="font-size:10px;color:var(--muted);margin-top:3px;">${esc(o.paymentMode)}</div>
+            </td>
+            <td>
+              <select data-status-idx="${idx}" class="field" style="padding:5px 8px;font-size:12px;">
+                ${["New","Packing","Out for Delivery","Delivered"].map(s => `<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
+              </select>
+            </td>
+            <td><button type="button" class="btn btn-teal" data-print-idx="${idx}">🖨️ Print</button></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="10" style="text-align:center;">No orders.</td></tr>`;
     }
 
-    function printOrder(order) {
-      const win = window.open("", "_blank", "width=800,height=700");
+    function printRetailInvoice(order) {
+      const win = window.open("", "_blank", "width=820,height=740");
       if (!win) return;
       win.document.write(`
-        <html><head><title>Invoice - ${esc(order.orderId)}</title>
-        <style>
-          body{font-family:sans-serif;padding:20px;color:#000;max-width:720px;margin:auto;}
-          .box{border:1px solid #064e3b;padding:16px;border-radius:8px;}
-          table{width:100%;border-collapse:collapse;margin:14px 0;}
-          th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;}
-        </style></head><body>
+        <html><head><title>Retail Invoice - ${esc(order.orderId)}</title>
+        <style>body{font-family:sans-serif;padding:20px;color:#000;max-width:740px;margin:auto;} .box{border:1.5px solid #064e3b;padding:16px;border-radius:8px;} table{width:100%;border-collapse:collapse;margin:14px 0;} th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;}</style></head><body>
         <div class="box">
-          <h2 style="margin:0 0 4px;color:#064e3b;">TRILAX HEALTHCARE</h2>
-          <p style="margin:0 0 12px;font-size:13px;">Rajendra Nagar, Cuttack • Open Daily 8 AM – 11 PM • Phone: +91 917381987345</p><hr>
-          <p><strong>Order ID:</strong> ${esc(order.orderId)} &nbsp;|&nbsp; <strong>Date:</strong> ${esc(order.date)}</p>
-          <p><strong>Customer:</strong> ${esc(order.name)} (${esc(order.phone)})</p>
-          <p><strong>Area / Address:</strong> ${esc(order.area)} ${esc(order.address)}</p>
-          <p><strong>Payment Mode:</strong> ${esc(order.paymentMode)} &nbsp;|&nbsp; <strong>Status:</strong> ${esc(order.status)}</p>
-          <table><tr><th>Medicines Ordered</th><th>Total Amount</th></tr>
-          <tr><td style="white-space:pre-line;">${esc(order.items)}</td><td><strong>${esc(order.total)}</strong></td></tr></table>
+          <h2 style="margin:0;color:#064e3b;">TRILAX HEALTH CARE</h2>
+          <div style="font-size:12px;">Prop: R.P. TRILAX HEALTH CARE • Rajendra Nagar, Madhupatna, Cuttack, Odisha • Ph: 7381987345</div>
+          <div style="font-size:12px;margin-bottom:10px;">DL No.: CU-II-41969R, 41970RC, 17969RX | GSTIN: 21AASFT0546Q1ZN | FL No.: 22022034000126</div><hr>
+          <div><strong>Order ID:</strong> ${esc(order.orderId)} &nbsp;|&nbsp; <strong>Date:</strong> ${esc(order.date)}</div>
+          <div><strong>Customer:</strong> ${esc(order.name)} (${esc(order.phone)}) • <strong>Address:</strong> ${esc(order.area)} ${esc(order.address)}</div>
+          <table><tr><th>Description / Medicines</th><th>Total Amount</th></tr><tr><td style="white-space:pre-line;">${esc(order.items)}</td><td><strong>${esc(order.total)}</strong></td></tr></table>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:20px;">
+            <div><strong>GET WELL SOON.....</strong></div>
+            <div style="text-align:right;"><strong>For: R.P. TRILAX HEALTH CARE</strong></div>
+          </div>
         </div>
         <script>window.onload=function(){window.print();window.close();}<\/script>
         </body></html>
@@ -446,73 +223,68 @@
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const input = document.getElementById("adminPassword");
-      const errEl = document.getElementById("loginError");
-      const btn = document.getElementById("loginBtn");
-      const pwd = input.value;
-      if (!pwd) return;
-
-      btn.disabled = true;
-      btn.textContent = "Verifying...";
-      errEl.textContent = "";
-
-      try {
-        const result = await fetchOrders(pwd);
-        if (result.unauthorized) {
-          errEl.textContent = "Wrong Password";
-          return;
+      const pwd = document.getElementById("adminPassword").value;
+      const r = await fetchOrders(pwd);
+      if (r.unauthorized) { document.getElementById("loginError").textContent = "Wrong Password"; return; }
+      adminKey = pwd; allOrders = r.orders; lastOrderCount = allOrders.length;
+      document.getElementById("loginSection").style.display = "none";
+      document.getElementById("dashboardSection").style.display = "block";
+      document.getElementById("logoutBtn").style.display = "inline-flex";
+      renderOrders();
+      setInterval(async () => {
+        if (!adminKey) return;
+        const fresh = await fetchOrders(adminKey);
+        if (!fresh.unauthorized) {
+          if (fresh.orders.length > lastOrderCount) playAlertSound();
+          lastOrderCount = fresh.orders.length;
+          allOrders = fresh.orders;
+          renderOrders();
         }
-        adminKey = pwd;
-        allOrders = result.orders;
-        document.getElementById("loginSection").style.display = "none";
-        document.getElementById("dashboardSection").style.display = "block";
-        document.getElementById("logoutBtn").style.display = "inline-flex";
-        renderOrders();
-      } catch (err) {
-        errEl.textContent = "Unable to verify password. Please try again.";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Login to Admin Dashboard";
-      }
+      }, 30000);
     });
 
     document.getElementById("refreshBtn").addEventListener("click", async () => {
       if (!adminKey) return;
-      const btn = document.getElementById("refreshBtn");
-      btn.disabled = true;
-      try {
-        const result = await fetchOrders(adminKey);
-        if (result.unauthorized) {
-          document.getElementById("logoutBtn").click();
-          document.getElementById("loginError").textContent = "Wrong Password";
-          return;
-        }
-        allOrders = result.orders;
+      const fresh = await fetchOrders(adminKey);
+      if (!fresh.unauthorized) { allOrders = fresh.orders; renderOrders(); }
+    });
+
+    document.getElementById("soundAlertBtn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundAlertBtn").textContent = `🔔 Sound Alert: ${soundEnabled ? "ON" : "OFF"}`;
+    });
+
+    document.getElementById("shareLaunchMsgBtn").addEventListener("click", () => {
+      const msg = "🎉 New Year 2027 Grand Launch — TRILAX HEALTH CARE (Rajendra Nagar, Madhupatna, Cuttack)! Flat 15% OFF + Extra 2% OFF with NEW2027. Order: https://www.trilaxhealthcare.com | Call: 7381987345";
+      navigator.clipboard?.writeText(msg).catch(() => {});
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    });
+
+    document.getElementById("ordersTbody").addEventListener("click", async (e) => {
+      const pBtn = e.target.closest("[data-print-idx]");
+      if (pBtn) { printRetailInvoice(filteredOrders[Number(pBtn.dataset.printIdx)]); return; }
+      const tBtn = e.target.closest("[data-toggle-pay]");
+      if (tBtn) {
+        const o = filteredOrders[Number(tBtn.dataset.togglePay)];
+        const nowPaid = !String(o.paymentMode || "").toUpperCase().includes("PAID");
+        o.paymentMode = nowPaid ? "UPI / CASH PAID" : "COD • UNPAID";
+        await syncOrderField(o.orderId, { paymentMode: o.paymentMode });
         renderOrders();
-      } finally {
-        btn.disabled = false;
       }
     });
 
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      adminKey = "";
-      allOrders = [];
-      filteredOrders = [];
-      document.getElementById("adminPassword").value = "";
-      document.getElementById("dashboardSection").style.display = "none";
-      document.getElementById("logoutBtn").style.display = "none";
-      document.getElementById("loginSection").style.display = "flex";
+    document.getElementById("ordersTbody").addEventListener("change", async (e) => {
+      const sel = e.target.closest("[data-status-idx]");
+      if (!sel) return;
+      const o = filteredOrders[Number(sel.dataset.statusIdx)];
+      o.status = sel.value;
+      await syncOrderField(o.orderId, { status: o.status });
+      renderOrders();
     });
 
     document.getElementById("orderSearch").addEventListener("input", renderOrders);
     document.getElementById("statusFilter").addEventListener("change", renderOrders);
-
-    document.getElementById("ordersTbody").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-print-idx]");
-      if (!btn) return;
-      const order = filteredOrders[Number(btn.dataset.printIdx)];
-      if (order) printOrder(order);
-    });
+    document.getElementById("logoutBtn").addEventListener("click", () => location.reload());
   </script>
 </body>
 </html>
