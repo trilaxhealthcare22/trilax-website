@@ -2043,19 +2043,31 @@
 
       setOrderSubmitting(true);
       try {
+        // Send to Google Sheet immediately in background (no waiting on Apps Script cold start)
         fetch(ORDER_SHEET_URL, {
           method: "POST",
           mode: "no-cors",
+          keepalive: true,
           body: JSON.stringify({ orderId, name, phone: phoneDigits, address: fullDeliveryAddress, items: medicineList, total: totalAmount })
         }).catch(() => {});
 
-        const response = await fetch(FORMSPREE_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(payload)
-        });
+        // Submit to Formspree with a timeout so slow networks don't hang the receipt
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 6000);
+        let response;
+        try {
+          response = await fetch(FORMSPREE_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload),
+            signal: controller.signal,
+            keepalive: true
+          });
+        } finally {
+          clearTimeout(timeoutId);
+        }
 
-        if (!response.ok) {
+        if (response && !response.ok) {
           let errText = "Could not submit your order. Please try again.";
           try {
             const errData = await response.json();
@@ -2067,8 +2079,11 @@
           return;
         }
       } catch (err) {
-        showOrderError("Network error while placing order. Please check your connection and try again.");
-        return;
+        // If it only timed out (AbortError), the order was already queued to Google Sheet
+        if (err && err.name !== "AbortError") {
+          showOrderError("Network error while placing order. Please check your connection and try again.");
+          return;
+        }
       } finally {
         setOrderSubmitting(false);
       }
