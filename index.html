@@ -2140,21 +2140,35 @@
 
   <script>
   (function() {
-    const ADMIN_PASS = "trilax123";
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get("admin") !== ADMIN_PASS) return;
+    if (urlParams.get("admin") !== "1") return;
 
     let adminOrders = [];
+    let currentAdminKey = "";
+
     const modal = document.createElement("div");
     modal.id = "trilaxAdminModal";
-    modal.style.cssText = "display:block;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:10000;overflow-y:auto;padding:16px;";
+    modal.style.cssText = "display:flex;align-items:center;justify-content:center;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:10000;overflow-y:auto;padding:16px;";
     modal.innerHTML = `
-      <div style="max-width:950px;margin:20px auto;background:#fff;border-radius:12px;padding:20px;font-family:sans-serif;">
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;">
+      <div id="adminGateBox" style="max-width:400px;width:100%;background:#fff;border-radius:12px;padding:24px;font-family:sans-serif;box-shadow:0 20px 45px rgba(0,0,0,0.35);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h2 style="margin:0;color:#0f172a;font-size:18px;">🔐 Admin Login</h2>
+          <button type="button" id="closeAdminGate" style="background:#f1f5f9;color:#0f172a;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-weight:bold;">✕</button>
+        </div>
+        <p style="margin:0 0 12px;color:#475569;font-size:13px;">Enter the server-verified admin password to view live orders.</p>
+        <form id="adminLoginForm">
+          <input type="password" id="adminPasswordInput" placeholder="Enter Admin Password" autocomplete="current-password" required style="width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-bottom:12px;box-sizing:border-box;" />
+          <button type="submit" id="adminLoginBtn" style="width:100%;background:#0f766e;color:#fff;border:none;padding:11px 14px;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer;">Unlock Admin Panel</button>
+        </form>
+        <div id="adminAuthError" style="margin-top:10px;color:#dc2626;font-size:13px;font-weight:bold;min-height:18px;"></div>
+      </div>
+
+      <div id="adminDashboardBox" style="display:none;max-width:950px;width:100%;margin:20px auto;background:#fff;border-radius:12px;padding:20px;font-family:sans-serif;max-height:90vh;overflow-y:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
           <h2 style="margin:0;color:#0f172a;font-size:20px;">🏥 TRILAX HEALTHCARE - Live Online Orders</h2>
           <div>
-            <button id="refreshAdminOrders" style="background:#0284c7;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;margin-right:8px;">🔄 Refresh</button>
-            <button id="closeAdminModal" style="background:#ef4444;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">✕ Close</button>
+            <button type="button" id="refreshAdminOrders" style="background:#0284c7;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;margin-right:8px;">🔄 Refresh</button>
+            <button type="button" id="closeAdminModal" style="background:#ef4444;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">✕ Close</button>
           </div>
         </div>
         <div id="adminOrdersList" style="overflow-x:auto;">Loading orders...</div>
@@ -2203,27 +2217,83 @@
       return row || {};
     }
 
-    async function loadAdminOrders() {
+    function renderOrdersList(rawList) {
+      const container = document.getElementById("adminOrdersList");
+      adminOrders = rawList.map(normalizeOrderRow).reverse();
+      if (!adminOrders.length) {
+        container.innerHTML = "<p>No orders found yet.</p>";
+        return;
+      }
+      container.innerHTML = adminOrders.map((o, idx) => `
+        <div style="border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:12px;background:#f8fafc;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div><strong>#${esc(o.orderId)}</strong> • <span style="color:#475569;font-size:13px;">${esc(o.date)}</span></div>
+            <div style="font-weight:bold;color:#059669;font-size:16px;">${esc(o.total)}</div>
+          </div>
+          <p style="margin:6px 0;font-size:14px;"><strong>👤 ${esc(o.name)}</strong> | 📞 ${esc(o.phone)}<br>📍 ${esc(o.address)}</p>
+          <div style="background:#fff;padding:8px;border-radius:6px;border:1px solid #e2e8f0;font-size:13px;white-space:pre-line;margin-bottom:10px;">${esc(o.items)}</div>
+          <button type="button" data-print-idx="${idx}" style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">🖨️ Print Bill (1 Page)</button>
+        </div>
+      `).join("");
+    }
+
+    async function fetchAdminOrders(passwordKey) {
+      const endpoint = ORDER_SHEET_URL + "?action=orders&key=" + encodeURIComponent(passwordKey);
+      const res = await fetch(endpoint);
+      const data = await res.json();
+      if (data && data.error === "Unauthorized") {
+        return { unauthorized: true, orders: [] };
+      }
+      const list = Array.isArray(data?.orders) ? data.orders : [];
+      return { unauthorized: false, orders: list };
+    }
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("adminPasswordInput");
+      const errEl = document.getElementById("adminAuthError");
+      const btn = document.getElementById("adminLoginBtn");
+      const enteredPassword = input.value;
+      if (!enteredPassword) return;
+
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+      errEl.textContent = "";
+
+      try {
+        const result = await fetchAdminOrders(enteredPassword);
+        if (result.unauthorized) {
+          errEl.textContent = "Wrong Password";
+          return;
+        }
+        currentAdminKey = enteredPassword;
+        document.getElementById("adminGateBox").style.display = "none";
+        document.getElementById("adminDashboardBox").style.display = "block";
+        modal.style.alignItems = "flex-start";
+        renderOrdersList(result.orders);
+      } catch (err) {
+        errEl.textContent = "Unable to verify password. Please try again.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Unlock Admin Panel";
+      }
+    });
+
+    async function refreshAdminOrders() {
+      if (!currentAdminKey) return;
       const container = document.getElementById("adminOrdersList");
       container.innerHTML = "<p>Fetching latest orders from Google Sheet...</p>";
       try {
-        const res = await fetch(ORDER_SHEET_URL);
-        const data = await res.json();
-        const rawList = Array.isArray(data) ? data.slice(1) : (Array.isArray(data?.orders) ? data.orders : []);
-        adminOrders = rawList.map(normalizeOrderRow).reverse();
-        if (!adminOrders.length) { container.innerHTML = "<p>No orders found yet.</p>"; return; }
-        container.innerHTML = adminOrders.map((o, idx) => `
-          <div style="border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:12px;background:#f8fafc;">
-            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-              <div><strong>#${esc(o.orderId)}</strong> • <span style="color:#475569;font-size:13px;">${esc(o.date)}</span></div>
-              <div style="font-weight:bold;color:#059669;font-size:16px;">${esc(o.total)}</div>
-            </div>
-            <p style="margin:6px 0;font-size:14px;"><strong>👤 ${esc(o.name)}</strong> | 📞 ${esc(o.phone)}<br>📍 ${esc(o.address)}</p>
-            <div style="background:#fff;padding:8px;border-radius:6px;border:1px solid #e2e8f0;font-size:13px;white-space:pre-line;margin-bottom:10px;">${esc(o.items)}</div>
-            <button type="button" data-print-idx="${idx}" style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">🖨️ Print Bill (1 Page)</button>
-          </div>
-        `).join("");
-      } catch (e) {
+        const result = await fetchAdminOrders(currentAdminKey);
+        if (result.unauthorized) {
+          currentAdminKey = "";
+          document.getElementById("adminDashboardBox").style.display = "none";
+          document.getElementById("adminGateBox").style.display = "block";
+          document.getElementById("adminAuthError").textContent = "Wrong Password";
+          return;
+        }
+        renderOrdersList(result.orders);
+      } catch (err) {
         container.innerHTML = "<p style='color:red;'>Error loading orders.</p>";
       }
     }
@@ -2235,9 +2305,9 @@
       if (order) printTrilaxOrder(order);
     });
 
+    document.getElementById("closeAdminGate").onclick = () => { modal.style.display = "none"; };
     document.getElementById("closeAdminModal").onclick = () => { modal.style.display = "none"; };
-    document.getElementById("refreshAdminOrders").onclick = loadAdminOrders;
-    loadAdminOrders();
+    document.getElementById("refreshAdminOrders").onclick = refreshAdminOrders;
   })();
   </script>
 </body>
