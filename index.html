@@ -649,7 +649,7 @@
         <img src="logo.png" alt="TRILAX HEALTHCARE Logo" class="brand-logo" id="brandLogoImg" />
         <div>
           <h1 class="brand-title">TRILAX HEALTHCARE - Rajendra Nagar, Cuttack</h1>
-          <p class="brand-sub">Open Daily 8 AM – 10 PM • 15% OFF • Express Cuttack Delivery</p>
+          <p class="brand-sub">Open Daily 8 AM – 11 PM • 15% OFF • Express Cuttack Delivery</p>
         </div>
       </div>
       <div class="header-actions">
@@ -676,9 +676,9 @@
   <main class="container">
     <section class="promo-card" aria-label="Promotions">
       <div>
-        <span class="promo-kicker" id="promoKicker">DOCTOR CONSULTATION</span>
-        <h2 class="promo-title" id="promoTitle">Dr. Soumya — Specialist Consultation Available at TRILAX HEALTHCARE</h2>
-        <p class="promo-sub" id="promoSub">Book your clinic appointment &amp; get genuine prescribed medicines with 15% OFF at Rajendra Nagar, Cuttack.</p>
+        <span class="promo-kicker" id="promoKicker">ENT SPECIALIST • IMS &amp; SUM HOSPITAL, BBSR</span>
+        <h2 class="promo-title" id="promoTitle">DR. SOUMYA RANJAN DASH (Professor &amp; HOD — Ear, Nose &amp; Throat)</h2>
+        <p class="promo-sub" id="promoSub">Timing: Everyday 7:30 PM – 8:30 PM | Sunday: 8:30 AM – 11:30 AM • For Booking Call: 7381987345</p>
         <div class="promo-dots" id="promoDots"></div>
       </div>
     </section>
@@ -690,7 +690,7 @@
       </button>
       <a class="quick-card quick-blue" href="tel:7381987345">
         <strong>Call Pharmacist: 7381987345</strong>
-        <span>Open 8 AM – 10 PM • Direct dosage assistance</span>
+        <span>Open 8 AM – 11 PM • Direct dosage assistance</span>
       </a>
       <button type="button" class="quick-card quick-orange" id="refillBtn">
         <strong>Monthly Refill Reminder</strong>
@@ -835,7 +835,7 @@
         <h3 class="section-title" style="font-size:16px;margin-bottom:8px;">Help Center &amp; FAQ</h3>
         <details open>
           <summary>What are the store timings?</summary>
-          <p style="margin:6px 0 0;color:var(--muted);">TRILAX HEALTHCARE is open daily from <strong>8:00 AM to 10:00 PM</strong>. Ask our chatbot for Dr. Soumya's clinic hours or live medicine stock.</p>
+          <p style="margin:6px 0 0;color:var(--muted);">TRILAX HEALTHCARE is open daily from <strong>8:00 AM to 11:00 PM</strong>. Ask our chatbot for Dr. Soumya's clinic hours or live medicine stock.</p>
         </details>
         <details>
           <summary>When is home delivery free?</summary>
@@ -853,7 +853,7 @@
     </section>
 
     <footer>
-      <strong>TRILAX HEALTHCARE</strong> — Rajendra Nagar, Cuttack | Open Daily 8 AM – 10 PM | 100% Genuine Medicines | Original GST Invoice Delivered with Medicines
+      <strong>TRILAX HEALTHCARE</strong> — Rajendra Nagar, Cuttack | Open Daily 8 AM – 11 PM | 100% Genuine Medicines | Original GST Invoice Delivered with Medicines
     </footer>
   </main>
 
@@ -876,7 +876,7 @@
       <button type="button" class="chat-chip" data-chat-q="Store Timing">Store Timing</button>
       <button type="button" class="chat-chip" data-chat-q="Dr. Soumya Timing">Dr. Soumya Timing</button>
       <button type="button" class="chat-chip" data-chat-q="Delivery Charges">Delivery Charges</button>
-      <button type="button" class="chat-chip" data-chat-q="Dolo 650">Check Dolo 650</button>
+      <button type="button" class="chat-chip" data-chat-q="Search Medicine">Search Medicine</button>
     </div>
     <form class="chat-input-row" id="chatForm">
       <input type="text" id="chatInput" placeholder="Ask timing or medicine name..." autocomplete="off" />
@@ -1012,7 +1012,7 @@
       </div>
       <div id="receiptContent" style="font-size:13px;line-height:1.55;"></div>
       <div class="receipt-footer-note">
-        <strong>TRILAX HEALTHCARE</strong> — Rajendra Nagar, Cuttack | Helpline: 7381987345 | Open Daily 8 AM – 10 PM
+        <strong>TRILAX HEALTHCARE</strong> — Rajendra Nagar, Cuttack | Helpline: 7381987345 | Open Daily 8 AM – 11 PM
       </div>
       <div class="no-print" style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
         <button type="button" class="add-btn" style="flex:1;" id="printBillBtn">Download / Print Slip</button>
@@ -1046,9 +1046,9 @@
 
     const PROMOS = [
       {
-        kicker: "DOCTOR CONSULTATION",
-        title: "Dr. Soumya — Specialist Consultation Available at TRILAX HEALTHCARE",
-        sub: "Book your clinic appointment & get genuine prescribed medicines with 15% OFF at Rajendra Nagar, Cuttack."
+        kicker: "ENT SPECIALIST • IMS & SUM HOSPITAL, BBSR",
+        title: "DR. SOUMYA RANJAN DASH (Professor & HOD — Ear, Nose & Throat)",
+        sub: "Timing: Everyday 7:30 PM – 8:30 PM | Sunday: 8:30 AM – 11:30 AM • For Booking Call: 7381987345"
       },
       {
         kicker: "NEW YEAR SPECIAL",
@@ -1057,7 +1057,7 @@
       },
       {
         kicker: "STORE TIMINGS",
-        title: "Open Daily 8:00 AM – 10:00 PM at Rajendra Nagar, Cuttack",
+        title: "Open Daily 8:00 AM – 11:00 PM at Rajendra Nagar, Cuttack",
         sub: "Orders below ₹500 have extra delivery charges by distance/convenience; Store Pickup is always Free."
       },
       {
@@ -1696,17 +1696,24 @@
 
       if (lower.includes("dr") || lower.includes("soumya") || lower.includes("doctor") || lower.includes("appointment")) {
         appendChatMsg(
-          `<strong>Dr. Soumya — Specialist Consultation</strong><br />` +
+          `<strong>DR. SOUMYA RANJAN DASH (Professor &amp; HOD - ENT, IMS &amp; SUM Hospital, BBSR)</strong><br />` +
+          `Timing: Everyday 7:30 PM – 8:30 PM | Sunday: 8:30 AM – 11:30 AM<br />` +
           `Available at <strong>TRILAX HEALTHCARE, Rajendra Nagar, Cuttack</strong>.<br />` +
-          `Please call <a href="tel:7381987345"><strong>7381987345</strong></a> to confirm today's slot and book your appointment.`
+          `For Booking Call: <a href="tel:7381987345"><strong>7381987345</strong></a>.`
         );
         return;
       }
 
       if (lower.includes("time") || lower.includes("timing") || lower.includes("open") || lower.includes("close") || lower.includes("hour")) {
+        const nowHour = new Date().getHours();
+        const isOpen = nowHour >= 8 && nowHour < 23;
+        const statusLine = isOpen
+          ? `<span class="stock-ok">Currently OPEN</span> (closed only after 11:00 PM / 23:00).`
+          : `<span class="stock-out">Currently CLOSED</span> (opens at 8:00 AM; closed after 11:00 PM / 23:00).`;
         appendChatMsg(
           `<strong>Store Timings:</strong><br />` +
-          `Open daily from <strong>8:00 AM – 10:00 PM</strong>.<br />` +
+          `Open daily from <strong>8:00 AM – 11:00 PM</strong>.<br />` +
+          `${statusLine}<br />` +
           `Express home delivery across Rajendra Nagar &amp; Cuttack.`
         );
         return;
@@ -1733,7 +1740,16 @@
         return;
       }
 
-      const cleanQ = q.replace(/^(check|search|find|stock|price|availability|do you have)\s+/i, "").trim() || q;
+      if (lower === "search medicine" || lower === "search medicines") {
+        appendChatMsg(`Type a medicine name (for example: <strong>Dolo 650</strong>, <strong>Telma 40</strong>, or <strong>Pan D</strong>) to check live stock &amp; 15% OFF price.`);
+        return;
+      }
+      const stopWords = new Set(["kindly", "tell", "price", "of", "check", "available", "medicine", "please", "rate", "cost"]);
+      const cleanedTokens = lower
+        .replace(/[^a-z0-9\s.-]/g, " ")
+        .split(/\s+/)
+        .filter((tok) => tok && !stopWords.has(tok));
+      const cleanQ = (cleanedTokens.join(" ") || q).trim();
       const matches = getMatchingCatalog(cleanQ, 4);
       if (!matches.length) {
         appendChatMsg(
@@ -2128,7 +2144,7 @@
         </style></head><body>
         <div class="box">
           <h2>TRILAX HEALTHCARE</h2>
-          <p style="margin:0 0 12px 0;font-size:13px;">Rajendra Nagar, Cuttack | Open Daily 8 AM – 10 PM | Phone: +91 917381987345</p><hr>
+          <p style="margin:0 0 12px 0;font-size:13px;">Rajendra Nagar, Cuttack | Open Daily 8 AM – 11 PM | Phone: +91 917381987345</p><hr>
           <p><strong>Order ID:</strong> ${esc(order.orderId)} &nbsp;|&nbsp; <strong>Date:</strong> ${esc(order.date)}</p>
           <p><strong>Customer:</strong> ${esc(order.name)} (${esc(order.phone)})</p>
           <p><strong>Address:</strong> ${esc(order.address)}</p>
