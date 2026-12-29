@@ -499,27 +499,27 @@
       border-radius: 50%; font-weight: 800; cursor: pointer;
     }
 
-    /* Odia Welcome Popup */
-    .odia-card {
+    /* New Year 2027 Grand Opening Celebration Popup */
+    .celebration-card {
       border: 2px solid #F59E0B;
-      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 34%);
+      background: linear-gradient(155deg, #FFFBEB 0%, #FFFFFF 36%, #F0FDFA 100%);
     }
-    .odia-badge {
+    .celebration-badge {
       display: inline-block;
-      background: #FEF3C7;
-      color: #92400E;
-      border: 1px solid #FCD34D;
+      background: linear-gradient(90deg, #0F766E, #F97316);
+      color: #FFFFFF;
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 4px 12px;
       font-size: 11px;
       font-weight: 800;
+      letter-spacing: 0.4px;
       margin-bottom: 8px;
     }
-    .odia-list {
+    .celebration-list {
       margin: 10px 0 14px;
       padding-left: 18px;
       font-size: 13.5px;
-      line-height: 1.6;
+      line-height: 1.65;
       color: var(--ink);
     }
 
@@ -704,7 +704,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="hdr-btn" id="odiaPopupBtn" title="Odia Welcome">ଓଡ଼ିଆ</button>
+        <button type="button" class="hdr-btn" id="celebrationBtn" title="New Year Opening Celebration">🎉 2027 Offer</button>
         <button type="button" class="hdr-btn" id="trackOrderBtn">Track Order</button>
         <button type="button" class="hdr-btn" id="installAppBtn">Install App</button>
         <button type="button" class="hdr-btn" id="loyaltyBtn">Points: <span id="pointsCount">0</span></button>
@@ -912,28 +912,28 @@
     </footer>
   </main>
 
-  <!-- Odia Welcome Popup Modal -->
-  <div class="modal-backdrop" id="odiaWelcomeModal" aria-hidden="true">
-    <div class="modal-box odia-card">
+  <!-- New Year 2027 Grand Opening Celebration Modal -->
+  <div class="modal-backdrop" id="newYearCelebrationModal" aria-hidden="true">
+    <div class="modal-box celebration-card">
       <div class="modal-head">
         <div>
-          <div class="odia-badge">ରାଜେନ୍ଦ୍ର ନଗର, କଟକ • ସ୍ୱାଗତମ୍</div>
-          <h3 style="margin:0;font-size:19px;color:var(--teal-dark);">ଟ୍ରିଲାକ୍ସ ହେଲଥ କେୟାର କୁ ସ୍ୱାଗତ</h3>
+          <div class="celebration-badge">GRAND OPENING CELEBRATION • 2027</div>
+          <h3 style="margin:0;font-size:20px;color:var(--teal-dark);">Happy New Year 2027 from TRILAX HEALTHCARE!</h3>
         </div>
-        <button type="button" class="close-x" data-close="odiaWelcomeModal">×</button>
+        <button type="button" class="close-x" data-close="newYearCelebrationModal">×</button>
       </div>
       <p style="margin:0 0 8px;font-size:14px;color:var(--ink);">
-        ପ୍ରତିଦିନ <strong>ସକାଳ ୮:୦୦ ରୁ ରାତି ୧୧:୦୦</strong> ପର୍ଯ୍ୟନ୍ତ ଖୋଲା। ଅସଲି ଔଷଧ, ଜିଏସଟି ବିଲ୍ ଏବଂ କଟକରେ ଦ୍ରୁତ ଡେଲିଭରି।
+        Celebrating our <strong>Rajendra Nagar, Cuttack</strong> opening with special New Year care benefits for your family:
       </p>
-      <ul class="odia-list">
-        <li><strong>୧୫% ରିହାତି</strong> + କୁପନ୍ <strong>NEW2027</strong> ରେ ଅତିରିକ୍ତ <strong>୨% ରିହାତି</strong>।</li>
-        <li><strong>₹୫୦୦+</strong> ଅର୍ଡରରେ ମାଗଣା ହୋମ୍ ଡେଲିଭରି (ଷ୍ଟୋର ପିକଅପ୍ ସବୁବେଳେ ମାଗଣା)।</li>
-        <li><strong>ଡା. ସୌମ୍ୟ ରଞ୍ଜନ ଦାଶ (ENT)</strong>: ପ୍ରତିଦିନ ୭:୩୦–୮:୩୦ PM | ରବିବାର ୮:୩୦–୧୧:୩୦ AM।</li>
-        <li>ଔଷଧ ନମିଳିଲେ <strong>୨୪ ଘଣ୍ଟାରେ</strong> ବ୍ୟବସ୍ଥା • ଫୋନ୍: <strong>7381987345</strong>।</li>
+      <ul class="celebration-list">
+        <li><strong>Flat 15% OFF</strong> on medicines + extra <strong>2% OFF</strong> with code <strong>NEW2027</strong>.</li>
+        <li><strong>FREE Home Delivery</strong> on orders ₹500+ (Store Pickup always FREE).</li>
+        <li><strong>Cash on Delivery</strong> &amp; UPI available with original GST invoice.</li>
+        <li><strong>ENT Specialist Clinic</strong>: Dr. Soumya Ranjan Dash (Daily 7:30–8:30 PM, Sun 8:30–11:30 AM).</li>
       </ul>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button type="button" class="add-btn" style="flex:1;" id="odiaShopBtn">ଔଷଧ ଖୋଜନ୍ତୁ (Shop Now)</button>
-        <button type="button" class="arrange-btn" id="odiaChatBtn">💬 ପଚାରନ୍ତୁ</button>
+        <button type="button" class="add-btn" style="flex:1;" id="celebrationShopBtn">Start Shopping Medicines</button>
+        <button type="button" class="arrange-btn" id="celebrationChatBtn">💬 Ask Pharmacist</button>
       </div>
     </div>
   </div>
@@ -993,7 +993,7 @@
       <input type="text" id="custArea" placeholder="Area / Landmark (e.g., Rajendra Nagar)" />
       <input type="text" id="custAddress" placeholder="House No., Street, Pin Code *" required />
       <select id="payMode">
-        <option value="COD • UNPAID">COD • UNPAID</option>
+        <option value="Cash on Delivery">Cash on Delivery</option>
         <option value="UPI Online Payment">UPI Online Payment</option>
       </select>
       <div id="upiPanel" style="display:none;background:#F0FDFA;border:1px solid #99F6E4;padding:10px;border-radius:10px;font-size:12px;">
@@ -1158,7 +1158,7 @@
     const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpihFPmuWRLt46w4EgxCCtW2HEVtXS4TqsXWQ1R8r8T7xyEdbDw/exec";
     const PHARMACY_WHATSAPP = "917381987345";
     const CART_STORAGE_KEY = "trilax_cart_v1";
-    const ODIA_SHOWN_KEY = "trilax_odia_welcome_shown_v1";
+    const CELEBRATION_SHOWN_KEY = "trilax_2027_celebration_shown_v1";
     const DISCOUNT_RATE = 0.15;
     const PAGE_SIZE = 48;
 
@@ -1175,7 +1175,7 @@
         sub: "Timing: Everyday 7:30 PM – 8:30 PM | Sunday: 8:30 AM – 11:30 AM • For Booking Call: 7381987345"
       },
       {
-        kicker: "NEW YEAR 2027 SPECIAL",
+        kicker: "NEW YEAR 2027 GRAND OPENING",
         title: "FLAT 15% OFF + EXTRA 2% OFF (NEW2027) + FREE 60-Min Express Delivery on Orders Above ₹500",
         sub: "Serving Rajendra Nagar, Link Road, Badambadi & all of Cuttack with genuine batch-verified stock."
       },
@@ -1337,20 +1337,68 @@
       return [];
     }
 
+    function loadCatalogViaJsonp(timeoutMs = 9000) {
+      return new Promise((resolve, reject) => {
+        const cbName = "trilaxCatalogCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        let done = false;
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        };
+        const timer = setTimeout(() => {
+          if (done) return;
+          done = true;
+          cleanup();
+          reject(new Error("JSONP timeout"));
+        }, timeoutMs);
+
+        window[cbName] = (data) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve(data);
+        };
+
+        const sep = API_BASE.includes("?") ? "&" : "?";
+        script.src = `${API_BASE}${sep}action=products&callback=${encodeURIComponent(cbName)}`;
+        script.onerror = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error("JSONP script error"));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    function applyCatalogPayload(data) {
+      const rows = extractRows(data);
+      catalog = rows.map(normalizeMedicine).filter(Boolean);
+      catalogById = new Map(catalog.map((item) => [item.id, item]));
+      pruneCartAgainstCatalog();
+      catalogError = "";
+    }
+
     async function fetchLiveCatalog() {
       isLoadingCatalog = true;
       catalogError = "";
+      renderAll();
       try {
-        let res = await fetch(API_BASE);
-        if (!res.ok) res = await fetch(`${API_BASE}?action=products`);
+        let res = await fetch(`${API_BASE}?action=products`, { cache: "no-store" });
+        if (!res.ok) res = await fetch(API_BASE, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        const rows = extractRows(data);
-        catalog = rows.map(normalizeMedicine).filter(Boolean);
-        catalogById = new Map(catalog.map((item) => [item.id, item]));
-        pruneCartAgainstCatalog();
+        applyCatalogPayload(data);
       } catch (err) {
-        catalogError = `Unable to load live catalog from Google Apps Script (${err.message || "Failed to fetch"}).`;
+        try {
+          const jsonpData = await loadCatalogViaJsonp();
+          applyCatalogPayload(jsonpData);
+        } catch (_) {
+          catalogError = `Unable to load live catalog (${err.message || "Failed to fetch"}). Check Apps Script deployment access (Anyone).`;
+        }
       } finally {
         isLoadingCatalog = false;
         renderAll();
@@ -1458,7 +1506,7 @@
 
       if (catalogError) {
         meta.textContent = "Catalog connection error";
-        grid.innerHTML = `<div class="status-box">${escapeHtml(catalogError)}</div>`;
+        grid.innerHTML = `<div class="status-box">${escapeHtml(catalogError)} <button type="button" class="clear-search-btn" style="margin-left:8px;" onclick="fetchLiveCatalog()">Retry</button></div>`;
         loadMoreBtn.style.display = "none";
         return;
       }
@@ -1666,14 +1714,14 @@
     function openModal(id) { document.getElementById(id).style.display = "flex"; }
     function closeModal(id) { document.getElementById(id).style.display = "none"; }
 
-    function showOdiaWelcome(force = false) {
+    function showNewYearCelebration(force = false) {
       if (!force) {
         try {
-          if (sessionStorage.getItem(ODIA_SHOWN_KEY)) return;
-          sessionStorage.setItem(ODIA_SHOWN_KEY, "1");
+          if (sessionStorage.getItem(CELEBRATION_SHOWN_KEY)) return;
+          sessionStorage.setItem(CELEBRATION_SHOWN_KEY, "1");
         } catch (_) {}
       }
-      openModal("odiaWelcomeModal");
+      openModal("newYearCelebrationModal");
     }
 
     function openDetail(id) {
@@ -1804,13 +1852,13 @@
       }
     });
 
-    document.getElementById("odiaPopupBtn").addEventListener("click", () => showOdiaWelcome(true));
-    document.getElementById("odiaShopBtn").addEventListener("click", () => {
-      closeModal("odiaWelcomeModal");
+    document.getElementById("celebrationBtn").addEventListener("click", () => showNewYearCelebration(true));
+    document.getElementById("celebrationShopBtn").addEventListener("click", () => {
+      closeModal("newYearCelebrationModal");
       document.getElementById("searchInput").focus();
     });
-    document.getElementById("odiaChatBtn").addEventListener("click", () => {
-      closeModal("odiaWelcomeModal");
+    document.getElementById("celebrationChatBtn").addEventListener("click", () => {
+      closeModal("newYearCelebrationModal");
       document.getElementById("chatbotPanel").classList.add("open");
     });
 
@@ -2333,7 +2381,7 @@
     applyAdminSiteSettings();
     renderPoints();
     renderCart();
-    setTimeout(() => showOdiaWelcome(false), 450);
+    setTimeout(() => showNewYearCelebration(false), 450);
     fetchLiveCatalog();
   </script>
 
