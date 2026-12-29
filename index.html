@@ -58,14 +58,26 @@
       gap: 12px;
     }
 
-    .brand-logo {
-      height: 52px;
-      width: auto;
-      border-radius: 10px;
-      background: #FFFFFF;
+    .brand-logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       padding: 4px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f766e 0%, #064e3b 100%);
+      border: 1.5px solid #34d399;
+      box-shadow: 0 4px 12px rgba(6, 78, 59, 0.35), inset 0 0 0 1px rgba(251, 191, 36, 0.45);
+    }
+
+    .brand-logo {
+      height: 46px;
+      width: auto;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%);
+      padding: 3px;
       object-fit: contain;
       display: block;
+      filter: hue-rotate(8deg) saturate(1.15) contrast(1.04);
     }
 
     .brand-title {
@@ -646,7 +658,7 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand-wrap">
-        <img src="logo.png" alt="TRILAX HEALTHCARE Logo" class="brand-logo" id="brandLogoImg" />
+        <span class="brand-logo-badge"><img src="logo.png" alt="TRILAX HEALTHCARE Logo" class="brand-logo" id="brandLogoImg" /></span>
         <div>
           <h1 class="brand-title">TRILAX HEALTHCARE - Rajendra Nagar, Cuttack</h1>
           <p class="brand-sub">Open Daily 8 AM – 11 PM • 15% OFF • Express Cuttack Delivery</p>
@@ -1605,6 +1617,27 @@
       if (promoDot) {
         promoIndex = Number(promoDot.dataset.promoIdx) || 0;
         renderPromo();
+    function applyAdminSiteSettings() {
+      try {
+        const raw = localStorage.getItem("trilax_admin_settings");
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        if (cfg.storeOpen === false) {
+          const sub = document.querySelector(".brand-sub");
+          if (sub) sub.textContent = "Currently Closed (Opens 8 AM) • 15% OFF • Express Cuttack Delivery";
+        }
+        if (cfg.bannerTitle) {
+          PROMOS[0].title = cfg.bannerTitle;
+          renderPromo();
+        }
+        if (cfg.bannerSub) {
+          PROMOS[0].sub = cfg.bannerSub;
+          renderPromo();
+        }
+      } catch (_) {}
+    }
+    applyAdminSiteSettings();
+
         return;
       }
       const cartBtn = e.target.closest("[data-cart-id]");
