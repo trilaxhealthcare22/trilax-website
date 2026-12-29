@@ -1918,9 +1918,7 @@
       renderProducts();
       renderSearchDropdown();
     });
-    document.getElementById("gridArrangeBtn").addEventListener("click", () => {
-      arrangeOnWhatsApp(document.getElementById("searchInput").value.trim() || "Requested Medicine");
-    });
+  
 
     document.getElementById("concernGrid").addEventListener("click", (e) => {
       const card = e.target.closest(".concern-card");
