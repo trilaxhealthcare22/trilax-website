@@ -43,10 +43,8 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div style="display:flex;align-items:center;gap:12px;">
-        <svg width="46" height="46" viewBox="0 0 40 40" fill="none">
-          <rect x="2" y="2" width="36" height="36" rx="10" fill="#064e3b" stroke="#fbbf24" stroke-width="2.2"/>
-          <text x="20" y="25" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="900" font-size="15">TL</text>
-        </svg>
+        <img src="logo.png" alt="TRILAX HEALTH CARE Logo" onerror="this.style.display='none';document.getElementById('tlFallback').style.display='inline-flex';" style="width:46px;height:46px;border-radius:10px;border:2px solid #fbbf24;background:#064e3b;object-fit:contain;" />
+        <div id="tlFallback" style="display:none;width:46px;height:46px;border-radius:10px;border:2px solid #fbbf24;background:#064e3b;align-items:center;justify-content:center;font-weight:900;">TL</div>
         <div>
           <h1 class="brand-title">TRILAX HEALTH CARE — Admin Dashboard</h1>
           <p class="brand-sub">Prop: R.P. TRILAX HEALTH CARE • Rajendra Nagar, Madhupatna, Cuttack • 8 AM – 11 PM</p>
@@ -65,7 +63,7 @@
       <h2 style="margin:0 0 6px;color:var(--emerald-dark);">🔐 Admin Login</h2>
       <p style="margin:0 0 14px;font-size:13px;color:var(--muted);">Enter your admin password to view live orders.</p>
       <input type="password" id="adminPassword" class="field" style="margin-bottom:12px;" placeholder="Enter Admin Password" required />
-      <button type="submit" class="btn btn-teal" style="width:100%;justify-content:center;padding:12px;">Login to Admin Dashboard</button>
+      <button type="submit" class="btn btn-teal" style="width:100%;justify-content:center;padding:12px;" id="loginSubmitBtn">Login to Admin Dashboard</button>
       <div id="loginError" style="color:var(--danger);font-size:13px;font-weight:700;margin-top:10px;"></div>
     </form>
   </section>
@@ -137,11 +135,13 @@
     }
 
     async function fetchOrders(pwd) {
-      const res = await fetch(`${ORDER_SHEET_URL}?action=orders&key=${encodeURIComponent(pwd)}`);
+      const url = `${ORDER_SHEET_URL}?action=orders&key=${encodeURIComponent(pwd)}&_=${Date.now()}`;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) return { unauthorized: false, error: `HTTP ${res.status}`, orders: [] };
       const data = await res.json();
-      if (data?.error) return { unauthorized: true, orders: [] };
+      if (data?.error) return { unauthorized: true, error: data.error, orders: [] };
       const list = Array.isArray(data?.orders) ? data.orders.map(normalizeOrder).reverse() : [];
-      return { unauthorized: false, orders: list };
+      return { unauthorized: false, error: "", orders: list };
     }
 
     function updateStats() {
@@ -223,30 +223,43 @@
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = document.getElementById("loginSubmitBtn");
+      const errEl = document.getElementById("loginError");
       const pwd = document.getElementById("adminPassword").value;
-      const r = await fetchOrders(pwd);
-      if (r.unauthorized) { document.getElementById("loginError").textContent = "Wrong Password"; return; }
-      adminKey = pwd; allOrders = r.orders; lastOrderCount = allOrders.length;
-      document.getElementById("loginSection").style.display = "none";
-      document.getElementById("dashboardSection").style.display = "block";
-      document.getElementById("logoutBtn").style.display = "inline-flex";
-      renderOrders();
-      setInterval(async () => {
-        if (!adminKey) return;
-        const fresh = await fetchOrders(adminKey);
-        if (!fresh.unauthorized) {
-          if (fresh.orders.length > lastOrderCount) playAlertSound();
-          lastOrderCount = fresh.orders.length;
-          allOrders = fresh.orders;
-          renderOrders();
-        }
-      }, 30000);
+      errEl.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "Checking...";
+      try {
+        const r = await fetchOrders(pwd);
+        if (r.unauthorized) { errEl.textContent = "Wrong Password"; return; }
+        if (r.error) { errEl.textContent = `Server error: ${r.error}`; return; }
+        adminKey = pwd; allOrders = r.orders; lastOrderCount = allOrders.length;
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("dashboardSection").style.display = "block";
+        document.getElementById("logoutBtn").style.display = "inline-flex";
+        renderOrders();
+        setInterval(async () => {
+          if (!adminKey) return;
+          const fresh = await fetchOrders(adminKey);
+          if (!fresh.unauthorized && !fresh.error) {
+            if (fresh.orders.length > lastOrderCount) playAlertSound();
+            lastOrderCount = fresh.orders.length;
+            allOrders = fresh.orders;
+            renderOrders();
+          }
+        }, 30000);
+      } catch (err) {
+        errEl.textContent = `Network error: ${err.message || "Failed to fetch"}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Login to Admin Dashboard";
+      }
     });
 
     document.getElementById("refreshBtn").addEventListener("click", async () => {
       if (!adminKey) return;
       const fresh = await fetchOrders(adminKey);
-      if (!fresh.unauthorized) { allOrders = fresh.orders; renderOrders(); }
+      if (!fresh.unauthorized && !fresh.error) { allOrders = fresh.orders; renderOrders(); }
     });
 
     document.getElementById("soundAlertBtn").addEventListener("click", () => {
@@ -255,7 +268,7 @@
     });
 
     document.getElementById("shareLaunchMsgBtn").addEventListener("click", () => {
-      const msg = "🎉 New Year 2027 Grand Launch — TRILAX HEALTH CARE (Rajendra Nagar, Madhupatna, Cuttack)! Flat 15% OFF + Extra 2% OFF with NEW2027. Order: https://www.trilaxhealthcare.com | Call: 7381987345";
+      const msg = "🎉 New Year 2027 Grand Launch — TRILAX HEALTH CARE (Rajendra Nagar, Madhupatna, Cuttack)! Flat 15% OFF + Extra 2% OFF with NEW2027. Dr. Soumya Ranjan Das ENT booking available. Order: https://www.trilaxhealthcare.com | Call: 7381987345";
       navigator.clipboard?.writeText(msg).catch(() => {});
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
     });
