@@ -46,34 +46,6 @@
       flex-wrap: wrap;
     }
 
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .logo-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #0f766e 0%, #064e3b 100%);
-      border: 1.5px solid #34d399;
-      box-shadow: 0 4px 12px rgba(6, 78, 59, 0.4), inset 0 0 0 1px rgba(251, 191, 36, 0.5);
-    }
-
-    .logo-badge img {
-      height: 44px;
-      width: auto;
-      border-radius: 8px;
-      background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%);
-      padding: 3px;
-      object-fit: contain;
-      display: block;
-      filter: hue-rotate(8deg) saturate(1.15) contrast(1.04);
-    }
-
     .brand-title { margin: 0; font-size: 18px; font-weight: 800; }
     .brand-sub { margin: 2px 0 0; font-size: 12px; color: #a7f3d0; }
 
@@ -100,7 +72,6 @@
       border: 1px solid rgba(251, 191, 36, 0.55);
     }
 
-    /* Login */
     .login-wrap {
       min-height: calc(100vh - 80px);
       display: flex;
@@ -136,10 +107,9 @@
       font-size: 13px;
       font-weight: 700;
       min-height: 18px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
-    /* Dashboard */
     .dashboard {
       display: none;
       max-width: 1260px;
@@ -169,68 +139,9 @@
     .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; }
     .stat-val { font-size: 22px; font-weight: 800; color: var(--emerald-dark); margin-top: 4px; }
 
-    .control-panel {
-      background: #ffffff;
-      border: 1px solid #99f6e4;
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 6px 18px rgba(6, 78, 59, 0.05);
-    }
-
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .panel-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--emerald-dark); }
-
-    .control-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .ctrl-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .ctrl-box label {
-      display: block;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--teal);
-      margin-bottom: 6px;
-    }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 6px;
-    }
-
-    .status-pill {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .status-open { background: #d1fae5; color: #065f46; }
-    .status-closed { background: #fee2e2; color: #991b1b; }
-
     .toolbar {
       display: grid;
-      grid-template-columns: 1fr auto auto auto;
+      grid-template-columns: 1fr auto auto;
       gap: 10px;
       margin-bottom: 14px;
       align-items: center;
@@ -248,7 +159,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
-      min-width: 1040px;
+      min-width: 980px;
     }
 
     th, td {
@@ -276,27 +187,21 @@
       color: #065f46;
     }
 
-    @media (max-width: 960px) {
+    @media (max-width: 900px) {
       .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .control-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 720px) {
+    @media (max-width: 640px) {
       .stats-grid { grid-template-columns: 1fr; }
-      .toolbar { grid-template-columns: 1fr 1fr; }
+      .toolbar { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand-wrap">
-        <span class="logo-badge">
-          <img src="logo.png" alt="TRILAX HEALTHCARE Logo" id="adminLogoImg" />
-        </span>
-        <div>
-          <h1 class="brand-title">TRILAX HEALTHCARE — Admin Dashboard</h1>
-          <p class="brand-sub">Rajendra Nagar, Cuttack • Open Daily 8 AM – 11 PM • Teal &amp; Emerald Control</p>
-        </div>
+      <div>
+        <h1 class="brand-title">TRILAX HEALTHCARE — Admin Dashboard</h1>
+        <p class="brand-sub">Rajendra Nagar, Cuttack • Open Daily 8 AM – 11 PM</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <a class="btn btn-light" href="/">← Storefront</a>
@@ -308,7 +213,7 @@
   <section class="login-wrap" id="loginSection">
     <form class="login-card" id="loginForm">
       <h2>🔐 Admin Login</h2>
-      <p>Enter your server-verified admin password to unlock live orders &amp; controls.</p>
+      <p>Enter your admin password to view live orders.</p>
       <input
         type="password"
         id="adminPassword"
@@ -326,8 +231,7 @@
   </section>
 
   <main class="dashboard" id="dashboardSection">
-    <!-- Top Summary Stat Cards -->
-    <section class="stats-grid" aria-label="Summary Stats">
+    <section class="stats-grid" aria-label="Order Statistics">
       <div class="stat-card">
         <div class="stat-label">Total Orders</div>
         <div class="stat-val" id="statTotalOrders">0</div>
@@ -341,72 +245,26 @@
         <div class="stat-val" id="statTotalRevenue">₹0.00</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Store Status</div>
-        <div class="stat-val" id="statStoreStatus" style="font-size:18px;">OPEN</div>
+        <div class="stat-label">Last Sync</div>
+        <div class="stat-val" id="statLastSync" style="font-size:16px;">—</div>
       </div>
     </section>
-
-    <!-- Live Website Control Panel -->
-    <section class="control-panel" aria-label="Live Website Control">
-      <div class="panel-head">
-        <h2 class="panel-title">⚙️ Live Website Control Panel</h2>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <span id="settingsSavedMsg" style="font-size:12px;font-weight:700;color:#059669;"></span>
-          <button type="button" class="btn btn-emerald" id="saveSettingsBtn">Save Website Settings</button>
-        </div>
-      </div>
-      <div class="control-grid">
-        <div class="ctrl-box">
-          <label>Store Open / Closed Toggle</label>
-          <div class="toggle-row">
-            <span id="storeStatusBadge" class="status-pill status-open">OPEN (8 AM – 11 PM)</span>
-            <button type="button" class="btn btn-teal" id="toggleStoreBtn">Toggle Store</button>
-          </div>
-        </div>
-        <div class="ctrl-box">
-          <label for="bannerTitleInput">Offer / Announcement Banner</label>
-          <input type="text" id="bannerTitleInput" class="field" style="margin-bottom:8px;" placeholder="Banner Headline" />
-          <input type="text" id="bannerSubInput" class="field" placeholder="Banner Subtitle / Timing" />
-        </div>
-        <div class="ctrl-box">
-          <label>Delivery Fee &amp; Discount Settings</label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <div>
-              <span style="font-size:11px;color:var(--muted);font-weight:700;">Free Delivery Min (₹)</span>
-              <input type="number" id="freeDeliveryMin" class="field" value="500" min="0" />
-            </div>
-            <div>
-              <span style="font-size:11px;color:var(--muted);font-weight:700;">Discount (%)</span>
-              <input type="number" id="discountPct" class="field" value="15" min="0" max="80" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Orders & Medicine Requests Management -->
-    <div class="panel-head">
-      <h2 class="panel-title">📦 Orders &amp; Medicine Requests</h2>
-      <span id="lastSyncLabel" style="font-size:12px;color:var(--muted);font-weight:700;"></span>
-    </div>
 
     <div class="toolbar">
       <input
         type="search"
         id="orderSearch"
         class="field"
-        placeholder="Search Order ID, Customer, Phone, Area, Medicine..."
+        placeholder="Search by Order ID, Customer Name, Phone, Area, Address, Medicine, Status..."
       />
       <select id="statusFilter" class="field" style="width:auto;">
         <option value="">All Statuses</option>
         <option value="Pending">Pending</option>
         <option value="Confirmed">Confirmed</option>
-        <option value="Request Only">Medicine Requests</option>
         <option value="Delivered">Delivered</option>
         <option value="Cancelled">Cancelled</option>
       </select>
       <button type="button" class="btn btn-blue" id="refreshBtn">🔄 Refresh</button>
-      <button type="button" class="btn btn-emerald" id="exportCsvBtn">⬇️ Export CSV</button>
     </div>
 
     <div class="table-wrap">
@@ -433,22 +291,15 @@
   </main>
 
   <script>
-    const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbxSMnugHfRPyh9kUTMGpihFPmuWRLt46w4EgxCCtW2HEVtXS4TqsXWQ1RBrBT7xyEdbDw/exec";
-    const SETTINGS_KEY = "trilax_admin_settings";
+    const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbxSMnugHfRPyh9kUTMGpihFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8r8T7xyEdbDw/exec";
 
     if (window.location.search) {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
+
     let adminKey = "";
     let allOrders = [];
     let filteredOrders = [];
-    let siteSettings = {
-      storeOpen: true,
-      bannerTitle: "DR. SOUMYA RANJAN DASH (Professor & HOD — Ear, Nose & Throat)",
-      bannerSub: "Timing: Everyday 7:30 PM – 8:30 PM | Sunday: 8:30 AM – 11:30 AM • For Booking Call: 7381987345",
-      freeDeliveryMin: 500,
-      discountPct: 15
-    };
 
     function esc(v) {
       return String(v ?? "")
@@ -461,34 +312,6 @@
     function parseAmount(val) {
       const n = parseFloat(String(val || "0").replace(/[^0-9.]/g, ""));
       return Number.isFinite(n) ? n : 0;
-    }
-
-    function loadSettingsUI() {
-      try {
-        const raw = localStorage.getItem(SETTINGS_KEY);
-        if (raw) siteSettings = { ...siteSettings, ...JSON.parse(raw) };
-      } catch (_) {}
-      document.getElementById("bannerTitleInput").value = siteSettings.bannerTitle;
-      document.getElementById("bannerSubInput").value = siteSettings.bannerSub;
-      document.getElementById("freeDeliveryMin").value = siteSettings.freeDeliveryMin;
-      document.getElementById("discountPct").value = siteSettings.discountPct;
-      renderStoreStatusUI();
-    }
-
-    function renderStoreStatusUI() {
-      const badge = document.getElementById("storeStatusBadge");
-      const statEl = document.getElementById("statStoreStatus");
-      if (siteSettings.storeOpen) {
-        badge.className = "status-pill status-open";
-        badge.textContent = "OPEN (8 AM – 11 PM)";
-        statEl.textContent = "OPEN";
-        statEl.style.color = "#059669";
-      } else {
-        badge.className = "status-pill status-closed";
-        badge.textContent = "CLOSED";
-        statEl.textContent = "CLOSED";
-        statEl.style.color = "#dc2626";
-      }
     }
 
     function normalizeOrder(row) {
@@ -517,8 +340,8 @@
     }
 
     async function fetchOrders(password) {
-      const url = ORDER_SHEET_URL + "?action=orders&key=" + encodeURIComponent(password);
-      const res = await fetch(url);
+      const endpoint = ORDER_SHEET_URL + "?action=orders&key=" + encodeURIComponent(password);
+      const res = await fetch(endpoint);
       const data = await res.json();
       if (data && data.error) {
         return { unauthorized: true, orders: [] };
@@ -526,8 +349,7 @@
       if (data && Array.isArray(data.orders)) {
         return { unauthorized: false, orders: data.orders.map(normalizeOrder).reverse() };
       }
-      const list = Array.isArray(data) ? data.slice(1) : [];
-      return { unauthorized: false, orders: list.map(normalizeOrder).reverse() };
+      return { unauthorized: true, orders: [] };
     }
 
     function updateStats() {
@@ -536,7 +358,7 @@
       document.getElementById("statPendingOrders").textContent = String(pending);
       const revenue = allOrders.reduce((acc, o) => acc + parseAmount(o.total), 0);
       document.getElementById("statTotalRevenue").textContent = `₹${revenue.toFixed(2)}`;
-      renderStoreStatusUI();
+      document.getElementById("statLastSync").textContent = new Date().toLocaleTimeString();
     }
 
     function renderOrders() {
@@ -552,11 +374,9 @@
         return hay.includes(q);
       });
 
-      document.getElementById("lastSyncLabel").textContent = `Synced: ${new Date().toLocaleTimeString()} • Showing ${filteredOrders.length}`;
-
       const tbody = document.getElementById("ordersTbody");
       if (!filteredOrders.length) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);">No matching orders or requests found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);">No matching orders found.</td></tr>`;
         return;
       }
 
@@ -603,40 +423,6 @@
       win.document.close();
     }
 
-    function exportCsv() {
-      const headers = ["Order ID", "Date", "Customer Name", "Phone", "Area", "Address", "Medicines", "Total Amount", "Payment Mode", "Order Status"];
-      const rows = filteredOrders.map((o) => [
-        o.orderId, o.date, o.name, o.phone, o.area, o.address, o.items, o.total, o.paymentMode, o.status
-      ]);
-      const csv = [headers, ...rows]
-        .map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(","))
-        .join("
-");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `trilax-orders-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    document.getElementById("toggleStoreBtn").addEventListener("click", () => {
-      siteSettings.storeOpen = !siteSettings.storeOpen;
-      renderStoreStatusUI();
-    });
-
-    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
-      siteSettings.bannerTitle = document.getElementById("bannerTitleInput").value.trim() || siteSettings.bannerTitle;
-      siteSettings.bannerSub = document.getElementById("bannerSubInput").value.trim() || siteSettings.bannerSub;
-      siteSettings.freeDeliveryMin = Number(document.getElementById("freeDeliveryMin").value || 500);
-      siteSettings.discountPct = Number(document.getElementById("discountPct").value || 15);
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(siteSettings));
-      const msg = document.getElementById("settingsSavedMsg");
-      msg.textContent = "✅ Settings saved";
-      setTimeout(() => { msg.textContent = ""; }, 2200);
-    });
-
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = document.getElementById("adminPassword");
@@ -657,7 +443,6 @@
         }
         adminKey = pwd;
         allOrders = result.orders;
-        loadSettingsUI();
         document.getElementById("loginSection").style.display = "none";
         document.getElementById("dashboardSection").style.display = "block";
         document.getElementById("logoutBtn").style.display = "inline-flex";
@@ -700,7 +485,6 @@
 
     document.getElementById("orderSearch").addEventListener("input", renderOrders);
     document.getElementById("statusFilter").addEventListener("change", renderOrders);
-    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
 
     document.getElementById("ordersTbody").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-print-idx]");
