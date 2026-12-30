@@ -214,6 +214,14 @@
       flex-wrap: wrap;
     }
 
+    .request-card.nrx-policy {
+      background: #FEF2F2;
+      border-color: #FECACA;
+    }
+    .request-card.nrx-policy strong {
+      color: #991B1B;
+    }
+
     .request-card strong { display: block; font-size: 15px; color: #9A3412; }
     .request-card p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 
@@ -270,9 +278,9 @@
     /* New Year Grand Launching Special Banner */
     .ny-banner {
       margin-top: 14px;
-      background: linear-gradient(120deg, #064E3B 0%, #047857 48%, #B45309 100%);
+      background: linear-gradient(120deg, #064E3B 0%, #047857 46%, #92400E 100%);
       color: #FFFFFF;
-      border: 2px solid #FDE047;
+      border: 2.5px solid #FACC15;
       border-radius: 18px;
       padding: 18px 22px;
       display: flex;
@@ -280,7 +288,7 @@
       justify-content: space-between;
       gap: 14px;
       flex-wrap: wrap;
-      box-shadow: 0 0 24px rgba(250, 204, 21, 0.28), 0 10px 26px rgba(6, 78, 59, 0.25);
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.34), 0 12px 28px rgba(6, 78, 59, 0.28);
     }
     .ny-launch-heading {
       font-size: 20px;
@@ -288,7 +296,7 @@
       letter-spacing: 0.6px;
       text-transform: uppercase;
       color: #FEF08A;
-      text-shadow: 0 0 14px rgba(254, 240, 138, 0.65), 0 2px 6px rgba(0, 0, 0, 0.45);
+      text-shadow: 0 0 16px rgba(254, 240, 138, 0.72), 0 2px 6px rgba(0, 0, 0, 0.5);
       display: block;
     }
     .ny-banner span.ny-sub {
@@ -302,12 +310,12 @@
       background: linear-gradient(135deg, #FDE047 0%, #10B981 100%);
       color: #064E3B;
       border: 1.5px solid #FEF9C3;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 900;
-      padding: 8px 14px;
+      padding: 9px 15px;
       border-radius: 999px;
       white-space: nowrap;
-      box-shadow: 0 0 16px rgba(253, 224, 71, 0.55);
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.62);
     }
 
     /* One-Time 3.5s Balloon Celebration Layer */
@@ -345,18 +353,9 @@
       transform: translateX(-50%);
     }
     @keyframes floatBalloonUp {
-      0% {
-        transform: translate3d(0, 0, 0) rotate(-4deg);
-        opacity: 0.96;
-      }
-      50% {
-        transform: translate3d(var(--b-sway, 22px), -58vh, 0) rotate(5deg);
-        opacity: 1;
-      }
-      100% {
-        transform: translate3d(calc(var(--b-sway, 22px) * -0.5), -122vh, 0) rotate(-3deg);
-        opacity: 0;
-      }
+      0% { transform: translate3d(0, 0, 0) rotate(-4deg); opacity: 0.96; }
+      50% { transform: translate3d(var(--b-sway, 22px), -58vh, 0) rotate(5deg); opacity: 1; }
+      100% { transform: translate3d(calc(var(--b-sway, 22px) * -0.5), -122vh, 0) rotate(-3deg); opacity: 0; }
     }
 
     /* Quick Actions */
@@ -466,10 +465,6 @@
     .price-now { font-size: 16px; font-weight: 800; color: var(--teal-dark); }
     .price-mrp { font-size: 12px; color: var(--muted); text-decoration: line-through; }
     .disc-tag { background: #ECFDF5; color: #047857; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
-    .nrx-badge {
-      background: #FEF2F2; color: var(--danger); border: 1px solid #FECACA;
-      border-radius: 10px; padding: 8px 10px; font-size: 11px; font-weight: 800; text-align: center;
-    }
     .add-btn {
       width: 100%; border: none; border-radius: 10px; padding: 9px 12px;
       background: var(--teal); color: #FFFFFF; font-size: 13px; font-weight: 800; cursor: pointer;
@@ -620,6 +615,17 @@
       margin-top: 26px; background: var(--teal-dark); color: #E2E8F0;
       padding: 20px; border-radius: 18px; text-align: center; font-size: 13px;
     }
+    .compliance-badge {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(254, 242, 242, 0.14);
+      border: 1px solid rgba(254, 202, 202, 0.55);
+      color: #FECACA;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
     .preview-launch-btn {
       background: none;
       border: none;
@@ -629,7 +635,7 @@
       cursor: pointer;
       text-decoration: underline;
       padding: 0;
-      margin-left: 6px;
+      margin-left: 8px;
     }
 
     /* Modals */
@@ -752,7 +758,7 @@
         <img src="logo.png" alt="TRILAX HEALTHCARE Logo" class="brand-logo" id="brandLogoImg" />
         <div>
           <h1 class="brand-title">TRILAX HEALTHCARE - Rajendra Nagar, Cuttack</h1>
-          <p class="brand-sub">Open Daily 8 AM – 11 PM • 15% OFF + Extra 2% New Year Discount • Express Cuttack Delivery</p>
+          <p class="brand-sub">Open Daily 8 AM – 11 PM • Category Discounts up to 15% + 1st Order Extra 1% OFF • Express Cuttack Delivery</p>
         </div>
       </div>
       <div class="header-actions">
@@ -790,10 +796,10 @@
     <!-- New Year Grand Launching Special Banner -->
     <section class="ny-banner" aria-label="New Year Grand Launching Special">
       <div>
-        <strong class="ny-launch-heading">🎉 NEW YEAR GRAND LAUNCHING SPECIAL</strong>
-        <span class="ny-sub">Welcome to TRILAX HEALTHCARE! Enjoy an automatic Extra 2% New Year Online Discount stacked on top of our existing 15% discount on all online orders.</span>
+        <strong class="ny-launch-heading">🎊✨ NEW YEAR GRAND LAUNCHING SPECIAL ✨🎊</strong>
+        <span class="ny-sub">Automatic category savings on every item (15% Tabs/Caps/Syrups, 10% Insulin, 5% OTC/Baby/Skin) plus an extra 1% on your 1st online order.</span>
       </div>
-      <div class="ny-pill">✨ 15% + EXTRA 2% ONLINE OFF</div>
+      <div class="ny-pill">🏆 NEW YEAR LAUNCHING OFFER: EXTRA 1% OFF ON YOUR 1ST ORDER + LOYALTY POINTS!</div>
     </section>
 
     <section class="quick-grid" aria-label="Quick Actions">
@@ -886,8 +892,8 @@
         </div>
         <div class="step-card">
           <div class="step-num">2</div>
-          <h3>15% + 2% OFF &amp; Instant Estimate</h3>
-          <p>Get 15% discount + Extra 2% New Year online discount automatically, FREE home delivery at ₹500+, and a downloadable order slip.</p>
+          <h3>Category OFF &amp; Instant Estimate</h3>
+          <p>Automatic discounts by type (15% Tabs/Caps/Syrups, 10% Insulin, 5% OTC/Baby/Skin) + 1% 1st-order bonus, FREE delivery at ₹500+, and 80mm slip.</p>
         </div>
         <div class="step-card">
           <div class="step-num">3</div>
@@ -960,7 +966,7 @@
       <div class="panel">
         <h3 class="section-title" style="font-size:16px;margin-bottom:8px;">Patient Reviews (4.9 ★ Cuttack Customer Ratings)</h3>
         <div class="review-item"><strong>Subhashree P. — Rajendra Nagar</strong>: "Authentic medicines delivered quickly with proper GST bill."</div>
-        <div class="review-item"><strong>Debashis M. — Link Road</strong>: "Flat 15% savings on monthly diabetes strips and helpful pharmacist."</div>
+        <div class="review-item"><strong>Debashis M. — Link Road</strong>: "Category savings on monthly medicines and helpful pharmacist."</div>
         <div class="review-item"><strong>Ananya S. — Badambadi</strong>: "Clear stock info and honest guidance on prescription items."</div>
       </div>
 
@@ -975,8 +981,8 @@
           <p style="margin:6px 0 0;color:var(--muted);">Orders with discounted subtotal of ₹500 or more get FREE Home Delivery. Orders below ₹500 have extra delivery charges by distance/convenience; Store Pickup is always Free.</p>
         </details>
         <details>
-          <summary>How do NRx / controlled medicines work?</summary>
-          <p style="margin:6px 0 0;color:var(--muted);">Controlled/NRx drugs cannot be added to online cart and require a store visit with an original prescription.</p>
+          <summary>Are NRx / Narcotic / Schedule X drugs sold online?</summary>
+          <p style="margin:6px 0 0;color:var(--muted);">No. NRx / Narcotic medicines are strictly not sold online as per pharmacy regulations.</p>
         </details>
         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
           <a class="hdr-btn" style="background:var(--teal);color:#fff;" href="tel:7381987345">Call 7381987345</a>
@@ -988,6 +994,7 @@
     <footer>
       <strong>TRILAX HEALTHCARE</strong> — Rajendra Nagar, Cuttack | Open Daily 8 AM – 11 PM | 100% Genuine Medicines | Original GST Invoice Delivered with Medicines
       <button type="button" class="preview-launch-btn" id="previewLaunchBtn" title="Preview 3.5s balloon launch animation">Preview Launch 🎈</button>
+      <div><span class="compliance-badge">Note: NRx / Narcotic drugs are strictly unavailable for online sale.</span></div>
     </footer>
   </main>
 
@@ -1054,12 +1061,12 @@
         <span id="cartMrpSubtotal">₹0.00</span>
       </div>
       <div class="cart-breakdown-row discount">
-        <span>15% Discount</span>
-        <span id="cartDisc15">-₹0.00</span>
+        <span>Category Discounts</span>
+        <span id="cartDiscCategory">-₹0.00</span>
       </div>
-      <div class="cart-breakdown-row discount">
-        <span>Extra 2% New Year Online Discount</span>
-        <span id="cartDisc2">-₹0.00</span>
+      <div class="cart-breakdown-row discount" id="cartFirstOrderRow">
+        <span id="cartFirstOrderLabel">1st Order Extra 1% Launching OFF</span>
+        <span id="cartDiscFirstOrder">-₹0.00</span>
       </div>
       <div class="cart-breakdown-row total">
         <span>Payable Total</span>
@@ -1218,16 +1225,17 @@
     const FORMSPREE_ENDPOINT = "https://formspree.io/f/mqpbnqpa";
     const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbyFVWEU1VLq7Ul9I9t7XKOQdZYZce8XGG4wydWoZcuG1l26XmTV19963Nj91Wwe1J0K/exec";
     const PHARMACY_WHATSAPP = "917381987345";
-    const DISCOUNT_RATE = 0.15;
-    const NEW_YEAR_EXTRA_RATE = 0.02;
+    const FIRST_ORDER_EXTRA_RATE = 0.01;
     const PAGE_SIZE = 24;
     const CART_STORAGE_KEY = "trilax_cart_v1";
     const NY_LAUNCH_SEEN_KEY = "trilax_ny_launch_seen";
+    const FIRST_ORDER_USED_KEY = "trilax_first_order_used";
 
+    const NRX_NOTICE_TEXT = "NRx / Narcotic medicines are strictly not sold online as per pharmacy regulations.";
     const NRX_KEYWORDS = [
-      "alprazolam", "clonazepam", "diazepam", "lorazepam", "zolpidem",
-      "tramadol", "codeine", "nitrazepam", "etizolam", "phenobarbital",
-      "pentazocine", "buprenorphine", "methylphenidate"
+      "nrx", "narcotic", "schedule x", "alprazolam", "clonazepam", "diazepam",
+      "lorazepam", "zolpidem", "tramadol", "codeine", "nitrazepam", "etizolam",
+      "phenobarbital", "pentazocine", "buprenorphine", "methylphenidate"
     ];
 
     const PROMOS = [
@@ -1237,9 +1245,9 @@
         sub: "Timing: Everyday 7:30 PM – 8:30 PM | Sunday: 8:30 AM – 11:30 AM • For Booking Call: 7381987345"
       },
       {
-        kicker: "NEW YEAR GRAND LAUNCHING SPECIAL",
-        title: "NEW YEAR GRAND LAUNCHING SPECIAL: FLAT 15% OFF + EXTRA 2% ONLINE DISCOUNT",
-        sub: "Serving Rajendra Nagar, Link Road, Badambadi & all of Cuttack with genuine batch-verified stock."
+        kicker: "NEW YEAR LAUNCHING OFFER",
+        title: "CATEGORY SAVINGS + EXTRA 1% OFF ON YOUR 1ST ONLINE ORDER",
+        sub: "15% Tabs/Caps/Syrups • 10% Insulin • 5% OTC/Baby/Skin • Serving Rajendra Nagar, Cuttack."
       },
       {
         kicker: "STORE TIMINGS",
@@ -1269,6 +1277,20 @@
     let receiptAutoCloseTimer = null;
     let lastReceiptData = null;
     let balloonCleanupTimer = null;
+
+    function isFirstOrderEligible() {
+      try {
+        return localStorage.getItem(FIRST_ORDER_USED_KEY) !== "true";
+      } catch (_) {
+        return true;
+      }
+    }
+
+    function markFirstOrderUsed() {
+      try {
+        localStorage.setItem(FIRST_ORDER_USED_KEY, "true");
+      } catch (_) {}
+    }
 
     function runBalloonLaunchAnimation() {
       const existing = document.getElementById("balloonLaunchLayer");
@@ -1374,13 +1396,28 @@
       });
     }
 
-    function isNrxDrug(name) {
-      const lower = String(name || "").toLowerCase();
+    function isNrxDrug(textOrProd) {
+      const combined = typeof textOrProd === "string"
+        ? textOrProd
+        : `${textOrProd?.name || ""} ${textOrProd?.category || ""} ${textOrProd?.pack || ""} ${textOrProd?.desc || ""}`;
+      const lower = String(combined).toLowerCase();
+      if (/\bnrx\b/i.test(lower)) return true;
       return NRX_KEYWORDS.some((kw) => lower.includes(kw));
     }
 
-    function discountedPrice(mrp) {
-      return +(Number(mrp || 0) * (1 - DISCOUNT_RATE)).toFixed(2);
+    function getCategoryDiscountRate(prod) {
+      const hay = `${prod?.name || ""} ${prod?.pack || ""} ${prod?.category || ""}`.toUpperCase();
+      if (/\bINSULIN\b/.test(hay)) return 0.10;
+      if (/\b(TAB|TABLET|CAP|CAPSULE|SYP|SYRUP|SUSP|SUSPENSION|DROP|DROPS)\b/.test(hay)) return 0.15;
+      return 0.05;
+    }
+
+    function discountedPrice(prodOrMrp) {
+      if (typeof prodOrMrp === "object" && prodOrMrp !== null) {
+        const rate = getCategoryDiscountRate(prodOrMrp);
+        return +(Number(prodOrMrp.mrp || 0) * (1 - rate)).toFixed(2);
+      }
+      return +(Number(prodOrMrp || 0) * (1 - 0.15)).toFixed(2);
     }
 
     function escapeHtml(v) {
@@ -1407,7 +1444,7 @@
       const pack = String(raw.pack || raw.packSize || raw.unit || "Standard Pack").trim();
       const category = String(raw.category || raw.Category || "Medicines").trim() || "Medicines";
       const desc = String(raw.desc || raw.description || raw.composition || "Genuine pharmacy stock from TRILAX HEALTHCARE.").trim();
-      return {
+      const item = {
         id: String(raw.id ?? raw.sku ?? raw.code ?? `MED-${index + 1}`),
         name,
         pack,
@@ -1418,6 +1455,8 @@
         _nameLower: name.toLowerCase(),
         _searchText: `${name} ${pack} ${category} ${desc}`.toLowerCase()
       };
+      if (isNrxDrug(item)) return null;
+      return item;
     }
 
     function extractRows(payload) {
@@ -1459,7 +1498,7 @@
 
     function addQty(id, delta) {
       const prod = catalogById.get(id);
-      if (!prod || isNrxDrug(prod.name)) return;
+      if (!prod || isNrxDrug(prod)) return;
       const current = Math.max(0, Number(cart[id] || 0));
       const next = current + delta;
       if (next <= 0) delete cart[id];
@@ -1469,9 +1508,6 @@
     }
 
     function renderQtyControls(prod) {
-      if (isNrxDrug(prod.name)) {
-        return `<div class="nrx-badge">NRx Store Only</div>`;
-      }
       const q = Math.max(0, Number(cart[prod.id] || 0));
       if (!q) {
         return `<button type="button" class="add-btn" data-cart-id="${escapeHtml(prod.id)}" data-delta="1">+ Add</button>`;
@@ -1499,6 +1535,7 @@
       const matches = [];
       for (let i = 0; i < catalog.length; i++) {
         const p = catalog[i];
+        if (isNrxDrug(p)) continue;
         if (p._searchText.includes(q)) matches.push(p);
       }
       matches.sort((a, b) => {
@@ -1514,6 +1551,7 @@
       const out = [];
       for (let i = 0; i < catalog.length; i++) {
         const p = catalog[i];
+        if (isNrxDrug(p)) continue;
         if (catLower && p.category.toLowerCase() !== catLower) continue;
         if (q && !p._searchText.includes(q)) continue;
         out.push(p);
@@ -1566,16 +1604,15 @@
 
       if (!filtered.length) {
         const query = rawQuery || activeCategory;
+        const nrxHit = isNrxDrug(query);
         grid.innerHTML = `
           <div class="status-box">
-            <div class="request-card" style="justify-content:center;text-align:left;">
+            <div class="request-card ${nrxHit ? "nrx-policy" : ""}" style="justify-content:center;text-align:left;">
               <div>
-                <strong>No matching medicine found for "${escapeHtml(query)}"</strong>
-                <p>Can't find your medicine? Request Medicine.</p>
+                <strong>${nrxHit ? "Restricted Pharmacy Policy" : `No matching medicine found for "${escapeHtml(query)}"`}</strong>
+                <p>${nrxHit ? escapeHtml(NRX_NOTICE_TEXT) : "Can't find your medicine? Request Medicine."}</p>
               </div>
-              <button type="button" class="arrange-btn" data-open-req-med="${escapeHtml(query)}">
-                Request Medicine
-              </button>
+              ${nrxHit ? "" : `<button type="button" class="arrange-btn" data-open-req-med="${escapeHtml(query)}">Request Medicine</button>`}
             </div>
           </div>
         `;
@@ -1585,7 +1622,9 @@
 
       const slice = filtered.slice(0, visibleLimit);
       grid.innerHTML = slice.map((p) => {
-        const priceNow = discountedPrice(p.mrp);
+        const discRate = getCategoryDiscountRate(p);
+        const discPct = Math.round(discRate * 100);
+        const priceNow = discountedPrice(p);
         const stockHtml = p.stock > 0
           ? `<span class="stock-ok">Qty: ${p.stock}</span>`
           : `<span class="stock-out">Out of stock (Orderable)</span>`;
@@ -1600,7 +1639,7 @@
               <div class="price-line">
                 <span class="price-now">₹${priceNow.toFixed(2)}</span>
                 <span class="price-mrp">₹${Number(p.mrp).toFixed(2)}</span>
-                <span class="disc-tag">15% OFF</span>
+                <span class="disc-tag">${discPct}% OFF</span>
               </div>
             </div>
             ${renderQtyControls(p)}
@@ -1623,6 +1662,21 @@
         dd.innerHTML = "";
         noMatch.style.display = "none";
         noMatch.innerHTML = "";
+        return;
+      }
+
+      if (isNrxDrug(rawQuery)) {
+        dd.style.display = "none";
+        dd.innerHTML = "";
+        noMatch.innerHTML = `
+          <div class="request-card nrx-policy">
+            <div>
+              <strong>NRx / Narcotic Policy Notice</strong>
+              <p>${escapeHtml(NRX_NOTICE_TEXT)}</p>
+            </div>
+          </div>
+        `;
+        noMatch.style.display = "block";
         return;
       }
 
@@ -1649,7 +1703,8 @@
       noMatch.innerHTML = "";
 
       const rowsHtml = matches.map((p) => {
-        const priceNow = discountedPrice(p.mrp);
+        const discPct = Math.round(getCategoryDiscountRate(p) * 100);
+        const priceNow = discountedPrice(p);
         const stockText = p.stock > 0
           ? `<span class="stock-ok">In stock (${p.stock})</span>`
           : `<span class="stock-out">Out of stock</span>`;
@@ -1659,7 +1714,7 @@
               <img ${productImgAttrs(p.name, "dd-thumb")} />
               <div>
                 <div style="font-weight:800;font-size:14px;">${highlightMatch(p.name, rawQuery)}</div>
-                <div class="dd-meta">${escapeHtml(p.pack)} • ₹${priceNow.toFixed(2)} (15% OFF) • ${stockText}</div>
+                <div class="dd-meta">${escapeHtml(p.pack)} • ₹${priceNow.toFixed(2)} (${discPct}% OFF) • ${stockText}</div>
               </div>
             </div>
             <div data-stop-detail="1">${renderQtyControls(p)}</div>
@@ -1699,32 +1754,38 @@
     function getCartSummary() {
       let itemsCount = 0;
       let mrpSubtotal = 0;
-      let subtotalAfter15 = 0;
+      let subtotalAfterCategory = 0;
       const lines = [];
       for (const [id, rawQty] of Object.entries(cart)) {
         const prod = catalogById.get(id);
         const qty = Math.max(0, Number(rawQty || 0));
-        if (!prod || qty <= 0) continue;
-        const unit15 = discountedPrice(prod.mrp);
+        if (!prod || qty <= 0 || isNrxDrug(prod)) continue;
+        const discRate = getCategoryDiscountRate(prod);
+        const discPct = Math.round(discRate * 100);
+        const unitDisc = +(Number(prod.mrp || 0) * (1 - discRate)).toFixed(2);
         const lineMrp = +(Number(prod.mrp || 0) * qty).toFixed(2);
-        const line15 = +(unit15 * qty).toFixed(2);
+        const lineAfterDisc = +(unitDisc * qty).toFixed(2);
         itemsCount += qty;
         mrpSubtotal += lineMrp;
-        subtotalAfter15 += line15;
-        lines.push({ prod, qty, unit: unit15, lineMrp, line15, lineTotal: line15 });
+        subtotalAfterCategory += lineAfterDisc;
+        lines.push({ prod, qty, discPct, unit: unitDisc, lineMrp, lineAfterDisc, lineTotal: lineAfterDisc });
       }
-      const disc15 = +(mrpSubtotal - subtotalAfter15).toFixed(2);
-      const extra2Disc = +(subtotalAfter15 * NEW_YEAR_EXTRA_RATE).toFixed(2);
-      const finalPayable = +(subtotalAfter15 - extra2Disc).toFixed(2);
+      const categoryDiscount = +(mrpSubtotal - subtotalAfterCategory).toFixed(2);
+      const firstOrderEligible = isFirstOrderEligible() && subtotalAfterCategory > 0;
+      const firstOrderDiscount = firstOrderEligible
+        ? +(subtotalAfterCategory * FIRST_ORDER_EXTRA_RATE).toFixed(2)
+        : 0;
+      const finalPayable = +(subtotalAfterCategory - firstOrderDiscount).toFixed(2);
       const earnedPoints = finalPayable >= 300 ? Math.floor(finalPayable / 300) : 0;
       const mode = document.getElementById("fulfillmentMode").value;
       const freeDelivery = mode === "Store Pickup" || finalPayable >= 500;
       return {
         itemsCount,
         mrpSubtotal: +mrpSubtotal.toFixed(2),
-        disc15,
-        subtotalAfter15: +subtotalAfter15.toFixed(2),
-        extra2Disc,
+        categoryDiscount,
+        subtotalAfterCategory: +subtotalAfterCategory.toFixed(2),
+        firstOrderEligible,
+        firstOrderDiscount,
         subtotal: finalPayable,
         earnedPoints,
         mode,
@@ -1734,13 +1795,27 @@
     }
 
     function renderCart() {
-      const { itemsCount, mrpSubtotal, disc15, extra2Disc, subtotal, mode, freeDelivery, lines } = getCartSummary();
+      const {
+        itemsCount,
+        mrpSubtotal,
+        categoryDiscount,
+        firstOrderEligible,
+        firstOrderDiscount,
+        subtotal,
+        mode,
+        freeDelivery,
+        lines
+      } = getCartSummary();
+
       document.getElementById("topCartCount").textContent = String(itemsCount);
       document.getElementById("cartTotalsText").textContent = `${itemsCount} items • ₹${subtotal.toFixed(2)}`;
 
       document.getElementById("cartMrpSubtotal").textContent = `₹${mrpSubtotal.toFixed(2)}`;
-      document.getElementById("cartDisc15").textContent = `-₹${disc15.toFixed(2)}`;
-      document.getElementById("cartDisc2").textContent = `-₹${extra2Disc.toFixed(2)}`;
+      document.getElementById("cartDiscCategory").textContent = `-₹${categoryDiscount.toFixed(2)}`;
+      document.getElementById("cartFirstOrderLabel").textContent = firstOrderEligible
+        ? "1st Order Extra 1% Launching OFF"
+        : "1st Order Extra 1% OFF (Used)";
+      document.getElementById("cartDiscFirstOrder").textContent = `-₹${firstOrderDiscount.toFixed(2)}`;
       document.getElementById("cartFinalTotal").textContent = `₹${subtotal.toFixed(2)}`;
 
       const banner = document.getElementById("deliveryRuleBanner");
@@ -1763,7 +1838,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F1F5F9;">
             <div>
               <strong>${escapeHtml(l.prod.name)}</strong>
-              <div style="font-size:12px;color:var(--muted);">${escapeHtml(l.prod.pack)} • ₹${l.line15.toFixed(2)} (after 15%)</div>
+              <div style="font-size:12px;color:var(--muted);">${escapeHtml(l.prod.pack)} • ${l.discPct}% OFF • ₹${l.lineAfterDisc.toFixed(2)}</div>
             </div>
             ${renderQtyControls(l.prod)}
           </div>
@@ -1799,7 +1874,8 @@
 
     function openDetail(id) {
       const p = catalogById.get(id);
-      if (!p) return;
+      if (!p || isNrxDrug(p)) return;
+      const discPct = Math.round(getCategoryDiscountRate(p) * 100);
       document.getElementById("detailTitle").textContent = p.name;
       const body = document.getElementById("detailBody");
       body.innerHTML = `
@@ -1809,9 +1885,9 @@
         <p style="margin:0 0 8px;font-size:13px;color:var(--muted);">${escapeHtml(p.pack)} • ${escapeHtml(p.category)} • Stock: ${p.stock}</p>
         <p style="margin:0 0 12px;font-size:14px;">${escapeHtml(p.desc)}</p>
         <div class="price-line" style="margin-bottom:14px;">
-          <span class="price-now">₹${discountedPrice(p.mrp).toFixed(2)}</span>
+          <span class="price-now">₹${discountedPrice(p).toFixed(2)}</span>
           <span class="price-mrp">₹${Number(p.mrp).toFixed(2)}</span>
-          <span class="disc-tag">15% + 2% OFF</span>
+          <span class="disc-tag">${discPct}% OFF</span>
         </div>
         ${renderQtyControls(p)}
       `;
@@ -1869,14 +1945,16 @@
         `Pay Mode: ${data.paymentMode}`,
         data.upiTxnId ? `UPI Ref:  ${data.upiTxnId}` : null,
         "--------------------------------",
-        ...data.items.map(i => `${i.name} x${i.qty}\n  Rs.${i.line15.toFixed(2)}`),
+        ...data.items.map(i => `${i.name} x${i.qty} (${i.discPct}% OFF)\n  Rs.${i.lineAfterDisc.toFixed(2)}`),
         "--------------------------------",
-        `MRP Subtotal:     Rs.${data.mrpSubtotal.toFixed(2)}`,
-        `15% Discount:    -Rs.${data.disc15.toFixed(2)}`,
-        `Extra 2% NY Off: -Rs.${data.extra2Disc.toFixed(2)}`,
-        `Points Earned:   +${data.earnedPoints}`,
-        `TOTAL PAYABLE:    Rs.${data.totalNum.toFixed(2)}`,
+        `MRP Subtotal:      Rs.${data.mrpSubtotal.toFixed(2)}`,
+        `Category OFF:     -Rs.${data.categoryDiscount.toFixed(2)}`,
+        data.firstOrderDiscount > 0 ? `1st Order 1% OFF: -Rs.${data.firstOrderDiscount.toFixed(2)}` : "1st Order 1% OFF:  Used",
+        `Points Earned:    +${data.earnedPoints}`,
+        `TOTAL PAYABLE:     Rs.${data.totalNum.toFixed(2)}`,
         "--------------------------------",
+        "UPI QR: trilaxhealthcare@okaxis",
+        "No NRx/Narcotics sold online",
         "GST Invoice w/ Delivery"
       ].filter(Boolean);
       return lines.join("\n");
@@ -2158,13 +2236,18 @@
         return;
       }
 
+      if (isNrxDrug(q)) {
+        appendChatMsg(`<span class="stock-out">${escapeHtml(NRX_NOTICE_TEXT)}</span>`);
+        return;
+      }
+
       if (!catalog.length) {
         appendChatMsg(`Live catalog is still loading—please try again in a moment, or call <a href="tel:7381987345"><strong>7381987345</strong></a>.`);
         return;
       }
 
       if (lower === "search medicine" || lower === "search medicines") {
-        appendChatMsg(`Type a medicine name (for example: <strong>Dolo 650</strong>, <strong>Telma 40</strong>, or <strong>Pan D</strong>) to check live stock &amp; 15% OFF price.`);
+        appendChatMsg(`Type a medicine name (for example: <strong>Dolo 650</strong>, <strong>Telma 40</strong>, or <strong>Pan D</strong>) to check live stock &amp; category discount.`);
         return;
       }
       const stopWords = new Set(["kindly", "tell", "price", "of", "check", "available", "medicine", "please", "rate", "cost"]);
@@ -2183,16 +2266,13 @@
       }
 
       const listHtml = matches.map((p) => {
-        const priceNow = discountedPrice(p.mrp).toFixed(2);
-        const status = isNrxDrug(p.name)
-          ? `<span class="stock-out">NRx Store Only</span>`
-          : p.stock > 0
-            ? `<span class="stock-ok">In stock (${p.stock})</span>`
-            : `<span class="stock-out">Out of stock</span>`;
-        const action = !isNrxDrug(p.name)
-          ? `<button type="button" class="chat-chip" style="margin-left:6px;" data-cart-id="${escapeHtml(p.id)}" data-delta="1">+ Add</button>`
-          : "";
-        return `<div style="padding:5px 0;border-bottom:1px solid #E2E8F0;"><strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.pack)})<br />₹${priceNow} (15% OFF) • ${status}${action}</div>`;
+        const discPct = Math.round(getCategoryDiscountRate(p) * 100);
+        const priceNow = discountedPrice(p).toFixed(2);
+        const status = p.stock > 0
+          ? `<span class="stock-ok">In stock (${p.stock})</span>`
+          : `<span class="stock-out">Out of stock</span>`;
+        const action = `<button type="button" class="chat-chip" style="margin-left:6px;" data-cart-id="${escapeHtml(p.id)}" data-delta="1">+ Add</button>`;
+        return `<div style="padding:5px 0;border-bottom:1px solid #E2E8F0;"><strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.pack)})<br />₹${priceNow} (${discPct}% OFF) • ${status}${action}</div>`;
       }).join("");
       appendChatMsg(`Found live stock for <strong>"${escapeHtml(cleanQ)}"</strong>:${listHtml}`);
     }
@@ -2225,6 +2305,11 @@
         if (!name || phone.length !== 10 || !meds) {
           reqStatusEl.style.color = "red";
           reqStatusEl.textContent = "Please enter your name, 10-digit phone, and medicine name(s).";
+          return;
+        }
+        if (isNrxDrug(meds)) {
+          reqStatusEl.style.color = "red";
+          reqStatusEl.textContent = NRX_NOTICE_TEXT;
           return;
         }
         reqSubmitBtn.disabled = true;
@@ -2364,7 +2449,7 @@
     document.getElementById("shareBonusBtn").addEventListener("click", () => {
       loyaltyPoints += 10;
       renderPoints();
-      const text = encodeURIComponent("Order genuine medicines with 15% + Extra 2% New Year OFF from TRILAX HEALTHCARE, Rajendra Nagar, Cuttack: https://wa.me/" + PHARMACY_WHATSAPP);
+      const text = encodeURIComponent("Order genuine medicines with category savings + 1st order 1% OFF from TRILAX HEALTHCARE, Rajendra Nagar, Cuttack: https://wa.me/" + PHARMACY_WHATSAPP);
       window.open(`https://wa.me/?text=${text}`, "_blank", "noopener");
     });
 
@@ -2433,7 +2518,7 @@
 
       const fullDeliveryAddress = `${area}, ${address}`;
       const medicineList = summary.lines
-        .map((l) => `${l.prod.name} (${l.prod.pack}) x ${l.qty} = ₹${l.line15.toFixed(2)}`)
+        .map((l) => `${l.prod.name} (${l.prod.pack}) x ${l.qty} [${l.discPct}% OFF] = ₹${l.lineAfterDisc.toFixed(2)}`)
         .join("\n");
       const totalAmount = `₹${summary.subtotal.toFixed(2)}`;
 
@@ -2444,8 +2529,8 @@
         "Delivery Address": fullDeliveryAddress,
         "Medicine List": medicineList,
         "MRP Subtotal": `₹${summary.mrpSubtotal.toFixed(2)}`,
-        "15% Discount": `-₹${summary.disc15.toFixed(2)}`,
-        "Extra 2% New Year Discount": `-₹${summary.extra2Disc.toFixed(2)}`,
+        "Category Discounts": `-₹${summary.categoryDiscount.toFixed(2)}`,
+        "1st Order Extra 1% OFF": `-₹${summary.firstOrderDiscount.toFixed(2)}`,
         "Payment Mode": paymentMode,
         "UPI Transaction ID": upiTxnId || "-",
         "Loyalty Points Earned": summary.earnedPoints,
@@ -2488,6 +2573,7 @@
         setOrderSubmitting(false);
       }
 
+      markFirstOrderUsed();
       loyaltyPoints += summary.earnedPoints;
 
       lastReceiptData = {
@@ -2501,11 +2587,12 @@
         items: summary.lines.map((l) => ({
           name: l.prod.name,
           qty: l.qty,
-          line15: l.line15
+          discPct: l.discPct,
+          lineAfterDisc: l.lineAfterDisc
         })),
         mrpSubtotal: summary.mrpSubtotal,
-        disc15: summary.disc15,
-        extra2Disc: summary.extra2Disc,
+        categoryDiscount: summary.categoryDiscount,
+        firstOrderDiscount: summary.firstOrderDiscount,
         earnedPoints: summary.earnedPoints,
         totalNum: summary.subtotal
       };
