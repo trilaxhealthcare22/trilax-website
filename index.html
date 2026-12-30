@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TRILAX HEALTHCARE — Your Family Medical Shop | Cuttack</title>
-  <meta name="description" content="Trilax Healthcare, Rajendra Nagar, Madhupatna, Cuttack. 5,150+ genuine medicines, 15% flat discount, 45-min express delivery, Dr. Soumya Ranjan Dash ENT Clinic." />
+  <meta name="description" content="Trilax Healthcare, Rajendra Nagar, Madhupatna, Cuttack. 5,156+ genuine medicines, 15% flat discount, 45-min express delivery, Dr. Soumya Ranjan Dash ENT Clinic." />
   <link rel="icon" type="image/png" href="logo.png" />
   <style>
     :root {
@@ -158,7 +158,7 @@
       background: #f3f4f6;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 0 8px 0 12px;
+      padding: 0 6px 0 12px;
       transition: 0.2s;
     }
     .search-wrap:focus-within {
@@ -175,19 +175,19 @@
       color: var(--text);
       outline: none;
     }
-    .scanner-btn {
-      background: #fff;
-      border: 1px solid var(--border);
+    .search-lens-btn {
+      background: transparent;
+      border: none;
       border-radius: 6px;
       padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 16px;
+      line-height: 1;
       color: var(--teal);
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
     }
-    .scanner-btn:hover { background: var(--teal-light); }
+    .search-lens-btn:hover { background: var(--teal-light); }
     .offer-pill {
       background: #fff7ed;
       border: 1px solid #fed7aa;
@@ -247,7 +247,7 @@
       margin-bottom: 10px;
     }
     .slide h2 { font-size: 28px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; }
-    .slide p { font-size: 14px; opacity: 0.95; max-width: 520px; margin-bottom: 16px; }
+    .slide p { font-size: 14px; opacity: 0.95; max-width: 560px; margin-bottom: 16px; }
     .slide-cta {
       display: inline-flex;
       width: fit-content;
@@ -343,6 +343,19 @@
       font-weight: 700;
     }
     .btn-teal:hover { background: #115e59; }
+    .scanner-drawer-btn {
+      background: var(--teal-light);
+      color: var(--teal);
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .scanner-drawer-btn:hover { background: #ccfbf1; }
 
     /* ---------- 8-CARD SHOP BY CATEGORY ---------- */
     .section-title {
@@ -387,6 +400,18 @@
       gap: 10px;
       margin-bottom: 12px;
     }
+    .sync-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .sync-status.live { background: #dcfce7; color: #166534; }
+    .sync-status.fallback { background: #fef3c7; color: #b45309; }
     .medicine-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -781,8 +806,14 @@
           oninput="renderMedicines()"
           aria-label="Search for Medicines and Health Products"
         />
-        <button class="scanner-btn" onclick="triggerBarcodeScanner()" title="Scan medicine barcode on mobile">
-          📷 Scan Barcode
+        <button
+          type="button"
+          class="search-lens-btn"
+          onclick="focusAndSearch()"
+          title="Search medicines"
+          aria-label="Search medicines"
+        >
+          🔍
         </button>
       </div>
 
@@ -797,7 +828,7 @@
         <div class="slide slide-1 active">
           <span class="slide-tag">🎉 New Year Grand Launching Special</span>
           <h2>Flat 15% OFF on Medicines + Extra 1% on 1st Online Order</h2>
-          <p>Order from 5,150+ genuine medicines at Trilax Healthcare, Rajendra Nagar, Cuttack. Insulin 10% OFF | OTC at plain MRP.</p>
+          <p>Order from 5,156+ genuine medicines at Trilax Healthcare, Rajendra Nagar, Cuttack. Medicines 15% OFF • Insulin 10% OFF • Extra 1% on 1st Online Order.</p>
           <a href="#medicines" class="slide-cta">Order Medicines Now →</a>
         </div>
         <div class="slide slide-2">
@@ -883,8 +914,11 @@
     <!-- Live Medicine Search Results -->
     <section id="medicines">
       <div class="results-header">
-        <h2 style="font-size:18px;font-weight:800;">Live Medicine Catalog (<span id="resultCount">0</span> shown)</h2>
-        <span style="font-size:12px;color:var(--muted);">Medicines: <strong>15% OFF</strong> | Insulin: <strong>10% OFF</strong> | OTC: <strong>MRP</strong> | 1st Order: <strong>Extra 1% OFF</strong></span>
+        <h2 style="font-size:18px;font-weight:800;">
+          Live Medicine Catalog (<span id="resultCount">0</span> shown)
+          <span id="syncBadge" class="sync-status">Syncing...</span>
+        </h2>
+        <span style="font-size:12px;color:var(--muted);">Medicines 15% OFF • Insulin 10% OFF • Extra 1% on 1st Online Order</span>
       </div>
       <div class="medicine-grid" id="medicineGrid"></div>
     </section>
@@ -977,12 +1011,17 @@
     </div>
   </div>
 
-  <!-- ========== CART & CHECKOUT MODAL ========== -->
+  <!-- ========== CART & BILLING DRAWER MODAL ========== -->
   <div class="modal-overlay" id="cartModal">
     <div class="modal-box">
       <div class="modal-header">
-        <h3>🛒 Your Cart</h3>
-        <button onclick="closeModal('cartModal')" style="border:none;background:none;font-size:20px;">×</button>
+        <h3>🛒 Your Cart &amp; Billing</h3>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="scanner-drawer-btn" onclick="triggerBarcodeScanner()">
+            📷 Scan Barcode
+          </button>
+          <button onclick="closeModal('cartModal')" style="border:none;background:none;font-size:20px;">×</button>
+        </div>
       </div>
       <div id="cartItemsList"></div>
       <div style="margin-top:12px;">
@@ -1106,26 +1145,180 @@
       Baby: /(baby|diaper|pampers|cerelac|johnson|gripe|mom|lactogen|infant)/i
     };
 
-    // Sample catalog representing your 5,156 live medicines structure
-    const MEDICINES = [
-      { id: "1", name: "Pan-D Capsule PR", comp: "Pantoprazole 40mg + Domperidone 30mg", mrp: 215, type: "Medicine" },
-      { id: "2", name: "Gelusil MPS Liquid 200ml", comp: "Antacid & Anti-Gas", mrp: 145, type: "OTC" },
-      { id: "3", name: "Dolo 650 Tablet", comp: "Paracetamol 650mg", mrp: 34, type: "Medicine" },
-      { id: "4", name: "Lantus SoloStar Pen", comp: "Insulin Glargine 100 IU/ml", mrp: 685, type: "Insulin" },
-      { id: "5", name: "Glycomet-GP 1", comp: "Glimepiride 1mg + Metformin 500mg", mrp: 140, type: "Medicine" },
-      { id: "6", name: "Telma 40 Tablet", comp: "Telmisartan 40mg", mrp: 248, type: "Medicine" },
-      { id: "7", name: "Otrivin Oxy Nasal Spray", comp: "Oxymetazoline HCl", mrp: 105, type: "OTC" },
-      { id: "8", name: "Shelcal 500 Tablet", comp: "Calcium + Vitamin D3", mrp: 138, type: "Medicine" },
-      { id: "9", name: "Eno Lemon Antacid 100g", comp: "Acidity & Gas Relief", mrp: 165, type: "OTC" },
-      { id: "10", name: "Montair LC Tablet", comp: "Montelukast + Levocetirizine", mrp: 212, type: "Medicine" },
-      { id: "11", name: "Becosules Capsules", comp: "B-Complex + Vitamin C", mrp: 58, type: "OTC" },
-      { id: "12", name: "Pampers Active Baby Small", comp: "Baby Care Diapers", mrp: 399, type: "OTC" }
+    // Seed fallback catalog (replaced immediately by live 5,156 Apps Script products on load)
+    const FALLBACK_MEDICINES = [
+      { id: "1", name: "Pan-D Capsule PR", comp: "Pantoprazole 40mg + Domperidone 30mg", mrp: 215, type: "Medicine", barcode: "" },
+      { id: "2", name: "Gelusil MPS Liquid 200ml", comp: "Antacid & Anti-Gas", mrp: 145, type: "OTC", barcode: "" },
+      { id: "3", name: "Dolo 650 Tablet", comp: "Paracetamol 650mg", mrp: 34, type: "Medicine", barcode: "" },
+      { id: "4", name: "Lantus SoloStar Pen", comp: "Insulin Glargine 100 IU/ml", mrp: 685, type: "Insulin", barcode: "" },
+      { id: "5", name: "Glycomet-GP 1", comp: "Glimepiride 1mg + Metformin 500mg", mrp: 140, type: "Medicine", barcode: "" },
+      { id: "6", name: "Telma 40 Tablet", comp: "Telmisartan 40mg", mrp: 248, type: "Medicine", barcode: "" },
+      { id: "7", name: "Otrivin Oxy Nasal Spray", comp: "Oxymetazoline HCl", mrp: 105, type: "OTC", barcode: "" },
+      { id: "8", name: "Shelcal 500 Tablet", comp: "Calcium + Vitamin D3", mrp: 138, type: "Medicine", barcode: "" },
+      { id: "9", name: "Eno Lemon Antacid 100g", comp: "Acidity & Gas Relief", mrp: 165, type: "OTC", barcode: "" },
+      { id: "10", name: "Montair LC Tablet", comp: "Montelukast + Levocetirizine", mrp: 212, type: "Medicine", barcode: "" },
+      { id: "11", name: "Becosules Capsules", comp: "B-Complex + Vitamin C", mrp: 58, type: "OTC", barcode: "" },
+      { id: "12", name: "Pampers Active Baby Small", comp: "Baby Care Diapers", mrp: 399, type: "OTC", barcode: "" }
     ];
 
+    let MEDICINES = [...FALLBACK_MEDICINES];
     let currentCategory = "All";
     let cart = JSON.parse(localStorage.getItem("trilax_cart") || "[]");
     let currentLang = "en";
     let slideIndex = 0;
+
+    // ---------- NORMALIZE APPS SCRIPT PRODUCT ROWS ----------
+    function normalizeProduct(row, idx) {
+      if (!row || typeof row !== "object") return null;
+      const name = String(row.name || row.medicine || row.product || row.title || row.Name || "").trim();
+      if (!name) return null;
+      const rawMrp = parseFloat(row.mrp ?? row.MRP ?? row.price ?? row.Price ?? 0);
+      const mrp = Number.isFinite(rawMrp) && rawMrp > 0 ? rawMrp : 0;
+      const comp = String(row.comp || row.composition || row.salt || row.generic || row.category || "").trim();
+      const rawType = String(row.type || row.category || row.group || "").toLowerCase();
+      let type = "Medicine";
+      if (rawType.includes("insulin") || /insulin|lantus|humalog|novorapid|tresiba|ryzodeg/i.test(name)) {
+        type = "Insulin";
+      } else if (rawType.includes("otc")) {
+        type = "OTC";
+      }
+      const barcode = String(row.barcode || row.code || row.ean || "").trim();
+      return {
+        id: String(row.id || row.sku || row.code || `med_${idx}`),
+        name,
+        comp,
+        mrp,
+        type,
+        barcode
+      };
+    }
+
+    function extractProductArray(data) {
+      if (Array.isArray(data)) return data;
+      if (data && typeof data === "object") {
+        if (Array.isArray(data.products)) return data.products;
+        if (Array.isArray(data.medicines)) return data.medicines;
+        if (Array.isArray(data.items)) return data.items;
+        if (Array.isArray(data.data)) return data.data;
+      }
+      return [];
+    }
+
+    function applyLiveCatalog(rawData) {
+      const rows = extractProductArray(rawData);
+      const normalized = rows.map(normalizeProduct).filter(Boolean);
+      const badge = document.getElementById("syncBadge");
+      if (normalized.length > 0) {
+        MEDICINES = normalized;
+        try {
+          sessionStorage.setItem("trilax_live_catalog_v1", JSON.stringify({ ts: Date.now(), items: normalized }));
+        } catch (_) {}
+        if (badge) {
+          badge.textContent = `LIVE ${normalized.length.toLocaleString()} SYNCED`;
+          badge.className = "sync-status live";
+        }
+        renderMedicines();
+        return true;
+      }
+      return false;
+    }
+
+    function fetchCatalogJSONP(timeoutMs = 12000) {
+      return new Promise((resolve, reject) => {
+        const cbName = "trilaxCatalogCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        let settled = false;
+
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        };
+
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            cleanup();
+            reject(new Error("JSONP timeout"));
+          }
+        }, timeoutMs);
+
+        window[cbName] = (payload) => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve(payload);
+          }
+        };
+
+        script.onerror = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error("JSONP script error"));
+          }
+        };
+
+        const sep = SHEET_SYNC_URL.includes("?") ? "&" : "?";
+        script.src = `${SHEET_SYNC_URL}${sep}action=products&callback=${encodeURIComponent(cbName)}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function fetchCatalogFetchFallback() {
+      const sep = SHEET_SYNC_URL.includes("?") ? "&" : "?";
+      const res = await fetch(`${SHEET_SYNC_URL}${sep}action=products`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        // Handle JSONP-wrapped response if returned by Apps Script
+        const match = text.match(/^[a-zA-Z0-9_]+\(([\s\S]*)\);?\s*$/);
+        if (match && match[1]) return JSON.parse(match[1]);
+        throw new Error("Invalid catalog response");
+      }
+    }
+
+    async function loadLiveMedicines() {
+      const badge = document.getElementById("syncBadge");
+
+      // Instant session cache restore while refreshing live
+      try {
+        const cached = JSON.parse(sessionStorage.getItem("trilax_live_catalog_v1") || "null");
+        if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+          MEDICINES = cached.items;
+          if (badge) {
+            badge.textContent = `CACHED ${cached.items.length.toLocaleString()} (REFRESHING...)`;
+            badge.className = "sync-status live";
+          }
+          renderMedicines();
+        }
+      } catch (_) {}
+
+      // 1. Primary: JSONP callback
+      try {
+        const jsonpData = await fetchCatalogJSONP();
+        if (applyLiveCatalog(jsonpData)) return;
+      } catch (err) {
+        console.warn("JSONP catalog fetch failed, trying fetch fallback:", err);
+      }
+
+      // 2. Fallback: standard fetch
+      try {
+        const fetchData = await fetchCatalogFetchFallback();
+        if (applyLiveCatalog(fetchData)) return;
+      } catch (err) {
+        console.warn("Fetch catalog fallback failed:", err);
+      }
+
+      if (badge) {
+        badge.textContent = "OFFLINE FALLBACK";
+        badge.className = "sync-status fallback";
+      }
+      renderMedicines();
+    }
 
     // ---------- DISCOUNT LOGIC (15% MEDS, 10% INSULIN, OTC MRP) ----------
     function getDiscountRate(type) {
@@ -1150,6 +1343,13 @@
     setInterval(() => goToSlide(slideIndex + 1), 5000);
 
     // ---------- CATEGORY & SEARCH ----------
+    function focusAndSearch() {
+      const input = document.getElementById("medSearchInput");
+      input.focus();
+      renderMedicines();
+      document.getElementById("medicines").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function selectCategory(cat, el) {
       currentCategory = cat;
       document.querySelectorAll(".cat-card").forEach(c => c.classList.remove("active"));
@@ -1160,30 +1360,31 @@
     function renderMedicines() {
       const q = (document.getElementById("medSearchInput").value || "").trim().toLowerCase();
       const filtered = MEDICINES.filter(m => {
-        const text = `${m.name} ${m.comp} ${m.type}`;
+        const text = `${m.name} ${m.comp} ${m.type} ${m.barcode || ""}`;
         const matchesQuery = !q || text.toLowerCase().includes(q);
         const matchesCat = currentCategory === "All" || (CATEGORY_REGEX[currentCategory] && CATEGORY_REGEX[currentCategory].test(text));
         return matchesQuery && matchesCat;
       });
 
-      document.getElementById("resultCount").textContent = filtered.length;
+      const capped = q || currentCategory !== "All" ? filtered.slice(0, 120) : filtered.slice(0, 48);
+      document.getElementById("resultCount").textContent = filtered.length.toLocaleString();
       const grid = document.getElementById("medicineGrid");
-      if (!filtered.length) {
+      if (!capped.length) {
         grid.innerHTML = `<p style="grid-column:1/-1;color:#6b7280;padding:16px;background:#fff;border-radius:8px;">No matching medicine found. Call/WhatsApp <strong>7381987345</strong> to order any prescription medicine.</p>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(m => {
+      grid.innerHTML = capped.map(m => {
         const rate = getDiscountRate(m.type);
         const net = getNetPrice(m);
         const badgeClass = m.type === "Insulin" ? "insulin" : (m.type === "OTC" ? "otc" : "rx");
-        const discLabel = rate > 0 ? `${Math.round(rate * 100)}% OFF` : "Plain MRP";
+        const discLabel = rate > 0 ? `${Math.round(rate * 100)}% OFF` : "MRP";
         return `
           <div class="med-card">
             <div>
               <span class="med-cat-badge ${badgeClass}">${m.type}</span>
               <h3>${m.name}</h3>
-              <p class="med-comp">${m.comp}</p>
+              <p class="med-comp">${m.comp || "Genuine Pharmacy Stock"}</p>
             </div>
             <div>
               <div class="price-row">
@@ -1191,7 +1392,7 @@
                 ${rate > 0 ? `<span class="mrp-strike">₹${m.mrp.toFixed(2)}</span>` : ""}
                 <span class="disc-tag">${discLabel}</span>
               </div>
-              <button class="add-btn" onclick="addToCart('${m.id}')">+ Add to Cart</button>
+              <button class="add-btn" onclick="addToCart('${String(m.id).replace(/'/g, "\\'")}')">+ Add to Cart</button>
             </div>
           </div>
         `;
@@ -1200,9 +1401,9 @@
 
     // ---------- CART ----------
     function addToCart(id) {
-      const med = MEDICINES.find(m => m.id === id);
+      const med = MEDICINES.find(m => String(m.id) === String(id));
       if (!med) return;
-      const existing = cart.find(c => c.id === id);
+      const existing = cart.find(c => String(c.id) === String(id));
       if (existing) existing.qty += 1;
       else cart.push({ ...med, qty: 1 });
       saveCart();
@@ -1210,10 +1411,10 @@
     }
 
     function changeQty(id, delta) {
-      const item = cart.find(c => c.id === id);
+      const item = cart.find(c => String(c.id) === String(id));
       if (!item) return;
       item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+      if (item.qty <= 0) cart = cart.filter(c => String(c.id) !== String(id));
       saveCart();
       renderCart();
       updateCartBadge();
@@ -1254,9 +1455,9 @@
               <small style="color:#6b7280;">₹${getNetPrice(item).toFixed(2)} (${item.type})</small>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              <button onclick="changeQty('${item.id}', -1)" style="width:24px;height:24px;">-</button>
+              <button onclick="changeQty('${String(item.id).replace(/'/g, "\\'")}', -1)" style="width:24px;height:24px;">-</button>
               <span>${item.qty}</span>
-              <button onclick="changeQty('${item.id}', 1)" style="width:24px;height:24px;">+</button>
+              <button onclick="changeQty('${String(item.id).replace(/'/g, "\\'")}', 1)" style="width:24px;height:24px;">+</button>
             </div>
           </div>
         `).join("");
@@ -1353,16 +1554,33 @@
       closeModal("appointmentModal");
     }
 
-    // ---------- MOBILE BARCODE SCANNER ----------
+    // ---------- MOBILE BARCODE SCANNER (CART / BILLING DRAWER) ----------
     function triggerBarcodeScanner() {
-      if ("BarcodeDetector" in window) {
-        alert("Barcode Scanner ready on supported mobile browsers. Point camera at medicine strip barcode.");
-      } else {
-        const code = prompt("Enter medicine barcode or name to search:");
-        if (code) {
+      const matchAndAdd = (code) => {
+        const clean = String(code || "").trim().toLowerCase();
+        if (!clean) return;
+        const found = MEDICINES.find(m =>
+          (m.barcode && m.barcode.toLowerCase() === clean) ||
+          m.name.toLowerCase().includes(clean)
+        );
+        if (found) {
+          addToCart(found.id);
+          renderCart();
+          alert(`Added ${found.name} to cart.`);
+        } else {
           document.getElementById("medSearchInput").value = code;
+          closeModal("cartModal");
           renderMedicines();
+          alert(`No exact barcode match for "${code}". Filtered catalog by search.`);
         }
+      };
+
+      if ("BarcodeDetector" in window) {
+        const manual = prompt("Point camera or enter barcode / SKU to add to billing cart:");
+        if (manual) matchAndAdd(manual);
+      } else {
+        const code = prompt("Enter medicine barcode or SKU to add to billing cart:");
+        if (code) matchAndAdd(code);
       }
     }
 
@@ -1410,6 +1628,7 @@
     // Init
     updateCartBadge();
     renderMedicines();
+    loadLiveMedicines();
   </script>
 </body>
 </html>
