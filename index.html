@@ -148,6 +148,43 @@
       border-color: var(--coral);
     }
 
+    /* Live Status Pill & Language Toggle */
+    .live-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1.5px solid #6EE7B7;
+      color: #ECFDF5;
+      box-shadow: 0 0 14px rgba(110, 231, 183, 0.45);
+      white-space: nowrap;
+    }
+    .live-status-pill.closed {
+      background: rgba(220, 38, 38, 0.25);
+      border-color: #FCA5A5;
+      color: #FEF2F2;
+      box-shadow: 0 0 12px rgba(252, 165, 165, 0.35);
+    }
+    .lang-toggle-btn {
+      border: 1.5px solid #FDE047;
+      background: rgba(253, 224, 71, 0.18);
+      color: #FEF08A;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .lang-toggle-btn:hover {
+      background: #FDE047;
+      color: #0F172A;
+    }
+
     /* Search Bar + Auto-Suggest Dropdown */
     .search-band {
       max-width: 1240px;
@@ -321,6 +358,30 @@
 
     .promo-title { margin: 8px 0 4px; font-size: 21px; font-weight: 800; }
     .promo-sub { margin: 0; font-size: 14px; color: #FFF7ED; }
+
+    .promo-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .book-appt-btn {
+      border: 2px solid #FEF08A;
+      background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(254, 240, 138, 0.55);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .book-appt-btn:hover { transform: translateY(-1px); }
 
     .promo-dots { display: flex; gap: 8px; margin-top: 12px; }
     .promo-dot {
@@ -580,6 +641,19 @@
       color: var(--teal-dark);
     }
     .upi-box.open { display: block; }
+
+    /* Celebratory Order Confirmation Banner */
+    .order-celebration-banner {
+      background: linear-gradient(120deg, #ECFDF5 0%, #FEF9C3 100%);
+      border: 2px solid #10B981;
+      color: #065F46;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 10px;
+    }
 
     /* 80mm Thermal POS Receipt */
     .pos-receipt {
@@ -855,10 +929,12 @@
         <div>
           <h1 class="brand-title">TRILAX HEALTHCARE</h1>
           <div class="brand-loc">Rajendra Nagar, Madhupatna, Cuttack, Odisha</div>
-          <p class="brand-sub">Open Daily 8 AM – 11 PM • Medicines 15% OFF • Insulin 10% OFF • OTC Plain MRP • Phone: 7381987345</p>
+          <p class="brand-sub" id="brandSubText">Open Daily 8 AM – 11 PM • Medicines 15% OFF • Insulin 10% OFF • OTC Plain MRP • Phone: 7381987345</p>
         </div>
       </div>
       <div class="header-actions">
+        <span class="live-status-pill" id="liveStatusPill">🟢 OPEN NOW • 45-Min Delivery in Cuttack</span>
+        <button type="button" class="lang-toggle-btn" id="langToggleBtn">ଓଡ଼ିଆ / English</button>
         <button type="button" class="hdr-btn" id="trackOrderBtn">Track Order</button>
         <button type="button" class="hdr-btn" id="installAppBtn">Install App</button>
         <button type="button" class="hdr-btn" id="loyaltyBtn">Points: <span id="pointsCount">0</span></button>
@@ -889,22 +965,25 @@
         <span class="promo-kicker" id="promoKicker">ENT SPECIALIST • IMS &amp; SUM HOSPITAL, BBSR</span>
         <h2 class="promo-title" id="promoTitle">DR. SOUMYA RANJAN DASH (Professor &amp; HOD — Ear, Nose &amp; Throat)</h2>
         <p class="promo-sub" id="promoSub">Timing: Everyday 7:30 PM – 8:30 PM | Sunday: 8:30 AM – 11:30 AM • For Booking Call: 7381987345</p>
-        <div class="promo-dots" id="promoDots"></div>
+        <div class="promo-actions">
+          <button type="button" class="book-appt-btn" id="bookClinicApptBtn">📅 Book Clinic Appointment</button>
+          <div class="promo-dots" id="promoDots" style="margin-top:0;"></div>
+        </div>
       </div>
     </section>
 
     <!-- New Year Grand Launching Special Banner -->
     <section class="ny-banner" aria-label="New Year Grand Launching Special">
       <div>
-        <strong class="ny-launch-heading">🎊✨ NEW YEAR GRAND LAUNCHING SPECIAL ✨🎊</strong>
-        <span class="ny-sub">Medicines 15% OFF • Insulin 10% OFF • OTC/Baby/Skin Plain MRP • Extra 1% OFF on 1st online order.</span>
+        <strong class="ny-launch-heading" id="nyLaunchHeading">🎊✨ NEW YEAR GRAND LAUNCHING SPECIAL ✨🎊</strong>
+        <span class="ny-sub" id="nyLaunchSub">Medicines 15% OFF • Insulin 10% OFF • OTC/Baby/Skin Plain MRP • Extra 1% OFF on 1st online order.</span>
       </div>
-      <div class="ny-pill">🏆 NEW YEAR LAUNCHING OFFER: EXTRA 1% OFF ON YOUR 1ST ORDER + LOYALTY POINTS!</div>
+      <div class="ny-pill" id="nyLaunchPill">🏆 NEW YEAR LAUNCHING OFFER: EXTRA 1% OFF ON YOUR 1ST ORDER + LOYALTY POINTS!</div>
     </section>
 
     <section class="quick-grid" aria-label="Quick Actions">
       <button type="button" class="quick-card quick-green" id="uploadRxBtn">
-        <strong>Upload Prescription</strong>
+        <strong id="rxCardTitle">Upload Prescription</strong>
         <span>Fast pharmacist verification &amp; direct Sheet order</span>
       </button>
       <a class="quick-card quick-blue" href="tel:7381987345">
@@ -912,14 +991,14 @@
         <span>Open 8 AM – 11 PM • Direct dosage assistance</span>
       </a>
       <button type="button" class="quick-card quick-orange" id="refillBtn">
-        <strong>Monthly Refill Reminder</strong>
+        <strong id="refillCardTitle">Monthly Refill Reminder</strong>
         <span>Never miss chronic or BP/sugar doses</span>
       </button>
     </section>
 
     <div class="section-head" id="categoriesSection">
       <div>
-        <h2 class="section-title">Shop by Category</h2>
+        <h2 class="section-title" id="shopByCatTitle">Shop by Category</h2>
         <div class="catalog-meta" id="catalogMeta">Search or select a category to view live medicines</div>
       </div>
       <div class="cat-pills" id="categoryPills">
@@ -1040,6 +1119,31 @@
         <textarea id="reqMedDetails" rows="3" placeholder="Medicine Name(s) &amp; Quantity needed *" style="width:100%;padding:10px;margin-bottom:12px;border:1px solid #cbd5e1;border-radius:6px;"></textarea>
         <button type="button" id="submitDirectReqBtn" style="width:100%;background:#0284c7;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;font-size:15px;cursor:pointer;">Submit Request</button>
         <p id="directReqStatus" class="form-status"></p>
+      </div>
+    </div>
+
+    <!-- Clinic Appointment Booking Modal (Dr. Soumya Ranjan Dash) -->
+    <div id="clinicApptModal" class="modal-backdrop" aria-hidden="true">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h3 style="margin:0;font-size:18px;color:var(--teal-dark);">📅 Book Clinic Appointment — Dr. Soumya Ranjan Dash</h3>
+          <button type="button" class="close-x" data-close="clinicApptModal">×</button>
+        </div>
+        <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);">
+          ENT Specialist (Prof &amp; HOD) • Everyday: 7:30 PM – 8:30 PM | Sunday: 8:30 AM – 11:30 AM
+        </p>
+        <form id="clinicApptForm" class="form-row" style="margin-top:0;">
+          <input type="text" id="apptName" placeholder="Patient Name *" required />
+          <input type="number" id="apptAge" placeholder="Age *" min="1" max="120" required />
+          <input type="tel" id="apptMobile" placeholder="Mobile Number (10 digits) *" required />
+          <select id="apptDay" aria-label="Preferred Day">
+            <option value="Today Evening (7:30 PM – 8:30 PM)">Today Evening (7:30 PM – 8:30 PM)</option>
+            <option value="Sunday Morning (8:30 AM – 11:30 AM)">Sunday Morning (8:30 AM – 11:30 AM)</option>
+          </select>
+          <textarea id="apptSymptoms" rows="3" placeholder="Symptoms / ENT Complaint (e.g., Ear pain, Sinus, Throat infection) *" required></textarea>
+          <button type="submit" class="add-btn" id="submitClinicApptBtn">Confirm Appointment &amp; Get Token</button>
+        </form>
+        <div id="clinicApptConfirmation" style="display:none;margin-top:14px;padding:14px;border-radius:12px;background:#F0FDFA;border:1.5px solid #0F766E;"></div>
       </div>
     </div>
 
@@ -1341,6 +1445,7 @@
         <h3 style="margin:0;font-size:18px;color:var(--teal-dark);">Order Placed Successfully!</h3>
         <button type="button" class="close-x" data-close="receiptModal">×</button>
       </div>
+      <div id="orderCelebrationBanner" class="order-celebration-banner no-print"></div>
       <div id="orderIdBadge" class="order-id-pill no-print">Order ID: -</div>
       <div id="receiptContent" class="pos-receipt"></div>
       <div id="slipAutoCloseNote" class="no-print" style="font-size:12px;color:var(--teal-dark);font-weight:700;margin-top:8px;"></div>
@@ -1349,6 +1454,7 @@
       </div>
       <div class="no-print" style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
         <button type="button" class="add-btn" style="flex:1;" id="printBillBtn">Download / Print Slip</button>
+        <button type="button" class="arrange-btn" style="flex:1;background:var(--mint);" id="saveReceiptWhatsAppBtn">📲 Save Receipt on My WhatsApp</button>
         <button type="button" class="hdr-btn" style="background:var(--teal);color:#fff;" data-close="receiptModal">Done</button>
       </div>
     </div>
@@ -1380,6 +1486,8 @@
     const FIRST_ORDER_USED_KEY = "trilax_first_order_used";
     const PHONE_HISTORY_KEY = "trilax_phone_history_v1";
     const SHARE_BONUS_BY_PHONE_KEY = "trilax_share_bonus_v1";
+    const CLINIC_APPTS_KEY = "trilax_clinic_appointments_v1";
+    const LANG_KEY = "trilax_lang_v1";
 
     const NRX_NOTICE_TEXT = "NRx / Narcotic medicines are strictly not sold online as per pharmacy regulations.";
     const NRX_KEYWORDS = [
@@ -1430,6 +1538,46 @@
     let balloonCleanupTimer = null;
     let scannerStream = null;
     let scannerRafId = null;
+    let currentLang = localStorage.getItem(LANG_KEY) === "or" ? "or" : "en";
+
+    function updateLiveStatusPill() {
+      const pill = document.getElementById("liveStatusPill");
+      if (!pill) return;
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      const isOpen = mins >= (8 * 60) && mins <= (23 * 60);
+      if (isOpen) {
+        pill.className = "live-status-pill";
+        pill.textContent = currentLang === "or" ? "🟢 ଖୋଲା ଅଛି • କଟକରେ 45-ମିନିଟ୍ ଡେଲିଭରି" : "🟢 OPEN NOW • 45-Min Delivery in Cuttack";
+      } else {
+        pill.className = "live-status-pill closed";
+        pill.textContent = currentLang === "or" ? "🔴 ବନ୍ଦ • 8 AM ରେ ଖୋଲିବ" : "🔴 CLOSED • Opens 8:00 AM";
+      }
+    }
+
+    function applyLanguageUI() {
+      const isOr = currentLang === "or";
+      document.getElementById("langToggleBtn").textContent = isOr ? "English / ଓଡ଼ିଆ" : "ଓଡ଼ିଆ / English";
+      document.getElementById("brandSubText").textContent = isOr
+        ? "ପ୍ରତିଦିନ 8 AM – 11 PM • ଔଷଧ 15% OFF • ଇନସୁଲିନ୍ 10% OFF • ଫୋନ୍: 7381987345"
+        : "Open Daily 8 AM – 11 PM • Medicines 15% OFF • Insulin 10% OFF • OTC Plain MRP • Phone: 7381987345";
+      document.getElementById("searchInput").placeholder = isOr ? "ଔଷଧ ଖୋଜନ୍ତୁ..." : "Search medicines...";
+      document.getElementById("bookClinicApptBtn").textContent = isOr ? "📅 କ୍ଲିନିକ୍ ଆପଏଣ୍ଟମେଣ୍ଟ ବୁକ୍ କରନ୍ତୁ" : "📅 Book Clinic Appointment";
+      document.getElementById("nyLaunchHeading").textContent = isOr ? "🎊✨ ନୂଆ ବର୍ଷ ସ୍ୱତନ୍ତ୍ର ଲଞ୍ଚିଂ ଅଫର ✨🎊" : "🎊✨ NEW YEAR GRAND LAUNCHING SPECIAL ✨🎊";
+      document.getElementById("nyLaunchSub").textContent = isOr
+        ? "ଔଷଧ 15% OFF • ଇନସୁଲିନ୍ 10% OFF • ପ୍ରଥମ ଅର୍ଡରରେ ଅତିରିକ୍ତ 1% OFF।"
+        : "Medicines 15% OFF • Insulin 10% OFF • OTC/Baby/Skin Plain MRP • Extra 1% OFF on 1st online order.";
+      document.getElementById("nyLaunchPill").textContent = isOr
+        ? "🏆 ପ୍ରଥମ ଅର୍ଡରରେ 1% OFF + ଲୟାଲ୍ଟି ପଏଣ୍ଟ!"
+        : "🏆 NEW YEAR LAUNCHING OFFER: EXTRA 1% OFF ON YOUR 1ST ORDER + LOYALTY POINTS!";
+      document.getElementById("rxCardTitle").textContent = isOr ? "ପ୍ରେସକ୍ରିପସନ୍ ଅପଲୋଡ୍ କରନ୍ତୁ" : "Upload Prescription";
+      document.getElementById("refillCardTitle").textContent = isOr ? "ମାସିକ ରିଫିଲ୍ ରିମାଇଣ୍ଡର" : "Monthly Refill Reminder";
+      document.getElementById("shopByCatTitle").textContent = isOr ? "ବିଭାଗ ଅନୁସାରେ କିଣନ୍ତୁ" : "Shop by Category";
+      document.getElementById("placeOrderLabel").textContent = isSubmittingOrder
+        ? (isOr ? "ଅର୍ଡର ହେଉଛି..." : "Placing Order...")
+        : (isOr ? "ଅର୍ଡର କରନ୍ତୁ" : "Place Order");
+      updateLiveStatusPill();
+    }
 
     function compareVersions(a, b) {
       const pa = String(a || "0").split(".").map((n) => parseInt(n, 10) || 0);
@@ -2158,7 +2306,9 @@
       const label = document.getElementById("placeOrderLabel");
       btn.disabled = submitting;
       btn.classList.toggle("loading", submitting);
-      label.textContent = submitting ? "Placing Order..." : "Place Order";
+      label.textContent = submitting
+        ? (currentLang === "or" ? "ଅର୍ଡର ହେଉଛି..." : "Placing Order...")
+        : (currentLang === "or" ? "ଅର୍ଡର କରନ୍ତୁ" : "Place Order");
     }
     function generateOrderId(prefix = "TRX") {
       const stamp = Date.now().toString(36).toUpperCase().slice(-5);
@@ -2350,6 +2500,72 @@
     syncPaymentModeUI();
 
     attachImageFallback(document.getElementById("brandLogoImg"), fallbackSvgDataUri("TRILAX"));
+
+    document.getElementById("langToggleBtn").addEventListener("click", () => {
+      currentLang = currentLang === "en" ? "or" : "en";
+      localStorage.setItem(LANG_KEY, currentLang);
+      applyLanguageUI();
+    });
+
+    /* Clinic Appointment Booking Handler (Dr. Soumya Ranjan Dash) */
+    document.getElementById("bookClinicApptBtn").addEventListener("click", () => {
+      document.getElementById("clinicApptConfirmation").style.display = "none";
+      document.getElementById("clinicApptConfirmation").innerHTML = "";
+      openModal("clinicApptModal");
+    });
+
+    document.getElementById("clinicApptForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("apptName").value.trim();
+      const age = document.getElementById("apptAge").value.trim();
+      const mobile = document.getElementById("apptMobile").value.replace(/\D/g, "").slice(-10);
+      const day = document.getElementById("apptDay").value;
+      const symptoms = document.getElementById("apptSymptoms").value.trim();
+      const confBox = document.getElementById("clinicApptConfirmation");
+
+      if (!name || !age || mobile.length !== 10 || !symptoms) return;
+
+      const tokenNum = "TKN-" + String(Math.floor(100 + Math.random() * 900));
+      const apptId = generateOrderId("APT");
+      const bookingRecord = {
+        token: tokenNum,
+        orderId: apptId,
+        name,
+        age,
+        mobile,
+        day,
+        symptoms,
+        createdAt: new Date().toLocaleString("en-IN")
+      };
+
+      const savedAppts = loadJsonMap(CLINIC_APPTS_KEY);
+      const list = Array.isArray(savedAppts.list) ? savedAppts.list : [];
+      list.unshift(bookingRecord);
+      saveJsonMap(CLINIC_APPTS_KEY, { list });
+
+      postToPharmacySheet({
+        orderId: apptId,
+        name: `${name} [CLINIC APPT]`,
+        phone: mobile,
+        address: `ENT Clinic — ${day}`,
+        items: `Token: ${tokenNum} | Age: ${age} | Symptoms: ${symptoms}`,
+        total: "Clinic Appt",
+        paymentMode: "Clinic",
+        upiTxnId: "-",
+        formspreeFields: { "Token": tokenNum, "Patient": name, "Age": age, "Mobile": mobile, "Day": day, "Symptoms": symptoms }
+      }).catch(() => {});
+
+      confBox.style.display = "block";
+      confBox.innerHTML = `
+        <div style="font-size:15px;font-weight:900;color:var(--teal-dark);">✅ Appointment Confirmed!</div>
+        <div style="margin-top:6px;font-size:14px;"><strong>Token Number:</strong> <span style="background:#0F766E;color:#fff;padding:2px 8px;border-radius:6px;">${escapeHtml(tokenNum)}</span></div>
+        <div style="margin-top:6px;font-size:13px;"><strong>Doctor:</strong> Dr. Soumya Ranjan Dash (ENT Specialist)</div>
+        <div style="font-size:13px;"><strong>Patient:</strong> ${escapeHtml(name)} (Age ${escapeHtml(age)}) • ${escapeHtml(mobile)}</div>
+        <div style="font-size:13px;"><strong>Slot:</strong> ${escapeHtml(day)}</div>
+        <div style="font-size:13px;"><strong>Symptoms:</strong> ${escapeHtml(symptoms)}</div>
+      `;
+      document.getElementById("clinicApptForm").reset();
+    });
 
     document.addEventListener("click", (e) => {
       if (e.target.closest("#ddShowGridBtn")) {
@@ -2939,11 +3155,19 @@
 
       if (receiptAutoCloseTimer) { clearTimeout(receiptAutoCloseTimer); receiptAutoCloseTimer = null; }
       document.getElementById("slipAutoCloseNote").textContent = "";
+      document.getElementById("orderCelebrationBanner").textContent = `🎉 Thank You, ${name}! Your Order #${orderId} is Successfully Placed!`;
       document.getElementById("orderIdBadge").textContent = `Order ID: ${orderId}`;
       document.getElementById("receiptContent").innerHTML = buildThermalReceiptHtml(lastReceiptData);
 
       closeCartDrawer();
       openModal("receiptModal");
+    });
+
+    document.getElementById("saveReceiptWhatsAppBtn").addEventListener("click", () => {
+      if (!lastReceiptData) return;
+      const text = buildThermalReceiptText(lastReceiptData);
+      const targetPhone = /^91\d{10}$/.test("91" + lastReceiptData.phone) ? "91" + lastReceiptData.phone : PHARMACY_WHATSAPP;
+      window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
     });
 
     document.getElementById("printBillBtn").addEventListener("click", () => {
@@ -2983,11 +3207,13 @@
 
     runAppVersionRefreshIfNeeded().then(() => {
       maybeTriggerJan1FirstVisitBalloons();
+      applyLanguageUI();
       renderPromo();
       renderPoints();
       renderCart();
       fetchLiveCatalog();
     });
+    setInterval(updateLiveStatusPill, 60000);
   </script>
 
   <script>
