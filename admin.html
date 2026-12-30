@@ -53,7 +53,6 @@
     .btn-teal { background: var(--teal); color: #fff; }
     .btn-mint { background: var(--mint); color: #fff; }
     .btn-blue { background: var(--blue); color: #fff; }
-    .btn-red { background: var(--red); color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
     .wrap { max-width: 1280px; margin: 0 auto; padding: 18px; }
@@ -222,7 +221,8 @@
   </main>
 
   <script>
-    const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbyacl5J2LhWVygx2bvc-1w_MsxkmYO32MPQ-P1jbW3sNAaksBOVKQXxSBXGAMb88l7SXg/exec";
+    const ORDERS_ENDPOINT =
+      "https://script.google.com/macros/s/AKfycbyacl5J2LhWVygx2bvc-1w_MsxkmYO32MPQ-P1jbW3sNAaksBOVKQXxSBXGAMb88l7SXg/exec?action=orders&key=trilax2027";
     const UPI_VPA = "trilaxhealth42ms@fbl";
     const PAID_MAP_KEY = "trilax_admin_paid_v1";
     const STATUS_MAP_KEY = "trilax_admin_status_v1";
@@ -307,6 +307,31 @@
       return /\b(upi|online|gpay|phonepe|paytm|qr)\b/i.test(String(paymentMode || ""));
     }
 
+    function extractRawOrderRows(payload) {
+      if (Array.isArray(payload)) {
+        if (!payload.length) return [];
+        const first = payload[0];
+        if (Array.isArray(first)) {
+          const headerText = first.map((c) => String(c || "").toLowerCase()).join(" ");
+          const looksLikeHeader =
+            headerText.includes("order") ||
+            headerText.includes("date") ||
+            headerText.includes("phone") ||
+            headerText.includes("total");
+          return looksLikeHeader ? payload.slice(1) : payload;
+        }
+        return payload;
+      }
+      if (payload && typeof payload === "object") {
+        for (const key of ["orders", "data", "rows", "items", "records"]) {
+          if (Array.isArray(payload[key])) {
+            return extractRawOrderRows(payload[key]);
+          }
+        }
+      }
+      return [];
+    }
+
     function normalizeRow(row, idx) {
       const obj = Array.isArray(row)
         ? {
@@ -318,27 +343,43 @@
             items: row[5] ?? "",
             total: row[6] ?? "",
             paymentMode: row[7] ?? "COD",
-            upiTxnId: row[8] ?? ""
+            status: row[8] ?? "",
+            upiTxnId: row[9] ?? ""
           }
         : (row || {});
 
-      const orderId = String(obj.orderId || obj.Order_ID || `ROW-${idx + 1}`).trim();
-      const date = String(obj.date || obj.Date || "").trim();
-      const name = String(obj.name || obj.Customer || "").trim();
-      const phone = String(obj.phone || obj.Phone || "").replace(/\D/g, "").slice(-10);
-      const address = String(obj.address || obj.Address || "").trim();
-      const items = String(obj.items || obj.Medicines || "").trim();
-      const paymentMode = String(obj.paymentMode || obj.Payment_Mode || obj.payment || "COD").trim() || "COD";
-      const upiTxnId = String(obj.upiTxnId || obj.UTR || "").trim();
-      const parsedTotal = parseOrderTotal(obj.total ?? obj.Total ?? obj.amount, items);
+      const orderId = String(
+        obj.orderId ?? obj.Order_ID ?? obj["Order ID"] ?? obj.id ?? `ROW-${idx + 1}`
+      ).trim();
+      const date = String(obj.date ?? obj.Date ?? obj.timestamp ?? obj.Timestamp ?? "").trim();
+      const name = String(obj.name ?? obj.Customer ?? obj["Customer Name"] ?? "").trim();
+      const phone = String(obj.phone ?? obj.Phone ?? obj["Phone Number"] ?? "")
+        .replace(/\D/g, "")
+        .slice(-10);
+      const address = String(
+        obj.address ?? obj.Address ?? obj["Delivery Address"] ?? obj.area ?? ""
+      ).trim();
+      const items = String(
+        obj.items ?? obj.Medicines ?? obj["Medicine List"] ?? obj.medicines ?? ""
+      ).trim();
+      const paymentMode = String(
+        obj.paymentMode ?? obj.Payment_Mode ?? obj["Payment Mode"] ?? obj.payment ?? "COD"
+      ).trim() || "COD";
+      const upiTxnId = String(
+        obj.upiTxnId ?? obj.UTR ?? obj["UPI Transaction ID"] ?? ""
+      ).trim();
+      const totalRaw = obj.total ?? obj.Total ?? obj["Total Amount"] ?? obj.amount ?? "";
+      const parsedTotal = parseOrderTotal(totalRaw, items);
 
       const paidMap = loadMap(PAID_MAP_KEY);
       const statusMap = loadMap(STATUS_MAP_KEY);
 
-      const statusFromSheet = String(obj.status || obj.Status || "").trim();
+      const statusFromSheet = String(obj.status ?? obj.Status ?? "").trim();
       const status = statusMap[orderId] || statusFromSheet || "New";
 
-      const paidFromSheet = String(obj.paymentStatus || obj.paidStatus || "").toLowerCase();
+      const paidFromSheet = String(
+        obj.paymentStatus ?? obj.paidStatus ?? obj.Paid_Status ?? ""
+      ).toLowerCase();
       const isPaid = Object.prototype.hasOwnProperty.call(paidMap, orderId)
         ? Boolean(paidMap[orderId])
         : (paidFromSheet.includes("paid") && !paidFromSheet.includes("unpaid"));
@@ -356,6 +397,55 @@
         status,
         isPaid
       };
+    }
+
+    function fetchOrdersJsonp(url, timeoutMs = 9000) {
+      return new Promise((resolve, reject) => {
+        const cbName = "__trilaxOrdersCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        const script = document.createElement("script");
+        let timer = null;
+
+        const cleanup = () => {
+          if (timer) clearTimeout(timer);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        window[cbName] = (payload) => {
+          cleanup();
+          resolve(payload);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("JSONP load failed"));
+        };
+
+        timer = setTimeout(() => {
+          cleanup();
+          reject(new Error("JSONP timeout"));
+        }, timeoutMs);
+
+        const sep = url.includes("?") ? "&" : "?";
+        script.src = `${url}${sep}callback=${encodeURIComponent(cbName)}&_t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function fetchOrdersPayload() {
+      // Primary: JSONP to bypass CORS issues on Apps Script doGet, with JSON fetch fallback
+      try {
+        return await fetchOrdersJsonp(ORDERS_ENDPOINT);
+      } catch (_) {
+        const sep = ORDERS_ENDPOINT.includes("?") ? "&" : "?";
+        const res = await fetch(`${ORDERS_ENDPOINT}${sep}_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        // Support wrapped JSONP text if returned as callback(...)
+        const trimmed = text.trim();
+        const jsonpMatch = trimmed.match(/^[a-zA-Z0-9_$.]+\(([\s\S]*)\);?$/);
+        return JSON.parse(jsonpMatch ? jsonpMatch[1] : trimmed);
+      }
     }
 
     function playAlertBeep() {
@@ -489,9 +579,8 @@
       const syncMeta = document.getElementById("syncMeta");
       if (!isBackground) syncMeta.textContent = "Syncing...";
       try {
-        const res = await fetch(ORDER_SHEET_URL, { cache: "no-store" });
-        const data = await res.json();
-        const rawList = Array.isArray(data) ? data.slice(1) : (Array.isArray(data?.orders) ? data.orders : []);
+        const data = await fetchOrdersPayload();
+        const rawList = extractRawOrderRows(data);
         const parsed = rawList.map(normalizeRow).reverse();
 
         if (knownOrderIds.size > 0) {
