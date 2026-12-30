@@ -70,7 +70,7 @@
 
   <div id="loginView" class="login-box">
     <h3 style="margin-top:0;">Admin Sign In</h3>
-    <input id="adminKey" type="password" placeholder="Enter Admin Key" style="width:100%;margin-bottom:10px;box-sizing:border-box;" />
+    <input id="adminPassword" type="password" placeholder="Enter Admin Password" style="width:100%;margin-bottom:10px;box-sizing:border-box;" onkeydown="if(event.key==='Enter')verifyAndLoad()" />
     <button style="width:100%;background:var(--emerald);color:#fff;border:none;" onclick="verifyAndLoad()">Unlock Dashboard</button>
     <p id="loginErr" style="color:#dc2626;font-size:0.85rem;"></p>
   </div>
@@ -118,8 +118,8 @@
 
   <script>
     const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbxSMnugHfRPyh9kUTMGpihFPmuWRLt46w4EgxCCtW2HEVtXS4TqsXWQ1R8r8T7xyEdbDw/exec";
+    const ADMIN_PASSWORD = "[YOUR_PASSWORD]";
     const UPI_ID = "trilaxhealth42ms@fbl";
-    let adminKey = "";
     let orders = [];
     let seenOrderIds = new Set();
     let initializedOrders = false;
@@ -179,25 +179,24 @@
     }
 
     async function verifyAndLoad() {
-      adminKey = document.getElementById("adminKey").value.trim();
-      if (!adminKey) return;
-      const ok = await fetchOrders(false, true);
-      if (ok) {
-        document.getElementById("loginView").style.display = "none";
-        document.getElementById("dashView").style.display = "block";
-        document.getElementById("adminControls").style.display = "flex";
-        timer = setInterval(() => fetchOrders(false), 15000);
+      const entered = document.getElementById("adminPassword").value;
+      const errEl = document.getElementById("loginErr");
+      if (entered !== ADMIN_PASSWORD) {
+        errEl.textContent = "Invalid password.";
+        return;
       }
+      errEl.textContent = "";
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("dashView").style.display = "block";
+      document.getElementById("adminControls").style.display = "flex";
+      await fetchOrders(false, true);
+      timer = setInterval(() => fetchOrders(false), 15000);
     }
 
     async function fetchOrders(manual = false, initial = false) {
       try {
-        const res = await fetch(`${ORDER_SHEET_URL}?action=orders&key=${encodeURIComponent(adminKey)}&_=${Date.now()}`);
+        const res = await fetch(`${ORDER_SHEET_URL}?action=orders&_=${Date.now()}`);
         const data = await res.json();
-        if (data && data.auth === false) {
-          document.getElementById("loginErr").textContent = "Invalid admin key.";
-          return false;
-        }
         const rows = Array.isArray(data) ? data : (data.orders || data.data || []);
         const mapped = rows.map((r, i) => {
           const totalNum = Number(r.total ?? r.totalAmount ?? r.amount ?? 0);
@@ -231,7 +230,7 @@
         document.getElementById("syncStatus").textContent = `Last synced: ${new Date().toLocaleTimeString()} (${orders.length} orders)`;
         return true;
       } catch (e) {
-        if (initial) document.getElementById("loginErr").textContent = "Could not verify with server.";
+        document.getElementById("syncStatus").textContent = "Sync error — check Apps Script access.";
         return false;
       }
     }
@@ -311,7 +310,6 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           action: "updateOrder",
-          key: adminKey,
           orderId: o.orderId,
           status: o.status,
           paymentStatus: o.paymentStatus
@@ -355,7 +353,7 @@
       if (!o) return;
       const items = o.items.length ? o.items : [{ name: o.medicinesText || "Order Items", qty: 1, mrp: o.total }];
       const rowsHtml = items.map(i => {
-        const lineAmt = Number(i.mrp || 0) * (items.length === 1 && !i.unitPrice ? 1 : 1);
+        const lineAmt = Number(i.mrp || 0);
         return `
           <tr>
             <td>${escapeHtml(i.name)}</td>
