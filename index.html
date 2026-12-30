@@ -1076,14 +1076,6 @@
       </div>
     </section>
 
-    <!-- Top Trusted Brands Marquee Slider (Immediately below Hero Slider) -->
-    <section class="brand-marquee-section" aria-label="Top Trusted Brands">
-      <div class="brand-marquee-label">Top Trusted Brands</div>
-      <div class="brand-marquee-wrap" role="region" aria-label="Auto-scrolling trusted pharmaceutical brands">
-        <div class="brand-marquee-track" id="brandMarqueeTrack"></div>
-      </div>
-    </section>
-
     <!-- New Year Grand Launching Special Banner -->
     <section class="ny-banner" aria-label="New Year Grand Launching Special">
       <div>
@@ -2573,23 +2565,6 @@
       document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    function renderBrandMarquee() {
-      const track = document.getElementById("brandMarqueeTrack");
-      if (!track) return;
-      const looped = [...PHARMA_BRANDS, ...PHARMA_BRANDS];
-      track.innerHTML = looped.map((brand) => `
-        <button
-          type="button"
-          class="brand-card"
-          data-brand="${escapeHtml(brand.name)}"
-          aria-label="Search medicines by ${escapeHtml(brand.name)}"
-        >
-          ${brand.emblem}
-          ${brand.svg}
-        </button>
-      `).join("");
-    }
-
     function getCartSummary() {
       let itemsCount = 0;
       let mrpSubtotal = 0;
@@ -3090,10 +3065,6 @@
     document.getElementById("concernGrid").addEventListener("click", (e) => {
       const card = e.target.closest(".concern-card");
       if (card && card.dataset.concern) triggerHealthConcern(card.dataset.concern);
-    });
-    document.getElementById("brandMarqueeTrack").addEventListener("click", (e) => {
-      const card = e.target.closest(".brand-card");
-      if (card && card.dataset.brand) triggerBrandFilter(card.dataset.brand);
     });
 
     document.getElementById("fulfillmentMode").addEventListener("change", renderCart);
@@ -3670,7 +3641,6 @@
 
     runAppVersionRefreshIfNeeded().then(() => {
       maybeTriggerJan1FirstVisitBalloons();
-      renderBrandMarquee();
       renderPromo();
       applyLanguageUI();
       renderPoints();
