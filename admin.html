@@ -53,9 +53,32 @@
     .btn-teal { background: var(--teal); color: #fff; }
     .btn-mint { background: var(--mint); color: #fff; }
     .btn-blue { background: var(--blue); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
     .wrap { max-width: 1360px; margin: 0 auto; padding: 18px; }
+
+    .view-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--teal);
+      color: #FFFFFF;
+      border-color: var(--teal);
+    }
 
     .stats-grid {
       display: grid;
@@ -145,7 +168,7 @@
       background: #fff;
       font-size: 13px;
     }
-    .toolbar input { min-width: 260px; }
+    .toolbar input[type="search"] { min-width: 240px; }
     .sync-meta { font-size: 12px; color: var(--muted); font-weight: 600; }
 
     .table-wrap {
@@ -191,7 +214,7 @@
     }
     .paid-badge.paid { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
     .paid-badge.unpaid { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
-    .actions-col { display: flex; flex-direction: column; gap: 6px; min-width: 132px; }
+    .actions-col { display: flex; flex-direction: column; gap: 6px; min-width: 138px; }
 
     /* Delivery Boy & Collection Cell */
     .rider-cell {
@@ -213,12 +236,48 @@
     .collection-select.upi { background: #EFF6FF; border-color: #93C5FD; color: #1E40AF; font-weight: 700; }
     .collection-select.pending { background: #FFF7ED; border-color: #FDBA74; color: #9A3412; font-weight: 700; }
 
+    /* Clinic Appointments Panel */
+    .clinic-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .clinic-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .clinic-header h2 { margin: 0; font-size: 17px; color: var(--teal-dark); }
+    .clinic-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+    .clinic-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: #F0FDFA;
+      border: 1px solid #CCFBF1;
+      border-radius: 12px;
+    }
+    .clinic-form input, .clinic-form select {
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 12.5px;
+      background: #fff;
+    }
+
     @media (max-width: 900px) {
       .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 540px) {
       .stats-grid { grid-template-columns: 1fr; }
-      .toolbar input { min-width: 100%; }
+      .toolbar input[type="search"] { min-width: 100%; }
     }
   </style>
 </head>
@@ -234,89 +293,149 @@
     <div class="top-actions">
       <button type="button" class="btn btn-light" id="soundToggleBtn">🔔 New Order Sound Alert: ON</button>
       <button type="button" class="btn btn-coral" id="shareLaunchBtn">📣 Copy / Share New Year Launch Message</button>
+      <button type="button" class="btn btn-light" id="exportCsvBtn">📥 Export Daily Report (CSV)</button>
       <button type="button" class="btn btn-light" id="refreshBtn">↻ Refresh</button>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="stats-grid" aria-label="Order Summary">
-      <div class="stat-card">
-        <div class="stat-label">Total Orders</div>
-        <div class="stat-val" id="statTotalOrders">0</div>
+    <div class="view-tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabOrdersBtn" role="tab" aria-selected="true">💊 Medicine Orders</button>
+      <button type="button" class="tab-btn" id="tabClinicBtn" role="tab" aria-selected="false">🩺 Dr. Soumya Ranjan Das Clinic Appointments (<span id="clinicCountBadge">0</span>)</button>
+    </div>
+
+    <section id="ordersSection">
+      <section class="stats-grid" aria-label="Order Summary">
+        <div class="stat-card">
+          <div class="stat-label">Total Orders</div>
+          <div class="stat-val" id="statTotalOrders">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">UPI Paid</div>
+          <div class="stat-val mint" id="statUpiPaid">₹0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Cash Paid</div>
+          <div class="stat-val mint" id="statCashPaid">₹0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Unpaid / Pending</div>
+          <div class="stat-val coral" id="statUnpaid">₹0.00</div>
+        </div>
+      </section>
+
+      <section class="rider-report-card" aria-label="Delivery Boy Collection Report">
+        <div class="rider-report-head">
+          <h2>🛵 Delivery Boy Collection Report</h2>
+          <div class="rider-totals">
+            <span class="rider-pill cash" id="riderTotalCash">Cash Collected by Delivery Boy: ₹0.00</span>
+            <span class="rider-pill upi" id="riderTotalUpi">PhonePe / UPI Collected: ₹0.00</span>
+          </div>
+        </div>
+        <div class="rider-breakdown-grid" id="riderBreakdownGrid">
+          <div class="rider-chip">No delivery boy assignments or collections recorded yet.</div>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <div class="filter-group">
+          <input type="search" id="searchInput" placeholder="Filter by order ID, name, phone, area, medicine, rider..." />
+          <select id="dateFilter">
+            <option value="ALL">All Dates</option>
+            <option value="TODAY">Today</option>
+            <option value="YESTERDAY">Yesterday</option>
+            <option value="CUSTOM">Custom Date</option>
+          </select>
+          <input type="date" id="customDateInput" style="display:none;" aria-label="Custom filter date" />
+          <select id="statusFilter">
+            <option value="ALL">All Statuses</option>
+            <option value="New">New</option>
+            <option value="Packing">Packing</option>
+            <option value="Out for Delivery">Out for Delivery</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="sync-meta" id="syncMeta">Syncing...</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">UPI Paid</div>
-        <div class="stat-val mint" id="statUpiPaid">₹0.00</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Cash Paid</div>
-        <div class="stat-val mint" id="statCashPaid">₹0.00</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Unpaid / Pending</div>
-        <div class="stat-val coral" id="statUnpaid">₹0.00</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Area / Address</th>
+              <th>Medicines</th>
+              <th>Total</th>
+              <th>Payment</th>
+              <th>Delivery Boy &amp; Collection</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody">
+            <tr><td colspan="9" style="text-align:center;padding:24px;color:#64748B;">Loading orders...</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <section class="rider-report-card" aria-label="Delivery Boy Collection Report">
-      <div class="rider-report-head">
-        <h2>🛵 Delivery Boy Collection Report</h2>
-        <div class="rider-totals">
-          <span class="rider-pill cash" id="riderTotalCash">Cash Collected by Delivery Boy: ₹0.00</span>
-          <span class="rider-pill upi" id="riderTotalUpi">PhonePe / UPI Collected: ₹0.00</span>
+    <section id="clinicSection" style="display:none;">
+      <div class="clinic-card">
+        <div class="clinic-header">
+          <div>
+            <h2>🩺 Dr. Soumya Ranjan Das — ENT Clinic Appointments</h2>
+            <p class="clinic-sub">Daily: 7:30 PM – 8:30 PM • Sunday: 8:30 AM – 11:30 AM • Rajendra Nagar, Cuttack</p>
+          </div>
+          <div class="sync-meta" id="clinicSyncMeta">Synced with appointments &amp; local log</div>
+        </div>
+
+        <form class="clinic-form" id="addClinicApptForm">
+          <input type="text" id="apptPatientName" placeholder="Patient Name" required />
+          <input type="tel" id="apptPatientPhone" placeholder="Mobile (10 digits)" maxlength="10" required />
+          <input type="date" id="apptDate" required />
+          <input type="text" id="apptSlot" placeholder="Slot (e.g. 7:45 PM)" required />
+          <input type="text" id="apptNotes" placeholder="Reason / ENT Notes" />
+          <button type="submit" class="btn btn-teal">+ Add Appointment</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Token / ID</th>
+                <th>Patient</th>
+                <th>Date &amp; Slot</th>
+                <th>Notes</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clinicBody">
+              <tr><td colspan="6" style="text-align:center;padding:24px;color:#64748B;">No clinic appointments found.</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
-      <div class="rider-breakdown-grid" id="riderBreakdownGrid">
-        <div class="rider-chip">No delivery boy assignments yet.</div>
-      </div>
     </section>
-
-    <div class="toolbar">
-      <div class="filter-group">
-        <input type="search" id="searchInput" placeholder="Filter by order ID, name, phone, area, medicine, rider..." />
-        <select id="statusFilter">
-          <option value="ALL">All Statuses</option>
-          <option value="New">New</option>
-          <option value="Packing">Packing</option>
-          <option value="Out for Delivery">Out for Delivery</option>
-          <option value="Delivered">Delivered</option>
-          <option value="Cancelled">Cancelled</option>
-        </select>
-      </div>
-      <div class="sync-meta" id="syncMeta">Syncing...</div>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Order ID</th>
-            <th>Customer</th>
-            <th>Area / Address</th>
-            <th>Medicines</th>
-            <th>Total</th>
-            <th>Payment</th>
-            <th>Delivery Boy &amp; Collection</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="ordersBody">
-          <tr><td colspan="9" style="text-align:center;padding:24px;color:#64748B;">Loading orders...</td></tr>
-        </tbody>
-      </table>
-    </div>
   </main>
 
   <script>
-    const ORDERS_ENDPOINT =
-      "https://script.google.com/macros/s/AKfycbyacl5J2LhWVygx2bvc-1w_MsxkmYO32MPQ-P1jbW3sNAaksBOVKQXxSBXGAMb88l7SXg/exec?action=orders&key=trilax2027";
+    const BASE_SCRIPT_URL =
+      "https://script.google.com/macros/s/AKfycbyacl5J2LhWVygx2bvc-1w_MsxkmYO32MPQ-P1jbW3sNAaksBOVKQXxSBXGAMb88l7SXg/exec";
+    const ORDERS_ENDPOINT = `${BASE_SCRIPT_URL}?action=orders&key=trilax2027`;
+    const APPOINTMENTS_ENDPOINT = `${BASE_SCRIPT_URL}?action=appointments&key=trilax2027`;
     const UPI_VPA = "trilaxhealth42ms@fbl";
+
     const PAID_MAP_KEY = "trilax_admin_paid_v1";
     const STATUS_MAP_KEY = "trilax_admin_status_v1";
     const RIDER_MAP_KEY = "trilax_admin_rider_v1";
+    const DELETED_IDS_KEY = "trilax_admin_deleted_v1";
+    const CLINIC_APPT_KEY = "trilax_clinic_appointments_v1";
 
     let orders = [];
+    let appointments = [];
     let knownOrderIds = new Set();
     let soundEnabled = true;
 
@@ -341,11 +460,19 @@
       try { localStorage.setItem(key, JSON.stringify(map)); } catch (_) {}
     }
 
-    /**
-     * Parses an order total cleanly:
-     * - Strips ₹, Rs., INR, commas, and whitespace.
-     * - If totalRaw is missing or 0, extracts rupee amount from medicinesText.
-     */
+    function loadArray(key) {
+      try {
+        const arr = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveArray(key, arr) {
+      try { localStorage.setItem(key, JSON.stringify(arr)); } catch (_) {}
+    }
+
     function parseOrderTotal(totalRaw, itemsText = "") {
       const cleanNum = (str) => {
         const match = String(str ?? "")
@@ -394,7 +521,46 @@
       return /\b(upi|online|phonepe|gpay|paytm|qr)\b/i.test(String(paymentMode || ""));
     }
 
-    function extractRawOrderRows(payload) {
+    function toIsoDateKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function extractDateKey(dateStr) {
+      const s = String(dateStr || "").trim();
+      if (!s) return "";
+      const isoMatch = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+      const dmyMatch = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (dmyMatch) {
+        return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, "0")}-${dmyMatch[1].padStart(2, "0")}`;
+      }
+      const parsed = new Date(s);
+      if (!Number.isNaN(parsed.getTime())) {
+        return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
+      }
+      return "";
+    }
+
+    function matchesDateFilter(order) {
+      const mode = document.getElementById("dateFilter").value;
+      if (mode === "ALL") return true;
+      const key = extractDateKey(order.date);
+      if (!key) return false;
+      if (mode === "TODAY") return key === toIsoDateKey(0);
+      if (mode === "YESTERDAY") return key === toIsoDateKey(-1);
+      if (mode === "CUSTOM") {
+        const customVal = document.getElementById("customDateInput").value;
+        return !customVal || key === customVal;
+      }
+      return true;
+    }
+
+    function extractRawRows(payload, preferredKeys = ["orders", "data", "rows", "items", "records"]) {
       if (Array.isArray(payload)) {
         if (!payload.length) return [];
         const first = payload[0];
@@ -404,15 +570,16 @@
             headerText.includes("order") ||
             headerText.includes("date") ||
             headerText.includes("phone") ||
-            headerText.includes("total");
+            headerText.includes("total") ||
+            headerText.includes("patient");
           return looksLikeHeader ? payload.slice(1) : payload;
         }
         return payload;
       }
       if (payload && typeof payload === "object") {
-        for (const key of ["orders", "data", "rows", "items", "records"]) {
+        for (const key of preferredKeys) {
           if (Array.isArray(payload[key])) {
-            return extractRawOrderRows(payload[key]);
+            return extractRawRows(payload[key], preferredKeys);
           }
         }
       }
@@ -512,6 +679,29 @@
       };
     }
 
+    function normalizeAppointment(row, idx) {
+      const obj = Array.isArray(row)
+        ? {
+            id: row[0] ?? "",
+            date: row[1] ?? "",
+            slot: row[2] ?? "",
+            name: row[3] ?? "",
+            phone: row[4] ?? "",
+            notes: row[5] ?? "",
+            status: row[6] ?? "Scheduled"
+          }
+        : (row || {});
+      return {
+        id: String(obj.id ?? obj.token ?? obj.appointmentId ?? `APT-${idx + 1}`).trim(),
+        date: String(obj.date ?? obj.Date ?? toIsoDateKey(0)).trim(),
+        slot: String(obj.slot ?? obj.Slot ?? obj.time ?? "7:30 PM").trim(),
+        name: String(obj.name ?? obj.patientName ?? obj.Patient ?? "").trim(),
+        phone: String(obj.phone ?? obj.Phone ?? "").replace(/\D/g, "").slice(-10),
+        notes: String(obj.notes ?? obj.reason ?? obj.Notes ?? "").trim(),
+        status: String(obj.status ?? obj.Status ?? "Scheduled").trim()
+      };
+    }
+
     function persistRiderMeta(order) {
       const riderMap = loadMap(RIDER_MAP_KEY);
       riderMap[order.orderId] = {
@@ -522,9 +712,9 @@
       saveMap(RIDER_MAP_KEY, riderMap);
     }
 
-    function fetchOrdersJsonp(url, timeoutMs = 9000) {
+    function fetchJsonp(url, timeoutMs = 9000) {
       return new Promise((resolve, reject) => {
-        const cbName = "__trilaxOrdersCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        const cbName = "__trilaxCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
         const script = document.createElement("script");
         let timer = null;
 
@@ -534,20 +724,9 @@
           if (script.parentNode) script.parentNode.removeChild(script);
         };
 
-        window[cbName] = (payload) => {
-          cleanup();
-          resolve(payload);
-        };
-
-        script.onerror = () => {
-          cleanup();
-          reject(new Error("JSONP load failed"));
-        };
-
-        timer = setTimeout(() => {
-          cleanup();
-          reject(new Error("JSONP timeout"));
-        }, timeoutMs);
+        window[cbName] = (payload) => { cleanup(); resolve(payload); };
+        script.onerror = () => { cleanup(); reject(new Error("JSONP load failed")); };
+        timer = setTimeout(() => { cleanup(); reject(new Error("JSONP timeout")); }, timeoutMs);
 
         const sep = url.includes("?") ? "&" : "?";
         script.src = `${url}${sep}callback=${encodeURIComponent(cbName)}&_t=${Date.now()}`;
@@ -555,12 +734,12 @@
       });
     }
 
-    async function fetchOrdersPayload() {
+    async function fetchEndpointPayload(endpoint) {
       try {
-        return await fetchOrdersJsonp(ORDERS_ENDPOINT);
+        return await fetchJsonp(endpoint);
       } catch (_) {
-        const sep = ORDERS_ENDPOINT.includes("?") ? "&" : "?";
-        const res = await fetch(`${ORDERS_ENDPOINT}${sep}_t=${Date.now()}`, { cache: "no-store" });
+        const sep = endpoint.includes("?") ? "&" : "?";
+        const res = await fetch(`${endpoint}${sep}_t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
         const trimmed = text.trim();
@@ -585,12 +764,16 @@
       } catch (_) {}
     }
 
-    function renderDeliveryBoyReport() {
+    function getDateFilteredOrders() {
+      return orders.filter(matchesDateFilter);
+    }
+
+    function renderDeliveryBoyReport(scopedOrders = orders) {
       let totalCash = 0;
       let totalUpi = 0;
       const byRider = new Map();
 
-      for (const o of orders) {
+      for (const o of scopedOrders) {
         if (o.collectionMode === "Cash Collected") totalCash += o.totalNum;
         if (o.collectionMode === "PhonePe / UPI Collected") totalUpi += o.totalNum;
 
@@ -608,7 +791,7 @@
         }
         const entry = byRider.get(label);
         if (!entry.phone && o.riderPhone) entry.phone = o.riderPhone;
-        if (o.status === "Delivered" || o.collectionMode !== "Pending") entry.deliveredCount += 1;
+        if (o.status === "Delivered" || o.collectionMode !== "Pending" || key) entry.deliveredCount += 1;
         if (o.collectionMode === "Cash Collected") entry.cashHandover += o.totalNum;
         if (o.collectionMode === "PhonePe / UPI Collected") entry.upiCollected += o.totalNum;
       }
@@ -634,15 +817,13 @@
       `).join("");
     }
 
-    function renderStatsAndTable() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const statusFilter = document.getElementById("statusFilter").value;
-
+    function renderSummaryCards() {
+      const scoped = getDateFilteredOrders();
       let upiPaid = 0;
       let cashPaid = 0;
       let unpaid = 0;
 
-      for (const o of orders) {
+      for (const o of scoped) {
         if (!o.isPaid || o.collectionMode === "Pending") {
           unpaid += o.totalNum;
         } else if (o.collectionMode === "PhonePe / UPI Collected") {
@@ -656,14 +837,48 @@
         }
       }
 
-      document.getElementById("statTotalOrders").textContent = String(orders.length);
+      document.getElementById("statTotalOrders").textContent = String(scoped.length);
       document.getElementById("statUpiPaid").textContent = formatINR(upiPaid);
       document.getElementById("statCashPaid").textContent = formatINR(cashPaid);
       document.getElementById("statUnpaid").textContent = formatINR(unpaid);
 
-      renderDeliveryBoyReport();
+      renderDeliveryBoyReport(scoped);
+    }
 
-      const filtered = orders.filter((o) => {
+    function syncRowVisuals(idx, o) {
+      const tbody = document.getElementById("ordersBody");
+      const colSel = tbody.querySelector(`[data-collection-idx="${idx}"]`);
+      if (colSel) {
+        colSel.value = o.collectionMode;
+        colSel.className =
+          o.collectionMode === "Cash Collected" ? "collection-select cash" :
+          o.collectionMode === "PhonePe / UPI Collected" ? "collection-select upi" :
+          "collection-select pending";
+      }
+      const paidBtn = tbody.querySelector(`[data-toggle-paid="${idx}"]`);
+      if (paidBtn) {
+        paidBtn.className = o.isPaid ? "paid-badge paid" : "paid-badge unpaid";
+        paidBtn.textContent = o.isPaid ? "PAID ✓" : "UNPAID ✕";
+      }
+      const riderWaLink = tbody.querySelector(`[data-rider-wa-idx="${idx}"]`);
+      if (riderWaLink) {
+        const riderPhoneDigits = String(o.riderPhone || "").replace(/\D/g, "").slice(-10);
+        const riderMsg = encodeURIComponent(
+          `TRILAX HEALTH CARE Delivery:\nOrder #${o.orderId}\nCustomer: ${o.name} (${o.phone})\nAddress: ${o.address}\nAmount: ${formatINR(o.totalNum)}\nPayment: ${o.paymentMode}`
+        );
+        riderWaLink.href = riderPhoneDigits.length === 10
+          ? `https://wa.me/91${riderPhoneDigits}?text=${riderMsg}`
+          : `https://wa.me/?text=${riderMsg}`;
+      }
+    }
+
+    function renderStatsAndTable() {
+      renderSummaryCards();
+
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("statusFilter").value;
+
+      const filtered = getDateFilteredOrders().filter((o) => {
         if (statusFilter !== "ALL" && o.status !== statusFilter) return false;
         if (!q) return true;
         const hay = `${o.orderId} ${o.name} ${o.phone} ${o.address} ${o.items} ${o.paymentMode} ${o.riderName} ${o.riderPhone} ${o.collectionMode}`.toLowerCase();
@@ -681,9 +896,15 @@
         const paidBtnClass = o.isPaid ? "paid-badge paid" : "paid-badge unpaid";
         const paidBtnLabel = o.isPaid ? "PAID ✓" : "UNPAID ✕";
         const utrHtml = o.upiTxnId && o.upiTxnId !== "-" ? `<div style="font-size:11px;color:#475569;">UTR: ${esc(o.upiTxnId)}</div>` : "";
-        const waStatusText = encodeURIComponent(
-          `Hello ${o.name || "Customer"}, update for Order #${o.orderId} at TRILAX HEALTH CARE: Status is ${o.status}, Total ${formatINR(o.totalNum)}.`
+        const amountClean = Number(o.totalNum || 0).toFixed(2);
+        const thankYouMsg = encodeURIComponent(
+          `Thank you for ordering from TRILAX HEALTHCARE, Rajendra Nagar, Cuttack! Your Order #${o.orderId} (Total: ₹${amountClean}) is confirmed & being packed. For any help, call 7381987345.`
         );
+        const custPhone = String(o.phone || "").replace(/\D/g, "").slice(-10);
+        const custWaHref = custPhone.length === 10
+          ? `https://wa.me/91${custPhone}?text=${thankYouMsg}`
+          : `https://wa.me/?text=${thankYouMsg}`;
+
         const riderPhoneDigits = String(o.riderPhone || "").replace(/\D/g, "").slice(-10);
         const riderMsg = encodeURIComponent(
           `TRILAX HEALTH CARE Delivery:\nOrder #${o.orderId}\nCustomer: ${o.name} (${o.phone})\nAddress: ${o.address}\nAmount: ${formatINR(o.totalNum)}\nPayment: ${o.paymentMode}`
@@ -723,7 +944,7 @@
                   <option value="Cash Collected" ${o.collectionMode === "Cash Collected" ? "selected" : ""}>Cash Collected</option>
                   <option value="PhonePe / UPI Collected" ${o.collectionMode === "PhonePe / UPI Collected" ? "selected" : ""}>PhonePe / UPI Collected</option>
                 </select>
-                <a class="btn btn-mint btn-sm" style="text-decoration:none;justify-content:center;" target="_blank" rel="noopener" href="${riderWaHref}">🛵 Send Order to Delivery Boy via WhatsApp</a>
+                <a class="btn btn-mint btn-sm" data-rider-wa-idx="${idx}" style="text-decoration:none;justify-content:center;" target="_blank" rel="noopener" href="${riderWaHref}">🛵 Send Order to Delivery Boy via WhatsApp</a>
               </div>
             </td>
             <td>
@@ -738,12 +959,81 @@
                 <button type="button" class="${paidBtnClass}" data-toggle-paid="${idx}">${paidBtnLabel}</button>
                 <button type="button" class="btn btn-teal btn-sm" data-print-idx="${idx}">🖨️ Print 80mm Bill</button>
                 <a class="btn btn-blue btn-sm" style="text-decoration:none;justify-content:center;" href="tel:${esc(o.phone)}">📞 Call</a>
-                <a class="btn btn-mint btn-sm" style="text-decoration:none;justify-content:center;" target="_blank" rel="noopener" href="https://wa.me/91${esc(o.phone)}?text=${waStatusText}">💬 WhatsApp Status</a>
+                <a class="btn btn-mint btn-sm" style="text-decoration:none;justify-content:center;" target="_blank" rel="noopener" href="${custWaHref}">💬 WhatsApp Status</a>
+                <button type="button" class="btn btn-red btn-sm" data-delete-idx="${idx}">🗑️ Delete</button>
               </div>
             </td>
           </tr>
         `;
       }).join("");
+    }
+
+    function renderClinicTable() {
+      document.getElementById("clinicCountBadge").textContent = String(appointments.length);
+      const tbody = document.getElementById("clinicBody");
+      if (!appointments.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#64748B;">No clinic appointments found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = appointments.map((a, idx) => {
+        const phone = String(a.phone || "").replace(/\D/g, "").slice(-10);
+        const waMsg = encodeURIComponent(
+          `Hello ${a.name}, your ENT appointment with Dr. Soumya Ranjan Das at TRILAX HEALTHCARE, Rajendra Nagar, Cuttack is scheduled for ${a.date} (${a.slot}). Call 7381987345 for help.`
+        );
+        return `
+          <tr>
+            <td><strong>${esc(a.id)}</strong></td>
+            <td><strong>${esc(a.name)}</strong><div style="font-size:12px;color:#475569;">${esc(phone)}</div></td>
+            <td><strong>${esc(a.date)}</strong><div style="font-size:12px;color:#0F766E;">${esc(a.slot)}</div></td>
+            <td>${esc(a.notes || "-")}</td>
+            <td>
+              <select class="status-select" data-appt-status-idx="${idx}">
+                ${["Scheduled", "Checked In", "Completed", "Cancelled"].map((st) =>
+                  `<option value="${st}" ${a.status === st ? "selected" : ""}>${st}</option>`
+                ).join("")}
+              </select>
+            </td>
+            <td>
+              <div class="actions-col">
+                <a class="btn btn-mint btn-sm" style="text-decoration:none;justify-content:center;" target="_blank" rel="noopener" href="https://wa.me/91${esc(phone)}?text=${waMsg}">💬 WhatsApp Reminder</a>
+                <button type="button" class="btn btn-red btn-sm" data-appt-del-idx="${idx}">🗑️ Remove</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportDailyCsv() {
+      const scoped = getDateFilteredOrders();
+      const filterLabel = document.getElementById("dateFilter").value === "CUSTOM"
+        ? (document.getElementById("customDateInput").value || "custom")
+        : document.getElementById("dateFilter").value.toLowerCase();
+
+      const headers = [
+        "Order ID", "Date", "Customer Name", "Phone", "Address", "Medicines",
+        "Total (INR)", "Payment Mode", "Collection Mode", "Paid", "Status",
+        "Delivery Boy", "Delivery Boy Phone"
+      ];
+
+      const csvEscape = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const rows = scoped.map((o) => [
+        o.orderId, o.date, o.name, o.phone, o.address, o.items,
+        o.totalNum.toFixed(2), o.paymentMode, o.collectionMode,
+        o.isPaid ? "PAID" : "UNPAID", o.status, o.riderName, o.riderPhone
+      ].map(csvEscape).join(","));
+
+      const csvContent = [headers.map(csvEscape).join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `trilax-daily-report-${filterLabel}-${toIsoDateKey(0)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
     function print80mmBill(o) {
@@ -775,13 +1065,34 @@
       win.document.close();
     }
 
+    async function fetchAppointments() {
+      const localAppts = loadArray(CLINIC_APPT_KEY);
+      try {
+        const data = await fetchEndpointPayload(APPOINTMENTS_ENDPOINT);
+        const raw = extractRawRows(data, ["appointments", "data", "rows", "orders"]);
+        const remote = raw.map(normalizeAppointment);
+        const byId = new Map();
+        for (const a of [...remote, ...localAppts]) {
+          if (a.id) byId.set(a.id, a);
+        }
+        appointments = [...byId.values()];
+      } catch (_) {
+        appointments = localAppts;
+      }
+      renderClinicTable();
+    }
+
     async function fetchOrders(isBackground = false) {
       const syncMeta = document.getElementById("syncMeta");
       if (!isBackground) syncMeta.textContent = "Syncing...";
       try {
-        const data = await fetchOrdersPayload();
-        const rawList = extractRawOrderRows(data);
-        const parsed = rawList.map(normalizeRow).reverse();
+        const data = await fetchEndpointPayload(ORDERS_ENDPOINT);
+        const rawList = extractRawRows(data, ["orders", "data", "rows", "items", "records"]);
+        const deletedMap = loadMap(DELETED_IDS_KEY);
+        const parsed = rawList
+          .map(normalizeRow)
+          .reverse()
+          .filter((o) => !deletedMap[o.orderId]);
 
         if (knownOrderIds.size > 0) {
           const hasNew = parsed.some((o) => o.orderId && !knownOrderIds.has(o.orderId));
@@ -798,21 +1109,34 @@
       }
     }
 
-    document.getElementById("ordersBody").addEventListener("change", (e) => {
-      const statusSel = e.target.closest("[data-status-idx]");
-      if (statusSel) {
-        const idx = Number(statusSel.dataset.statusIdx);
+    function handleRiderOrCollectionUpdate(el) {
+      const nameInp = el.closest("[data-rider-name-idx]");
+      if (nameInp) {
+        const idx = Number(nameInp.dataset.riderNameIdx);
         const o = orders[idx];
         if (!o) return;
-        o.status = statusSel.value;
-        const map = loadMap(STATUS_MAP_KEY);
-        map[o.orderId] = o.status;
-        saveMap(STATUS_MAP_KEY, map);
-        renderStatsAndTable();
+        o.riderName = nameInp.value;
+        persistRiderMeta(o);
+        renderSummaryCards();
+        syncRowVisuals(idx, o);
         return;
       }
 
-      const colSel = e.target.closest("[data-collection-idx]");
+      const phoneInp = el.closest("[data-rider-phone-idx]");
+      if (phoneInp) {
+        const idx = Number(phoneInp.dataset.riderPhoneIdx);
+        const o = orders[idx];
+        if (!o) return;
+        const cleaned = phoneInp.value.replace(/\D/g, "").slice(-10);
+        if (phoneInp.value !== cleaned) phoneInp.value = cleaned;
+        o.riderPhone = cleaned;
+        persistRiderMeta(o);
+        renderSummaryCards();
+        syncRowVisuals(idx, o);
+        return;
+      }
+
+      const colSel = el.closest("[data-collection-idx]");
       if (colSel) {
         const idx = Number(colSel.dataset.collectionIdx);
         const o = orders[idx];
@@ -823,33 +1147,35 @@
         paidMap[o.orderId] = o.isPaid;
         saveMap(PAID_MAP_KEY, paidMap);
         persistRiderMeta(o);
-        renderStatsAndTable();
-        return;
+        renderSummaryCards();
+        syncRowVisuals(idx, o);
       }
+    }
 
-      const nameInp = e.target.closest("[data-rider-name-idx]");
-      if (nameInp) {
-        const idx = Number(nameInp.dataset.riderNameIdx);
-        const o = orders[idx];
-        if (!o) return;
-        o.riderName = nameInp.value.trim();
-        persistRiderMeta(o);
-        renderStatsAndTable();
-        return;
-      }
+    const ordersBodyEl = document.getElementById("ordersBody");
 
-      const phoneInp = e.target.closest("[data-rider-phone-idx]");
-      if (phoneInp) {
-        const idx = Number(phoneInp.dataset.riderPhoneIdx);
-        const o = orders[idx];
-        if (!o) return;
-        o.riderPhone = phoneInp.value.replace(/\D/g, "").slice(-10);
-        persistRiderMeta(o);
-        renderStatsAndTable();
-      }
+    ordersBodyEl.addEventListener("input", (e) => {
+      handleRiderOrCollectionUpdate(e.target);
     });
 
-    document.getElementById("ordersBody").addEventListener("click", (e) => {
+    ordersBodyEl.addEventListener("change", (e) => {
+      const statusSel = e.target.closest("[data-status-idx]");
+      if (statusSel) {
+        const idx = Number(statusSel.dataset.statusIdx);
+        const o = orders[idx];
+        if (!o) return;
+        o.status = statusSel.value;
+        const map = loadMap(STATUS_MAP_KEY);
+        map[o.orderId] = o.status;
+        saveMap(STATUS_MAP_KEY, map);
+        renderSummaryCards();
+        return;
+      }
+
+      handleRiderOrCollectionUpdate(e.target);
+    });
+
+    ordersBodyEl.addEventListener("click", (e) => {
       const paidBtn = e.target.closest("[data-toggle-paid]");
       if (paidBtn) {
         const idx = Number(paidBtn.dataset.togglePaid);
@@ -865,7 +1191,8 @@
         paidMap[o.orderId] = o.isPaid;
         saveMap(PAID_MAP_KEY, paidMap);
         persistRiderMeta(o);
-        renderStatsAndTable();
+        renderSummaryCards();
+        syncRowVisuals(idx, o);
         return;
       }
 
@@ -874,12 +1201,97 @@
         const idx = Number(printBtn.dataset.printIdx);
         const o = orders[idx];
         if (o) print80mmBill(o);
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-delete-idx]");
+      if (delBtn) {
+        const idx = Number(delBtn.dataset.deleteIdx);
+        const o = orders[idx];
+        if (!o) return;
+        const ok = confirm(`Delete Order #${o.orderId} (${o.name || "Customer"}) from the admin dashboard?`);
+        if (!ok) return;
+        const deletedMap = loadMap(DELETED_IDS_KEY);
+        deletedMap[o.orderId] = true;
+        saveMap(DELETED_IDS_KEY, deletedMap);
+        orders.splice(idx, 1);
+        renderStatsAndTable();
       }
     });
 
+    document.getElementById("addClinicApptForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const appt = {
+        id: "ENT-" + String(Date.now()).slice(-5),
+        name: document.getElementById("apptPatientName").value.trim(),
+        phone: document.getElementById("apptPatientPhone").value.replace(/\D/g, "").slice(-10),
+        date: document.getElementById("apptDate").value,
+        slot: document.getElementById("apptSlot").value.trim(),
+        notes: document.getElementById("apptNotes").value.trim(),
+        status: "Scheduled"
+      };
+      appointments.unshift(appt);
+      saveArray(CLINIC_APPT_KEY, appointments);
+      renderClinicTable();
+      e.target.reset();
+      document.getElementById("apptDate").value = toIsoDateKey(0);
+    });
+
+    document.getElementById("clinicBody").addEventListener("change", (e) => {
+      const sel = e.target.closest("[data-appt-status-idx]");
+      if (!sel) return;
+      const idx = Number(sel.dataset.apptStatusIdx);
+      if (!appointments[idx]) return;
+      appointments[idx].status = sel.value;
+      saveArray(CLINIC_APPT_KEY, appointments);
+    });
+
+    document.getElementById("clinicBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-appt-del-idx]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.apptDelIdx);
+      if (!appointments[idx]) return;
+      if (!confirm(`Remove clinic appointment for ${appointments[idx].name}?`)) return;
+      appointments.splice(idx, 1);
+      saveArray(CLINIC_APPT_KEY, appointments);
+      renderClinicTable();
+    });
+
+    const tabOrdersBtn = document.getElementById("tabOrdersBtn");
+    const tabClinicBtn = document.getElementById("tabClinicBtn");
+    tabOrdersBtn.addEventListener("click", () => {
+      tabOrdersBtn.classList.add("active");
+      tabOrdersBtn.setAttribute("aria-selected", "true");
+      tabClinicBtn.classList.remove("active");
+      tabClinicBtn.setAttribute("aria-selected", "false");
+      document.getElementById("ordersSection").style.display = "";
+      document.getElementById("clinicSection").style.display = "none";
+    });
+    tabClinicBtn.addEventListener("click", () => {
+      tabClinicBtn.classList.add("active");
+      tabClinicBtn.setAttribute("aria-selected", "true");
+      tabOrdersBtn.classList.remove("active");
+      tabOrdersBtn.setAttribute("aria-selected", "false");
+      document.getElementById("ordersSection").style.display = "none";
+      document.getElementById("clinicSection").style.display = "";
+    });
+
+    document.getElementById("dateFilter").addEventListener("change", (e) => {
+      const customInp = document.getElementById("customDateInput");
+      customInp.style.display = e.target.value === "CUSTOM" ? "" : "none";
+      if (e.target.value === "CUSTOM" && !customInp.value) {
+        customInp.value = toIsoDateKey(0);
+      }
+      renderStatsAndTable();
+    });
+    document.getElementById("customDateInput").addEventListener("change", renderStatsAndTable);
     document.getElementById("searchInput").addEventListener("input", renderStatsAndTable);
     document.getElementById("statusFilter").addEventListener("change", renderStatsAndTable);
-    document.getElementById("refreshBtn").addEventListener("click", () => fetchOrders(false));
+    document.getElementById("exportCsvBtn").addEventListener("click", exportDailyCsv);
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      fetchOrders(false);
+      fetchAppointments();
+    });
 
     document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
       soundEnabled = !soundEnabled;
@@ -896,8 +1308,13 @@
       }
     });
 
+    document.getElementById("apptDate").value = toIsoDateKey(0);
     fetchOrders(false);
-    setInterval(() => fetchOrders(true), 30000);
+    fetchAppointments();
+    setInterval(() => {
+      fetchOrders(true);
+      fetchAppointments();
+    }, 30000);
   </script>
 </body>
 </html>
