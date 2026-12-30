@@ -513,21 +513,8 @@
     .section-title { margin: 0; font-size: 19px; font-weight: 800; color: var(--teal-dark); }
     .catalog-meta { font-size: 13px; color: var(--muted); font-weight: 600; }
 
-    .cat-pills { display: flex; gap: 8px; flex-wrap: wrap; }
-    .cat-pill {
-      border: 1.5px solid var(--line);
-      background: #FFFFFF;
-      color: var(--ink);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .cat-pill.active { background: var(--teal); border-color: var(--teal); color: #FFFFFF; }
-
     /* Homepage Healthcare Sections */
-    .concern-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+    .concern-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .concern-card {
       background: #FFFFFF; border: 1.5px solid var(--line); border-radius: 16px;
       padding: 16px 12px; text-align: center; cursor: pointer;
@@ -550,13 +537,16 @@
     .step-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
 
     /* Auto-Scrolling Brand Logo Marquee Slider */
+    .brand-marquee-section {
+      margin-top: 12px;
+    }
     .brand-marquee-wrap {
       position: relative;
       overflow: hidden;
       background: #FFFFFF;
       border: 1px solid var(--line);
       border-radius: 16px;
-      padding: 14px 0;
+      padding: 12px 0;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
     .brand-marquee-wrap::before,
@@ -593,7 +583,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 7px 13px;
+      padding: 7px 14px;
       border-radius: 999px;
       border: 1px solid var(--line);
       background: #F8FAFC;
@@ -613,16 +603,26 @@
       box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
       outline: none;
     }
+    .brand-logo-img {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      object-fit: contain;
+      background: #FFFFFF;
+      padding: 1px;
+      flex-shrink: 0;
+      border: 1px solid #E2E8F0;
+    }
     .brand-badge {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       background: var(--brand-color, var(--teal));
       color: #FFFFFF;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 900;
       letter-spacing: 0.2px;
       flex-shrink: 0;
@@ -1060,6 +1060,13 @@
       </div>
     </section>
 
+    <!-- Top Trusted Brands Marquee Slider (Immediately below Hero Slider) -->
+    <section class="brand-marquee-section" aria-label="Top Trusted Brands">
+      <div class="brand-marquee-wrap" role="region" aria-label="Auto-scrolling trusted pharmaceutical brands">
+        <div class="brand-marquee-track" id="brandMarqueeTrack"></div>
+      </div>
+    </section>
+
     <!-- New Year Grand Launching Special Banner -->
     <section class="ny-banner" aria-label="New Year Grand Launching Special">
       <div>
@@ -1087,13 +1094,7 @@
     <div class="section-head" id="categoriesSection">
       <div>
         <h2 class="section-title" id="shopByCatTitle">Shop by Category</h2>
-        <div class="catalog-meta" id="catalogMeta">Search or select a category to view live medicines</div>
-      </div>
-      <div class="cat-pills" id="categoryPills">
-        <button type="button" class="cat-pill" data-cat="Medicines">Medicines</button>
-        <button type="button" class="cat-pill" data-cat="Baby Care">Baby Care</button>
-        <button type="button" class="cat-pill" data-cat="Skin & Hair">Skin &amp; Hair</button>
-        <button type="button" class="cat-pill" data-cat="Diabetes Care">Diabetes Care</button>
+        <div class="catalog-meta" id="catalogMeta">Search or select a health concern to view live medicines</div>
       </div>
     </div>
 
@@ -1114,35 +1115,45 @@
         <h2 class="section-title">Shop by Health Concern</h2>
       </div>
       <div class="concern-grid" id="concernGrid">
-        <button type="button" class="concern-card" data-query="Fever">
+        <button type="button" class="concern-card" data-concern="acidity">
+          <span class="concern-icon">🫙</span>
+          <div class="concern-title">Acidity / Gas</div>
+          <div class="concern-sub">Pan, Omez, Pantocid, Gelusil</div>
+        </button>
+        <button type="button" class="concern-card" data-concern="fever">
           <span class="concern-icon">🌡️</span>
           <div class="concern-title">Fever &amp; Pain</div>
-          <div class="concern-sub">Tablets &amp; drops</div>
+          <div class="concern-sub">Dolo, Calpol, Combiflam, Zerodol</div>
         </button>
-        <button type="button" class="concern-card" data-query="Diabetes">
+        <button type="button" class="concern-card" data-concern="cold">
+          <span class="concern-icon">🤧</span>
+          <div class="concern-title">Cold &amp; Cough</div>
+          <div class="concern-sub">Ascoril, Benadryl, Montek, Alex</div>
+        </button>
+        <button type="button" class="concern-card" data-concern="diabetes">
           <span class="concern-icon">🩸</span>
           <div class="concern-title">Diabetes Care</div>
-          <div class="concern-sub">Insulin &amp; strips</div>
+          <div class="concern-sub">Metformin, Insulin, Lantus</div>
         </button>
-        <button type="button" class="concern-card" data-query="BP">
+        <button type="button" class="concern-card" data-concern="bp">
           <span class="concern-icon">❤️</span>
           <div class="concern-title">Heart &amp; BP</div>
-          <div class="concern-sub">Daily cardiac care</div>
+          <div class="concern-sub">Telma, Amlodipine, Atorva</div>
         </button>
-        <button type="button" class="concern-card" data-query="Acidity">
-          <span class="concern-icon">🫙</span>
-          <div class="concern-title">Gastric &amp; Acidity</div>
-          <div class="concern-sub">PPIs &amp; antacids</div>
+        <button type="button" class="concern-card" data-concern="vitamins">
+          <span class="concern-icon">💊</span>
+          <div class="concern-title">Vitamins &amp; Immunity</div>
+          <div class="concern-sub">Becosules, Shelcal, Limcee</div>
         </button>
-        <button type="button" class="concern-card" data-query="Skin">
+        <button type="button" class="concern-card" data-concern="skin">
           <span class="concern-icon">✨</span>
           <div class="concern-title">Skin &amp; Hair</div>
-          <div class="concern-sub">Creams &amp; serums</div>
+          <div class="concern-sub">Betnovate, Candid, Cetaphil</div>
         </button>
-        <button type="button" class="concern-card" data-query="Baby">
+        <button type="button" class="concern-card" data-concern="baby">
           <span class="concern-icon">🍼</span>
           <div class="concern-title">Baby Care</div>
-          <div class="concern-sub">Diapers &amp; nutrition</div>
+          <div class="concern-sub">Cerelac, Lactogen, Nan, Gripe</div>
         </button>
       </div>
     </section>
@@ -1167,16 +1178,6 @@
           <h3>60-Min Delivery in Cuttack</h3>
           <p>Fast express delivery across Rajendra Nagar, Madhupatna &amp; Cuttack—or free store pickup with GST bill.</p>
         </div>
-      </div>
-    </section>
-
-    <section style="margin-top:24px;" aria-label="Top Trusted Brands">
-      <div class="section-head" style="margin-top:0;">
-        <h2 class="section-title">Top Trusted Brands</h2>
-        <div class="catalog-meta">Hover to pause • Click any brand to search medicines</div>
-      </div>
-      <div class="brand-marquee-wrap" role="region" aria-label="Auto-scrolling trusted pharmaceutical brands">
-        <div class="brand-marquee-track" id="brandMarqueeTrack"></div>
       </div>
     </section>
 
@@ -1553,7 +1554,7 @@
   </nav>
 
   <script>
-    const APP_VERSION = "2027.01.01";
+    const APP_VERSION = "2027.01.02";
     const APP_VERSION_KEY = "trilax_app_version";
     const APP_RELOAD_GUARD_KEY = "trilax_app_reloaded_" + APP_VERSION;
 
@@ -1580,25 +1581,56 @@
     ];
 
     const PHARMA_BRANDS = [
-      { name: "Cipla", badge: "CP", color: "#005596" },
-      { name: "Sun Pharma", badge: "SP", color: "#E65100" },
-      { name: "Abbott", badge: "AB", color: "#009ADE" },
-      { name: "Mankind", badge: "MK", color: "#1B5E20" },
-      { name: "Alkem", badge: "AL", color: "#0D47A1" },
-      { name: "Glenmark", badge: "GM", color: "#C62828" },
-      { name: "Himalaya", badge: "HM", color: "#2E7D32" },
-      { name: "Lupin", badge: "LP", color: "#00838F" },
-      { name: "Zydus", badge: "ZY", color: "#1565C0" },
-      { name: "Torrent Pharma", badge: "TP", color: "#B71C1C" },
-      { name: "Dr. Reddy's", badge: "DR", color: "#4A148C" },
-      { name: "GSK", badge: "GSK", color: "#F36F21" },
-      { name: "Pfizer", badge: "PF", color: "#0093D0" },
-      { name: "Sanofi", badge: "SN", color: "#7B1FA2" },
-      { name: "Intas", badge: "IN", color: "#00695C" },
-      { name: "Macleods", badge: "MC", color: "#283593" },
-      { name: "Aristo", badge: "AR", color: "#AD1457" },
-      { name: "IPCA", badge: "IP", color: "#0277BD" }
+      { name: "Cipla", domain: "cipla.com", badge: "CP", color: "#005596", terms: ["cipla", "montek", "azithral", "duolin", "budecort", "foracort"] },
+      { name: "Sun Pharma", domain: "sunpharma.com", badge: "SP", color: "#E65100", terms: ["sun pharma", "sunpharma", "telma", "pantocid", "volini", "rozavel"] },
+      { name: "Abbott", domain: "abbott.com", badge: "AB", color: "#009ADE", terms: ["abbott", "digene", "pan", "thyronorm", "duvadilan", "cremaffin"] },
+      { name: "Mankind", domain: "mankindpharma.com", badge: "MK", color: "#1B5E20", terms: ["mankind", "manforce", "unwanted", "gudcef", "moxikind", "pudin"] },
+      { name: "Alkem", domain: "alkemlabs.com", badge: "AL", color: "#0D47A1", terms: ["alkem", "pan-d", "taxim", "clavam", "xone", "gemcal"] },
+      { name: "Glenmark", domain: "glenmarkpharma.com", badge: "GM", color: "#C62828", terms: ["glenmark", "telma", "candid", "ascoryl", "luliconazole", "montair"] },
+      { name: "Himalaya", domain: "himalayawellness.in", badge: "HM", color: "#2E7D32", terms: ["himalaya", "liv.52", "liv52", "septic", "himplasia", "bonnisan"] },
+      { name: "Lupin", domain: "lupin.com", badge: "LP", color: "#00838F", terms: ["lupin", "tonact", "gibituls", "cidmus", "gluconorm"] },
+      { name: "Zydus", domain: "zyduslife.com", badge: "ZY", color: "#1565C0", terms: ["zydus", "skinlite", "atorva", "ogestrel", "deriphyllin"] },
+      { name: "Torrent", domain: "torrentpharma.com", badge: "TP", color: "#B71C1C", terms: ["torrent", "losar", "nikoran", "shelcal", "chymoral"] },
+      { name: "Dr. Reddy's", domain: "drreddys.com", badge: "DR", color: "#4A148C", terms: ["reddy", "omez", "nise", "stamlo", "mintop", "razel"] },
+      { name: "GSK", domain: "gsk.com", badge: "GSK", color: "#F36F21", terms: ["gsk", "calpol", "augmentin", "betnovate", "crocin", "piriton"] },
+      { name: "Pfizer", domain: "pfizer.com", badge: "PF", color: "#0093D0", terms: ["pfizer", "becosules", "corex", "magnex", "minipress"] },
+      { name: "IPCA", domain: "ipca.com", badge: "IP", color: "#0277BD", terms: ["ipca", "zerodol", "hcqs", "larinate", "cinkara"] }
     ];
+
+    const HEALTH_CONCERN_MAP = {
+      acidity: {
+        label: "Acidity / Gas",
+        keywords: ["PAN", "OMEZ", "PANTOCID", "RANTAC", "GELUSIL", "DIGENE", "RABEPRAZOLE", "OMEPRAZOLE", "ESOMEPRAZOLE", "DOMSTAL", "ACILOC"]
+      },
+      fever: {
+        label: "Fever & Pain",
+        keywords: ["DOLO", "PARACETAMOL", "CALPOL", "COMBIFLAM", "ZERODOL", "ACECLOFENAC", "CROCIN", "NIMESULIDE", "MEFTAL"]
+      },
+      cold: {
+        label: "Cold & Cough",
+        keywords: ["ASCORIL", "BENADRYL", "CETIRIZINE", "MONTEK", "MONTELUKAST", "SINAREST", "ALEX", "GRILINCTUS", "LEVOCETIRIZINE"]
+      },
+      diabetes: {
+        label: "Diabetes Care",
+        keywords: ["METFORMIN", "GLIMEPIRIDE", "INSULIN", "HUMINSULIN", "LANTUS", "MIXTARD", "JANUMET", "GALVUS", "GLYCIPHAGE", "AMARYL"]
+      },
+      bp: {
+        label: "Heart & BP",
+        keywords: ["TELMA", "TELMISARTAN", "AMLODIPINE", "ATORVA", "ECOSPRIN", "METOPROLOL", "OLMESARTAN", "TRIOLMESAR", "CILACAR"]
+      },
+      vitamins: {
+        label: "Vitamins & Immunity",
+        keywords: ["BECOSULES", "SHELCAL", "LIMCEE", "ZINCOVIT", "NEUROBION", "VITAMIN", "EVION", "SUPRADYN", "B-COMPLEX"]
+      },
+      skin: {
+        label: "Skin & Hair",
+        keywords: ["BETNOVATE", "CANDID", "CLOTRIMAZOLE", "CETAPHIL", "KETOCONAZOLE", "PANDEM", "LULICONAZOLE", "LOTION", "CREAM"]
+      },
+      baby: {
+        label: "Baby Care",
+        keywords: ["CERELAC", "LACTOGEN", "NAN", "GRIPE", "NASIVION", "DROP", "SYP", "BABY"]
+      }
+    };
 
     const PROMOS = [
       {
@@ -1628,7 +1660,9 @@
     let isLoadingCatalog = false;
     let catalogError = "";
     let visibleLimit = PAGE_SIZE;
-    let activeCategory = "";
+    let activeConcernKey = "";
+    let activeBrandTerms = [];
+    let activeResultsLabel = "";
     let resultsVisible = false;
     let cart = loadSavedCart();
     let activePhone = (localStorage.getItem("trilax_last_phone") || "").replace(/\D/g, "").slice(0, 10);
@@ -2135,12 +2169,31 @@
 
     function getFilteredGridCatalog() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const catLower = activeCategory.toLowerCase();
       const out = [];
+
+      if (activeConcernKey && HEALTH_CONCERN_MAP[activeConcernKey]) {
+        const terms = HEALTH_CONCERN_MAP[activeConcernKey].keywords.map((k) => k.toLowerCase());
+        for (let i = 0; i < catalog.length; i++) {
+          const p = catalog[i];
+          if (isNrxDrug(p)) continue;
+          if (terms.some((t) => p._searchText.includes(t))) out.push(p);
+        }
+        return out;
+      }
+
+      if (activeBrandTerms.length) {
+        const terms = activeBrandTerms.map((k) => k.toLowerCase());
+        for (let i = 0; i < catalog.length; i++) {
+          const p = catalog[i];
+          if (isNrxDrug(p)) continue;
+          if (terms.some((t) => p._searchText.includes(t))) out.push(p);
+        }
+        return out;
+      }
+
       for (let i = 0; i < catalog.length; i++) {
         const p = catalog[i];
         if (isNrxDrug(p)) continue;
-        if (catLower && p.category.toLowerCase() !== catLower) continue;
         if (q && !p._searchText.includes(q)) continue;
         out.push(p);
       }
@@ -2177,13 +2230,19 @@
         grid.innerHTML = "";
         loadMoreBtn.style.display = "none";
         meta.textContent = catalog.length
-          ? `${catalog.length} live medicines ready — search, scan barcode, or pick a category`
-          : "Search or select a category to view live medicines";
+          ? `${catalog.length} live medicines ready — search, scan barcode, or pick a health concern`
+          : "Search or select a health concern to view live medicines";
         return;
       }
 
       section.style.display = "block";
-      title.textContent = rawQuery ? `Results for "${rawQuery}"` : activeCategory ? `${activeCategory} Medicines` : "Matching Medicines";
+      if (activeResultsLabel) {
+        title.textContent = activeResultsLabel;
+      } else if (rawQuery) {
+        title.textContent = `Results for "${rawQuery}"`;
+      } else {
+        title.textContent = "Matching Medicines";
+      }
 
       if (isLoadingCatalog) {
         meta.textContent = "Fetching live medicines from Google Apps Script...";
@@ -2203,7 +2262,7 @@
       meta.textContent = `Showing ${Math.min(visibleLimit, filtered.length)} of ${filtered.length} matching`;
 
       if (!filtered.length) {
-        const query = rawQuery || activeCategory;
+        const query = activeResultsLabel || rawQuery;
         const nrxHit = isNrxDrug(query);
         grid.innerHTML = `
           <div class="status-box">
@@ -2319,31 +2378,84 @@
     function triggerSearch(term) {
       const input = document.getElementById("searchInput");
       input.value = term;
-      activeCategory = "";
+      activeConcernKey = "";
+      activeBrandTerms = [];
+      activeResultsLabel = "";
       resultsVisible = false;
       visibleLimit = PAGE_SIZE;
-      document.querySelectorAll(".cat-pill").forEach((b) => b.classList.remove("active"));
       renderProducts();
       renderSearchDropdown();
       input.focus();
+    }
+
+    function triggerHealthConcern(concernKey) {
+      const cfg = HEALTH_CONCERN_MAP[concernKey];
+      if (!cfg) return;
+      document.getElementById("searchInput").value = "";
+      document.getElementById("searchDropdown").style.display = "none";
+      document.getElementById("searchNoMatchCard").style.display = "none";
+      activeConcernKey = concernKey;
+      activeBrandTerms = [];
+      activeResultsLabel = `${cfg.label} Medicines`;
+      resultsVisible = true;
+      visibleLimit = PAGE_SIZE;
+      renderProducts();
+      document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function triggerBrandFilter(brandName) {
+      const brand = PHARMA_BRANDS.find((b) => b.name === brandName);
+      if (!brand) return triggerSearch(brandName);
+      document.getElementById("searchInput").value = "";
+      document.getElementById("searchDropdown").style.display = "none";
+      document.getElementById("searchNoMatchCard").style.display = "none";
+      activeConcernKey = "";
+      activeBrandTerms = brand.terms || [brand.name];
+      activeResultsLabel = `${brand.name} Medicines`;
+      resultsVisible = true;
+      visibleLimit = PAGE_SIZE;
+      renderProducts();
+      document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function renderBrandMarquee() {
       const track = document.getElementById("brandMarqueeTrack");
       if (!track) return;
       const looped = [...PHARMA_BRANDS, ...PHARMA_BRANDS];
-      track.innerHTML = looped.map((brand) => `
-        <button
-          type="button"
-          class="brand-pill"
-          style="--brand-color:${escapeHtml(brand.color)};"
-          data-brand="${escapeHtml(brand.name)}"
-          aria-label="Search medicines by ${escapeHtml(brand.name)}"
-        >
-          <span class="brand-badge" aria-hidden="true">${escapeHtml(brand.badge)}</span>
-          <span>${escapeHtml(brand.name)}</span>
-        </button>
-      `).join("");
+      track.innerHTML = looped.map((brand) => {
+        const logoUrl = `https://logo.clearbit.com/${encodeURIComponent(brand.domain)}`;
+        return `
+          <button
+            type="button"
+            class="brand-pill"
+            style="--brand-color:${escapeHtml(brand.color)};"
+            data-brand="${escapeHtml(brand.name)}"
+            aria-label="Search medicines by ${escapeHtml(brand.name)}"
+          >
+            <img
+              src="${escapeHtml(logoUrl)}"
+              alt="${escapeHtml(brand.name)} logo"
+              class="brand-logo-img"
+              loading="lazy"
+              data-brand-badge="${escapeHtml(brand.badge)}"
+              data-brand-color="${escapeHtml(brand.color)}"
+              data-brand-name="${escapeHtml(brand.name)}"
+            />
+            <span>${escapeHtml(brand.name)}</span>
+          </button>
+        `;
+      }).join("");
+
+      track.querySelectorAll("img.brand-logo-img").forEach((img) => {
+        img.addEventListener("error", function onLogoErr() {
+          img.removeEventListener("error", onLogoErr);
+          const badge = document.createElement("span");
+          badge.className = "brand-badge";
+          badge.style.background = img.dataset.brandColor || "#0F766E";
+          badge.textContent = img.dataset.brandBadge || "RX";
+          img.replaceWith(badge);
+        });
+      });
     }
 
     function getCartSummary() {
@@ -2761,6 +2873,9 @@
 
     document.addEventListener("click", (e) => {
       if (e.target.closest("#ddShowGridBtn")) {
+        activeConcernKey = "";
+        activeBrandTerms = [];
+        activeResultsLabel = "";
         resultsVisible = true;
         visibleLimit = PAGE_SIZE;
         document.getElementById("searchDropdown").style.display = "none";
@@ -2795,6 +2910,9 @@
 
     const searchInputEl = document.getElementById("searchInput");
     searchInputEl.addEventListener("input", () => {
+      activeConcernKey = "";
+      activeBrandTerms = [];
+      activeResultsLabel = "";
       clearTimeout(searchDebounceTimer);
       searchDebounceTimer = setTimeout(() => {
         renderSearchDropdown();
@@ -2811,6 +2929,9 @@
           document.getElementById("searchDropdown").style.display = "none";
           return;
         }
+        activeConcernKey = "";
+        activeBrandTerms = [];
+        activeResultsLabel = "";
         resultsVisible = true;
         visibleLimit = PAGE_SIZE;
         document.getElementById("searchDropdown").style.display = "none";
@@ -2822,28 +2943,19 @@
     document.getElementById("loadMoreBtn").addEventListener("click", () => { visibleLimit += PAGE_SIZE; renderProducts(); });
     document.getElementById("clearResultsBtn").addEventListener("click", () => {
       resultsVisible = false;
-      activeCategory = "";
-      document.querySelectorAll(".cat-pill").forEach((b) => b.classList.remove("active"));
+      activeConcernKey = "";
+      activeBrandTerms = [];
+      activeResultsLabel = "";
       renderProducts();
     });
 
     document.getElementById("concernGrid").addEventListener("click", (e) => {
       const card = e.target.closest(".concern-card");
-      if (card) triggerSearch(card.dataset.query);
+      if (card && card.dataset.concern) triggerHealthConcern(card.dataset.concern);
     });
     document.getElementById("brandMarqueeTrack").addEventListener("click", (e) => {
       const pill = e.target.closest(".brand-pill");
-      if (pill && pill.dataset.brand) triggerSearch(pill.dataset.brand);
-    });
-    document.getElementById("categoryPills").addEventListener("click", (e) => {
-      const btn = e.target.closest(".cat-pill");
-      if (!btn) return;
-      activeCategory = btn.dataset.cat;
-      resultsVisible = true;
-      visibleLimit = PAGE_SIZE;
-      document.querySelectorAll(".cat-pill").forEach((b) => b.classList.toggle("active", b === btn));
-      renderProducts();
-      document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (pill && pill.dataset.brand) triggerBrandFilter(pill.dataset.brand);
     });
 
     document.getElementById("fulfillmentMode").addEventListener("change", renderCart);
