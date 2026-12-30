@@ -1368,9 +1368,9 @@
     const APP_VERSION_KEY = "trilax_app_version";
     const APP_RELOAD_GUARD_KEY = "trilax_app_reloaded_" + APP_VERSION;
 
-    const API_BASE = "https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
+    const API_BASE = "https://script.google.com/macros/s/AKfycbyacl5J2LhWVygx2bvc-1w_MsxkmYO32MPQ-P1jbW3sNAaksBOVKQXxSBXGAMb88l7SXg/exec";
     const FORMSPREE_ENDPOINT = "https://formspree.io/f/mqpbnqpa";
-    const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbyFVWEU1VLq7Ul9I9t7XKOQdZYZce8XGG4wydWoZcuG1l26XmTV19963Nj91Wwe1J0K/exec";
+    const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbyacl5J2LhWVygx2bvc-1w_MsxkmYO32MPQ-P1jbW3sNAaksBOVKQXxSBXGAMb88l7SXg/exec";
     const PHARMACY_WHATSAPP = "917381987345";
     const UPI_VPA = "trilaxhealth42ms@fbl";
     const FIRST_ORDER_EXTRA_RATE = 0.01;
@@ -2249,6 +2249,7 @@
       await fetch(ORDER_SHEET_URL, {
         method: "POST",
         mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ orderId, name, phone, address, items, total, paymentMode, upiTxnId })
       });
       if (formspreeFields) {
@@ -2885,6 +2886,7 @@
         fetch(ORDER_SHEET_URL, {
           method: "POST",
           mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ orderId, name, phone: phoneDigits, address: fullDeliveryAddress, items: medicineList, total: totalAmount, paymentMode, upiTxnId })
         }).catch(() => {});
 
