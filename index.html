@@ -6,6 +6,7 @@
   <title>TRILAX HEALTHCARE — Your Family Medical Shop | Cuttack</title>
   <meta name="description" content="Trilax Healthcare, Rajendra Nagar, Madhupatna, Cuttack. 5,156+ genuine medicines, 15% flat discount, 45-min express delivery, Dr. Soumya Ranjan Das ENT Clinic." />
   <link rel="icon" type="image/png" href="logo.png" />
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <style>
     :root {
       --primary: #ff6f61;
@@ -412,6 +413,20 @@
       transition: 0.2s;
     }
     .btn-primary:hover { background: var(--primary-dark); }
+    .btn-download {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-download:hover { background: #1d4ed8; }
     .btn-teal {
       background: var(--teal);
       color: #fff;
@@ -444,6 +459,7 @@
       justify-content: center;
       gap: 6px;
     }
+    .btn-whatsapp:hover { background: #15803d; }
 
     /* ---------- 8-CARD SHOP BY HEALTH CONCERN ---------- */
     .section-title {
@@ -1416,7 +1432,7 @@
     <div class="modal-box">
       <div class="modal-header">
         <h3 id="confirmHeading">🎉 Order Confirmed</h3>
-        <button type="button" onclick="closeModal('receiptModal')" style="border:none;background:none;font-size:20px;">×</button>
+        <button type="button" onclick="closeReceiptModal()" style="border:none;background:none;font-size:20px;">×</button>
       </div>
       <div id="confirmBanner" style="background:#dcfce7;color:#166534;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:700;margin-bottom:12px;text-align:center;"></div>
       <div id="receiptPrintArea" class="thermal-receipt">
@@ -1446,7 +1462,7 @@
         </div>
       </div>
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-        <button type="button" class="btn-teal" style="flex:1;" onclick="printReceiptAutoClose()">🖨️ Print 80mm Receipt</button>
+        <button type="button" class="btn-download" style="flex:1;" onclick="downloadReceiptPNG()">📥 Download Receipt</button>
         <button type="button" class="btn-whatsapp" style="flex:1;" onclick="saveReceiptWhatsApp()">📲 Save Receipt on My WhatsApp</button>
       </div>
     </div>
@@ -1597,6 +1613,7 @@
     let loyaltyPoints = parseInt(localStorage.getItem("trilax_points") || "0", 10);
     let lastReceiptData = null;
     let lastAptData = null;
+    let receiptAutoCloseTimer = null;
     let currentLang = "en";
     let slideIndex = 0;
 
@@ -1659,7 +1676,6 @@
       if (!row || typeof row !== "object") return null;
       const name = String(row.name || row.medicine || row.product || row.title || row.Name || "").trim();
       if (!name) return null;
-      // Strict No-NRx exclusion
       const comp = String(row.comp || row.composition || row.salt || row.generic || row.category || "").trim();
       if (NRX_REGEX.test(name) || NRX_REGEX.test(comp)) return null;
 
@@ -2066,18 +2082,15 @@
         console.warn("Order sync notice:", err);
       }
 
-      // Mark 1st order complete & award loyalty points
       if (totals.bonusEligible) localStorage.setItem("trilax_first_order_completed", "true");
       loyaltyPoints += totals.earnedPoints;
       localStorage.setItem("trilax_points", String(loyaltyPoints));
 
-      // Save for Track Order & 1-Click Reorder
       const orderRecord = { ...payload, cartSnapshot: cart.map(i => ({ ...i })) };
       orderHistory.unshift(orderRecord);
       localStorage.setItem("trilax_orders", JSON.stringify(orderHistory.slice(0, 15)));
       lastReceiptData = orderRecord;
 
-      // Render Order Confirmation & 80mm POS Slip (NO QR CODE)
       document.getElementById("confirmBanner").textContent = `🎉 Thank You, ${name}! Your Order #${orderId} is Successfully Placed!`;
       document.getElementById("receiptMeta").innerHTML = `
         Order ID: #${orderId}<br />
@@ -2104,19 +2117,71 @@
       updateCartBadge();
       closeModal("cartModal");
       openModal("receiptModal");
+
+      // Automatic 5-second auto-close timer
+      clearTimeout(receiptAutoCloseTimer);
+      receiptAutoCloseTimer = setTimeout(() => {
+        closeModal("receiptModal");
+      }, 5000);
     }
 
-    function printReceiptAutoClose() {
-      window.print();
-      setTimeout(() => closeModal("receiptModal"), 2000);
+    function closeReceiptModal() {
+      clearTimeout(receiptAutoCloseTimer);
+      closeModal("receiptModal");
+    }
+
+    // ---------- DIRECT PNG RECEIPT DOWNLOAD (NO PRINT DIALOG) ----------
+    async function downloadReceiptPNG() {
+      clearTimeout(receiptAutoCloseTimer);
+      const orderId = (lastReceiptData && lastReceiptData.orderId) || "ORDER";
+      const fileName = `TRILAX_Receipt_${orderId}.png`;
+      const receiptEl = document.getElementById("receiptPrintArea");
+
+      const triggerDownload = (dataUrl) => {
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      };
+
+      try {
+        if (typeof html2canvas === "function") {
+          const canvas = await html2canvas(receiptEl, { backgroundColor: "#ffffff", scale: 2 });
+          triggerDownload(canvas.toDataURL("image/png"));
+        } else {
+          // Pure HTML5 Canvas fallback
+          const lines = (receiptEl.innerText || "").split("\n").map(l => l.trim()).filter(Boolean);
+          const canvas = document.createElement("canvas");
+          canvas.width = 480;
+          canvas.height = Math.max(420, lines.length * 24 + 40);
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#000000";
+          ctx.font = "16px 'Courier New', monospace";
+          lines.forEach((line, idx) => ctx.fillText(line, 20, 32 + idx * 24));
+          triggerDownload(canvas.toDataURL("image/png"));
+        }
+      } catch (err) {
+        console.warn("Receipt PNG download fallback:", err);
+      }
+
+      receiptAutoCloseTimer = setTimeout(() => {
+        closeModal("receiptModal");
+      }, 5000);
     }
 
     function saveReceiptWhatsApp() {
+      clearTimeout(receiptAutoCloseTimer);
       if (!lastReceiptData) return;
       const r = lastReceiptData;
       const msg = `TRILAX HEALTHCARE RECEIPT\nOrder #${r.orderId}\nCustomer: ${r.customerName}\nItems: ${r.items}\nSlot: ${r.deliverySlot}\nPayment: ${r.paymentMode}\nTotal: ₹${r.payableTotal.toFixed(2)}\nPh: 7381987345`;
       window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank");
-      setTimeout(() => closeModal("receiptModal"), 2000);
+      receiptAutoCloseTimer = setTimeout(() => {
+        closeModal("receiptModal");
+      }, 5000);
     }
 
     // ---------- DR. SOUMYA RANJAN DAS APPOINTMENT ----------
