@@ -544,12 +544,20 @@
     .concern-card {
       background: #FFFFFF; border: 1.5px solid var(--line); border-radius: 16px;
       padding: 16px 12px; text-align: center; cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      font-family: inherit;
     }
     .concern-card:hover { transform: translateY(-2px); border-color: var(--teal); box-shadow: 0 10px 22px rgba(15, 118, 110, 0.12); }
+    .concern-card.active {
+      background: #F0FDFA;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18), 0 10px 22px rgba(15, 118, 110, 0.14);
+      transform: translateY(-2px);
+    }
     .concern-icon { font-size: 26px; display: block; margin-bottom: 8px; }
     .concern-title { font-size: 14px; font-weight: 800; color: var(--ink); }
+    .concern-card.active .concern-title { color: var(--teal-dark); }
     .concern-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
     .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -561,100 +569,6 @@
     }
     .step-card h3 { margin: 0 0 6px; font-size: 16px; color: var(--teal-dark); }
     .step-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
-
-    /* Auto-Scrolling Brand Logo Marquee Slider */
-    .brand-marquee-section { margin-top: 12px; }
-    .brand-marquee-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--teal-dark);
-      margin: 0 0 6px 4px;
-      letter-spacing: 0.2px;
-    }
-    .brand-marquee-wrap {
-      position: relative;
-      overflow: hidden;
-      background: #FFFFFF;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 12px 0;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-    }
-    .brand-marquee-wrap::before,
-    .brand-marquee-wrap::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 36px;
-      z-index: 2;
-      pointer-events: none;
-    }
-    .brand-marquee-wrap::before {
-      left: 0;
-      background: linear-gradient(90deg, #FFFFFF 0%, rgba(255, 255, 255, 0) 100%);
-    }
-    .brand-marquee-wrap::after {
-      right: 0;
-      background: linear-gradient(270deg, #FFFFFF 0%, rgba(255, 255, 255, 0) 100%);
-    }
-    .brand-marquee-track {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: max-content;
-      padding: 0 12px;
-      animation: brandMarqueeScroll 38s linear infinite;
-    }
-    .brand-marquee-wrap:hover .brand-marquee-track,
-    .brand-marquee-wrap:focus-within .brand-marquee-track {
-      animation-play-state: paused;
-    }
-    .brand-card {
-      padding: 8px 16px;
-      border-radius: 12px;
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      min-height: 54px;
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .brand-card:hover,
-    .brand-card:focus-visible {
-      transform: translateY(-1px);
-      border-color: var(--teal);
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
-      outline: none;
-    }
-    .brand-emblem-svg {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-      display: block;
-    }
-    .brand-name-svg {
-      height: 28px;
-      width: auto;
-      display: block;
-    }
-    @keyframes brandMarqueeScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .brand-marquee-track {
-        animation: none;
-        flex-wrap: wrap;
-        width: auto;
-      }
-    }
 
     /* Product Grid */
     .results-section { margin-top: 24px; }
@@ -1107,8 +1021,53 @@
       </div>
     </div>
 
+    <section aria-label="Shop by Health Concern">
+      <div class="concern-grid" id="concernGrid">
+        <button type="button" class="concern-card" data-concern="acidity">
+          <span class="concern-icon">🔥</span>
+          <div class="concern-title">Acidity &amp; Gas</div>
+          <div class="concern-sub">PAN, OMEZ, PANTOCID, RANTAC, GELUSIL, DIGENE</div>
+        </button>
+        <button type="button" class="concern-card" data-concern="fever">
+          <span class="concern-icon">🌡️</span>
+          <div class="concern-title">Fever &amp; Pain</div>
+          <div class="concern-sub">DOLO, PARACETAMOL, CALPOL, COMBIFLAM, ZERODOL, CROCIN</div>
+        </button>
+        <button type="button" class="concern-card" data-concern="cold">
+          <span class="concern-icon">🤧</span>
+          <div class="concern-title">Cold &amp; Cough</div>
+          <div class="concern-sub">ASCORIL, BENADRYL, CETIRIZINE, MONTEK, SINAREST, ALEX</div>
+        </button>
+        <button type="button" class="concern-card" data-concern="diabetes">
+          <span class="concern-icon">🩸</span>
+          <div class="concern-title">Diabetes Care</div>
+          <div class="concern-sub">METFORMIN, GLIMEPIRIDE, INSULIN, HUMINSULIN, LANTUS, MIXTARD</div>
+        </button>
+        <button type="button" class="concern-card" data-concern="bp">
+          <span class="concern-icon">❤️</span>
+          <div class="concern-title">Heart &amp; BP</div>
+          <div class="concern-sub">TELMA, AMLODIPINE, ATORVA, ECOSPRIN, OLMESARTAN, TRIOLMESAR</div>
+        </button>
+        <button type="button" class="concern-card" data-concern="vitamins">
+          <span class="concern-icon">💊</span>
+          <div class="concern-title">Vitamins &amp; Immunity</div>
+          <div class="concern-sub">BECOSULES, SHELCAL, LIMCEE, ZINCOVIT, NEUROBION, VITAMIN</div>
+        </button>
+        <button type="button" class="concern-card" data-concern="skin">
+          <span class="concern-icon">✨</span>
+          <div class="concern-title">Skin &amp; Hair</div>
+          <div class="concern-sub">BETNOVATE, CANDID, CETAPHIL, KETOCONAZOLE, CREAM, LOTION</div>
+        </button>
+        <button type="button" class="concern-card" data-concern="baby">
+          <span class="concern-icon">👶</span>
+          <div class="concern-title">Baby Care</div>
+          <div class="concern-sub">CERELAC, LACTOGEN, NAN, GRIPE, DROP, SYP</div>
+        </button>
+      </div>
+    </section>
+
     <!-- Hidden by default for faster page load -->
-    <section id="resultsSection" class="results-section" style="display:none;" aria-label="Search Results">
+    <section id="resultsSection" class="results-section" style="display:none;" aria-label="Matching Medicines">
       <div class="results-bar">
         <h2 class="section-title" id="resultsTitle">Matching Medicines</h2>
         <button type="button" class="clear-search-btn" id="clearResultsBtn">Hide Results</button>
@@ -1116,54 +1075,6 @@
       <div id="productGrid" class="product-grid"></div>
       <div class="grid-bottom-actions">
         <button type="button" class="load-more-btn" id="loadMoreBtn" style="display:none;">Load More Medicines</button>
-      </div>
-    </section>
-
-    <section style="margin-top:24px;" aria-label="Shop by Health Concern">
-      <div class="section-head" style="margin-top:0;">
-        <h2 class="section-title">Shop by Health Concern</h2>
-      </div>
-      <div class="concern-grid" id="concernGrid">
-        <button type="button" class="concern-card" data-concern="acidity">
-          <span class="concern-icon">🫙</span>
-          <div class="concern-title">Acidity / Gas</div>
-          <div class="concern-sub">Pan, Omez, Pantocid, Gelusil</div>
-        </button>
-        <button type="button" class="concern-card" data-concern="fever">
-          <span class="concern-icon">🌡️</span>
-          <div class="concern-title">Fever &amp; Pain</div>
-          <div class="concern-sub">Dolo, Calpol, Combiflam, Zerodol</div>
-        </button>
-        <button type="button" class="concern-card" data-concern="cold">
-          <span class="concern-icon">🤧</span>
-          <div class="concern-title">Cold &amp; Cough</div>
-          <div class="concern-sub">Ascoril, Benadryl, Montek, Alex</div>
-        </button>
-        <button type="button" class="concern-card" data-concern="diabetes">
-          <span class="concern-icon">🩸</span>
-          <div class="concern-title">Diabetes Care</div>
-          <div class="concern-sub">Metformin, Insulin, Lantus</div>
-        </button>
-        <button type="button" class="concern-card" data-concern="bp">
-          <span class="concern-icon">❤️</span>
-          <div class="concern-title">Heart &amp; BP</div>
-          <div class="concern-sub">Telma, Amlodipine, Atorva</div>
-        </button>
-        <button type="button" class="concern-card" data-concern="vitamins">
-          <span class="concern-icon">💊</span>
-          <div class="concern-title">Vitamins &amp; Immunity</div>
-          <div class="concern-sub">Becosules, Shelcal, Limcee</div>
-        </button>
-        <button type="button" class="concern-card" data-concern="skin">
-          <span class="concern-icon">✨</span>
-          <div class="concern-title">Skin &amp; Hair</div>
-          <div class="concern-sub">Betnovate, Candid, Cetaphil</div>
-        </button>
-        <button type="button" class="concern-card" data-concern="baby">
-          <span class="concern-icon">🍼</span>
-          <div class="concern-title">Baby Care</div>
-          <div class="concern-sub">Cerelac, Lactogen, Nan, Gripe</div>
-        </button>
       </div>
     </section>
 
@@ -1510,7 +1421,7 @@
           <option value="Every 60 Days">Every 60 Days</option>
         </select>
       </div>
-      <button type="button" class="arrange-btn" style="width:100%;margin-top:12px;" id="saveRefillSheetBtn">Save Refill Reminder </button>
+      <button type="button" class="arrange-btn" style="width:100%;margin-top:12px;" id="saveRefillSheetBtn">Save Refill Reminder (Google Sheet)</button>
       <button type="button" class="add-btn" style="margin-top:8px;background:var(--mint);" id="saveRefillWhatsAppBtn">Send Refill on WhatsApp</button>
       <p id="refillStatusMsg" class="form-status"></p>
     </div>
@@ -1589,137 +1500,38 @@
       "phenobarbital", "pentazocine", "buprenorphine", "methylphenidate"
     ];
 
-    const PHARMA_BRANDS = [
-      {
-        name: "Cipla",
-        terms: ["cipla", "montek", "azithral", "duolin", "budecort", "foracort"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2.2L4.2 5.6v6.2c0 5.1 3.3 9.7 7.8 11.2 4.5-1.5 7.8-6.1 7.8-11.2V5.6L12 2.2z" fill="#0055A5"/><rect x="7.4" y="10.4" width="9.2" height="3.2" rx="1.6" fill="#FFFFFF"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 88 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="23" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="900" fill="#0055A5" letter-spacing="-0.6">Cipla</text></svg>`
-      },
-      {
-        name: "Sun Pharma",
-        terms: ["sun pharma", "sunpharma", "telma", "pantocid", "volini", "rozavel"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="5.2" fill="#F97316"/><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="#FACC15"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 132 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="22" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="900" fill="#0F4C81" letter-spacing="0.3">SUN PHARMA</text></svg>`
-      },
-      {
-        name: "Alkem",
-        terms: ["alkem", "pan-d", "taxim", "clavam", "xone", "gemcal"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polygon points="12,2.2 21.8,12 12,21.8 2.2,12" fill="#1E3A8A"/><polygon points="12,6.4 16.8,17.4 14.3,17.4 12,12.1 9.7,17.4 7.2,17.4" fill="#DC2626"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 94 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="23" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="900" fill="#1E3A8A" letter-spacing="0.5">ALKEM</text></svg>`
-      },
-      {
-        name: "Torrent Pharma",
-        terms: ["torrent", "losar", "nikoran", "shelcal", "chymoral"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2.5 9.5c3.4-4.2 6.6-4.2 9.5 0s6.1 4.2 9.5 0v3.8c-3.4 4.2-6.6 4.2-9.5 0s-6.1-4.2-9.5 0V9.5z" fill="#DC2626"/><path d="M2.5 14.8c3.4-4.2 6.6-4.2 9.5 0s6.1 4.2 9.5 0v3.6c-3.4 2.9-6.6 2.9-9.5-.9s-6.1-2.9-9.5.9v-3.6z" fill="#1D4ED8"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 144 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="22" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="900" fill="#DC2626" letter-spacing="0.3">TORRENT PHARMA</text></svg>`
-      },
-      {
-        name: "Zydus",
-        terms: ["zydus", "skinlite", "atorva", "ogestrel", "deriphyllin"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 20.6s-7.4-4.7-7.4-10.5A4.2 4.2 0 0 1 12 6.9a4.2 4.2 0 0 1 7.4 3.2c0 5.8-7.4 10.5-7.4 10.5z" fill="#6D28D9"/><path d="M3.2 10.5c3-1.7 5.8-1.1 8.8 1.3 3-2.4 5.8-3 8.8-1.3" stroke="#0D9488" stroke-width="2" stroke-linecap="round"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 88 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="23" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="900" fill="#6D28D9" letter-spacing="-0.3">Zydus</text></svg>`
-      },
-      {
-        name: "Ajanta Pharma",
-        terms: ["ajanta", "metxl", "febuxostat"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="9.4" fill="#1D4ED8"/><path d="M6.2 13.4c3-3.9 8.6-3.9 11.6 0" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/><path d="M8.2 17c2.4-2.1 5.2-2.1 7.6 0" stroke="#93C5FD" stroke-width="1.9" stroke-linecap="round"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 138 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="22" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="800" fill="#1D4ED8" letter-spacing="-0.2">ajanta pharma</text></svg>`
-      },
-      {
-        name: "Emcure",
-        terms: ["emcure", "orofer", "macberry"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="9.6" y="3" width="4.8" height="18" rx="2" fill="#0F766E"/><rect x="3" y="9.6" width="18" height="4.8" rx="2" fill="#0F766E"/><path d="M12 6.8c3.2 0 5.2 2.2 5.2 5.2" stroke="#34D399" stroke-width="2" stroke-linecap="round"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 100 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="23" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="800" fill="#0F766E" letter-spacing="-0.3">Emcure</text></svg>`
-      },
-      {
-        name: "Glenmark",
-        terms: ["glenmark", "telma", "candid", "ascoryl", "luliconazole", "montair"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M18.8 6.8A8.4 8.4 0 1 0 20.4 12H12" stroke="#DC2626" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 110 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="23" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="800" fill="#DC2626" letter-spacing="-0.4">glenmark</text></svg>`
-      },
-      {
-        name: "Abbott",
-        terms: ["abbott", "digene", "pan", "thyronorm", "duvadilan", "cremaffin"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2.8L3.8 20.6h4.2l1.7-3.7h4.6l1.7 3.7h4.2L12 2.8zm0 6.8l1.5 3.4h-3L12 9.6z" fill="#0072CE"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 94 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="23" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="800" fill="#0072CE" letter-spacing="-0.4">Abbott</text></svg>`
-      },
-      {
-        name: "Mankind",
-        terms: ["mankind", "manforce", "unwanted", "gudcef", "moxikind", "pudin"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3.2 19.2V4.8L12 13.3l8.8-8.5v14.4h-3.6v-6.5L12 17.7l-5.2-5v6.5H3.2z" fill="#1E40AF"/><circle cx="12" cy="6.2" r="2.2" fill="#DC2626"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 112 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="23" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="900" fill="#1E40AF" letter-spacing="-0.3">Mankind</text></svg>`
-      },
-      {
-        name: "Himalaya",
-        terms: ["himalaya", "liv.52", "liv52", "septic", "himplasia", "bonnisan"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.2 19.2C6.7 11.4 12.1 6 19.8 4.5c-1.5 7.7-6.9 13.1-15.6 14.7z" fill="#15803D"/><path d="M8.2 15.2c2.5-2.4 5.3-4.3 8.6-5.3" stroke="#F97316" stroke-width="2" stroke-linecap="round"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 110 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="23" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="800" fill="#15803D" letter-spacing="-0.3">Himalaya</text></svg>`
-      },
-      {
-        name: "Lupin",
-        terms: ["lupin", "tonact", "gibituls", "cidmus", "gluconorm"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="#0F766E"/><path d="M8 16.5V7.5h3v6.2h5v2.8H8z" fill="#FFFFFF"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 86 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="23" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="900" fill="#0F766E" letter-spacing="0.4">LUPIN</text></svg>`
-      },
-      {
-        name: "Dr. Reddy's",
-        terms: ["reddy", "omez", "nise", "stamlo", "mintop", "razel"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="#5B21B6"/><path d="M12 6.8v10.4M6.8 12h10.4" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 128 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="22" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="900" fill="#5B21B6" letter-spacing="-0.3">Dr. Reddy's</text></svg>`
-      },
-      {
-        name: "GSK",
-        terms: ["gsk", "calpol", "augmentin", "betnovate", "crocin", "piriton"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4.8 17.5C6.8 10.6 12.6 6.6 19.8 6.6c-1.5 6.4-6.4 10.9-15 10.9z" fill="#F97316"/><circle cx="16.4" cy="9.8" r="2.1" fill="#FFFFFF"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 68 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="24" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="900" fill="#F97316" letter-spacing="1">GSK</text></svg>`
-      },
-      {
-        name: "Pfizer",
-        terms: ["pfizer", "becosules", "corex", "magnex", "minipress"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="12" cy="12" rx="9.6" ry="6.2" transform="rotate(-22 12 12)" fill="#0093D0"/><path d="M6.4 14.8c3.6-1.3 7.6-4 11.2-7.1" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 88 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="23" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="800" fill="#0093D0" letter-spacing="-0.2">Pfizer</text></svg>`
-      },
-      {
-        name: "IPCA",
-        terms: ["ipca", "zerodol", "hcqs", "folvite", "malarid"],
-        emblem: `<svg class="brand-emblem-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="#0D9488"/><path d="M12 6.4v11.2M6.4 12h11.2" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="#38BDF8"/></svg>`,
-        svg: `<svg class="brand-logo-svg brand-name-svg" viewBox="0 0 74 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="2" y="23" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="900" fill="#0F766E" letter-spacing="0.6">IPCA</text></svg>`
-      }
-    ];
-
     const HEALTH_CONCERN_MAP = {
       acidity: {
-        label: "Acidity / Gas",
-        keywords: ["PAN", "OMEZ", "PANTOCID", "RANTAC", "GELUSIL", "DIGENE", "RABEPRAZOLE", "OMEPRAZOLE", "ESOMEPRAZOLE", "DOMSTAL", "ACILOC"]
+        label: "Acidity & Gas",
+        keywords: ["PAN", "OMEZ", "PANTOCID", "RANTAC", "GELUSIL", "DIGENE"]
       },
       fever: {
         label: "Fever & Pain",
-        keywords: ["DOLO", "PARACETAMOL", "CALPOL", "COMBIFLAM", "ZERODOL", "ACECLOFENAC", "CROCIN", "NIMESULIDE", "MEFTAL"]
+        keywords: ["DOLO", "PARACETAMOL", "CALPOL", "COMBIFLAM", "ZERODOL", "CROCIN"]
       },
       cold: {
         label: "Cold & Cough",
-        keywords: ["ASCORIL", "BENADRYL", "CETIRIZINE", "MONTEK", "MONTELUKAST", "SINAREST", "ALEX", "GRILINCTUS", "LEVOCETIRIZINE"]
+        keywords: ["ASCORIL", "BENADRYL", "CETIRIZINE", "MONTEK", "SINAREST", "ALEX"]
       },
       diabetes: {
         label: "Diabetes Care",
-        keywords: ["METFORMIN", "GLIMEPIRIDE", "INSULIN", "HUMINSULIN", "LANTUS", "MIXTARD", "JANUMET", "GALVUS", "GLYCIPHAGE", "AMARYL"]
+        keywords: ["METFORMIN", "GLIMEPIRIDE", "INSULIN", "HUMINSULIN", "LANTUS", "MIXTARD"]
       },
       bp: {
         label: "Heart & BP",
-        keywords: ["TELMA", "TELMISARTAN", "AMLODIPINE", "ATORVA", "ECOSPRIN", "METOPROLOL", "OLMESARTAN", "TRIOLMESAR", "CILACAR"]
+        keywords: ["TELMA", "AMLODIPINE", "ATORVA", "ECOSPRIN", "OLMESARTAN", "TRIOLMESAR"]
       },
       vitamins: {
         label: "Vitamins & Immunity",
-        keywords: ["BECOSULES", "SHELCAL", "LIMCEE", "ZINCOVIT", "NEUROBION", "VITAMIN", "EVION", "SUPRADYN", "B-COMPLEX"]
+        keywords: ["BECOSULES", "SHELCAL", "LIMCEE", "ZINCOVIT", "NEUROBION", "VITAMIN"]
       },
       skin: {
         label: "Skin & Hair",
-        keywords: ["BETNOVATE", "CANDID", "CLOTRIMAZOLE", "CETAPHIL", "KETOCONAZOLE", "PANDEM", "LULICONAZOLE", "LOTION", "CREAM"]
+        keywords: ["BETNOVATE", "CANDID", "CETAPHIL", "KETOCONAZOLE", "CREAM", "LOTION"]
       },
       baby: {
         label: "Baby Care",
-        keywords: ["CERELAC", "LACTOGEN", "NAN", "GRIPE", "NASIVION", "DROP", "SYP", "BABY"]
+        keywords: ["CERELAC", "LACTOGEN", "NAN", "GRIPE", "DROP", "SYP"]
       }
     };
 
@@ -1753,7 +1565,6 @@
     let catalogError = "";
     let visibleLimit = PAGE_SIZE;
     let activeConcernKey = "";
-    let activeBrandTerms = [];
     let activeResultsLabel = "";
     let resultsVisible = false;
     let cart = loadSavedCart();
@@ -1768,6 +1579,14 @@
     let scannerStream = null;
     let scannerRafId = null;
     let currentLang = localStorage.getItem(LANG_KEY) === "or" ? "or" : "en";
+
+    function syncConcernCardHighlights() {
+      document.querySelectorAll("#concernGrid .concern-card").forEach((card) => {
+        const isActive = Boolean(activeConcernKey && card.dataset.concern === activeConcernKey);
+        card.classList.toggle("active", isActive);
+        card.setAttribute("aria-pressed", isActive ? "true" : "false");
+      });
+    }
 
     function syncInstallButtonState() {
       const hdrBtn = document.getElementById("installAppBtn");
@@ -2328,16 +2147,6 @@
         return out;
       }
 
-      if (activeBrandTerms.length) {
-        const terms = activeBrandTerms.map((k) => k.toLowerCase());
-        for (let i = 0; i < catalog.length; i++) {
-          const p = catalog[i];
-          if (isNrxDrug(p)) continue;
-          if (terms.some((t) => p._searchText.includes(t))) out.push(p);
-        }
-        return out;
-      }
-
       for (let i = 0; i < catalog.length; i++) {
         const p = catalog[i];
         if (isNrxDrug(p)) continue;
@@ -2365,6 +2174,7 @@
     }
 
     function renderProducts() {
+      syncConcernCardHighlights();
       const section = document.getElementById("resultsSection");
       const grid = document.getElementById("productGrid");
       const meta = document.getElementById("catalogMeta");
@@ -2522,19 +2332,6 @@
       dd.style.display = "block";
     }
 
-    function triggerSearch(term) {
-      const input = document.getElementById("searchInput");
-      input.value = term;
-      activeConcernKey = "";
-      activeBrandTerms = [];
-      activeResultsLabel = "";
-      resultsVisible = false;
-      visibleLimit = PAGE_SIZE;
-      renderProducts();
-      renderSearchDropdown();
-      input.focus();
-    }
-
     function triggerHealthConcern(concernKey) {
       const cfg = HEALTH_CONCERN_MAP[concernKey];
       if (!cfg) return;
@@ -2542,23 +2339,7 @@
       document.getElementById("searchDropdown").style.display = "none";
       document.getElementById("searchNoMatchCard").style.display = "none";
       activeConcernKey = concernKey;
-      activeBrandTerms = [];
       activeResultsLabel = `${cfg.label} Medicines`;
-      resultsVisible = true;
-      visibleLimit = PAGE_SIZE;
-      renderProducts();
-      document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function triggerBrandFilter(brandName) {
-      const brand = PHARMA_BRANDS.find((b) => b.name === brandName);
-      if (!brand) return triggerSearch(brandName);
-      document.getElementById("searchInput").value = "";
-      document.getElementById("searchDropdown").style.display = "none";
-      document.getElementById("searchNoMatchCard").style.display = "none";
-      activeConcernKey = "";
-      activeBrandTerms = brand.terms || [brand.name];
-      activeResultsLabel = `${brand.name} Medicines`;
       resultsVisible = true;
       visibleLimit = PAGE_SIZE;
       renderProducts();
@@ -2987,7 +2768,6 @@
       }
       if (e.target.closest("#ddShowGridBtn")) {
         activeConcernKey = "";
-        activeBrandTerms = [];
         activeResultsLabel = "";
         resultsVisible = true;
         visibleLimit = PAGE_SIZE;
@@ -3024,7 +2804,6 @@
     const searchInputEl = document.getElementById("searchInput");
     searchInputEl.addEventListener("input", () => {
       activeConcernKey = "";
-      activeBrandTerms = [];
       activeResultsLabel = "";
       clearTimeout(searchDebounceTimer);
       searchDebounceTimer = setTimeout(() => {
@@ -3043,7 +2822,6 @@
           return;
         }
         activeConcernKey = "";
-        activeBrandTerms = [];
         activeResultsLabel = "";
         resultsVisible = true;
         visibleLimit = PAGE_SIZE;
@@ -3057,7 +2835,6 @@
     document.getElementById("clearResultsBtn").addEventListener("click", () => {
       resultsVisible = false;
       activeConcernKey = "";
-      activeBrandTerms = [];
       activeResultsLabel = "";
       renderProducts();
     });
