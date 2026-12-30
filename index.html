@@ -14,6 +14,26 @@
   <meta name="theme-color" content="#0F766E" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
+  <script>
+    (function () {
+      window.__trilaxDeferredPrompt = null;
+      window.__trilaxAppInstalled =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        window.__trilaxDeferredPrompt = e;
+        window.dispatchEvent(new CustomEvent("trilax:installable"));
+      });
+
+      window.addEventListener("appinstalled", function () {
+        window.__trilaxAppInstalled = true;
+        window.__trilaxDeferredPrompt = null;
+        window.dispatchEvent(new CustomEvent("trilax:installed"));
+      });
+    })();
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -146,6 +166,12 @@
     .hdr-btn.coral {
       background: var(--coral);
       border-color: var(--coral);
+    }
+
+    .hdr-btn.installed {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #6EE7B7;
+      color: #ECFDF5;
     }
 
     /* Live Status Pill & Language Toggle */
@@ -537,9 +563,7 @@
     .step-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
 
     /* Auto-Scrolling Brand Logo Marquee Slider */
-    .brand-marquee-section {
-      margin-top: 12px;
-    }
+    .brand-marquee-section { margin-top: 12px; }
     .brand-marquee-label {
       font-size: 12px;
       font-weight: 800;
@@ -577,7 +601,7 @@
     .brand-marquee-track {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       width: max-content;
       padding: 0 12px;
       animation: brandMarqueeScroll 38s linear infinite;
@@ -586,54 +610,39 @@
     .brand-marquee-wrap:focus-within .brand-marquee-track {
       animation-play-state: paused;
     }
-    .brand-pill {
+    .brand-card {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: #F8FAFC;
-      color: var(--ink);
-      font-size: 13px;
-      font-weight: 800;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      min-height: 54px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .brand-pill:hover,
-    .brand-pill:focus-visible {
+    .brand-card:hover,
+    .brand-card:focus-visible {
       transform: translateY(-1px);
-      border-color: var(--brand-color, var(--teal));
-      background: #FFFFFF;
+      border-color: var(--teal);
       box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
       outline: none;
     }
     .brand-logo-img {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
+      height: 32px;
+      width: auto;
       object-fit: contain;
-      background: #FFFFFF;
-      padding: 1px;
-      flex-shrink: 0;
-      border: 1px solid #E2E8F0;
+      display: block;
     }
-    .brand-badge {
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--brand-color, var(--teal));
-      color: #FFFFFF;
-      font-size: 9.5px;
-      font-weight: 900;
+    .brand-text-fallback {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
       letter-spacing: 0.2px;
-      flex-shrink: 0;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+      line-height: 32px;
     }
     @keyframes brandMarqueeScroll {
       0% { transform: translateX(0); }
@@ -1523,7 +1532,7 @@
         <button type="button" class="close-x" data-close="installModal">×</button>
       </div>
       <p id="installGuideText" style="font-size:14px;color:var(--muted);line-height:1.5;">
-        Android / Chrome: Tap the browser menu (⋮) and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br />
+        Android / Chrome: Tap <strong>Install Now</strong> below or choose <strong>Install app</strong> from the browser menu (⋮).<br />
         iPhone / Safari: Tap <strong>Share</strong> and choose <strong>Add to Home Screen</strong>.
       </p>
       <button type="button" class="add-btn" id="triggerInstallBtn">Install Now</button>
@@ -1589,20 +1598,21 @@
     ];
 
     const PHARMA_BRANDS = [
-      { name: "Cipla", domain: "cipla.com", badge: "CP", color: "#005596", terms: ["cipla", "montek", "azithral", "duolin", "budecort", "foracort"] },
-      { name: "Sun Pharma", domain: "sunpharma.com", badge: "SP", color: "#E65100", terms: ["sun pharma", "sunpharma", "telma", "pantocid", "volini", "rozavel"] },
-      { name: "Abbott", domain: "abbott.com", badge: "AB", color: "#009ADE", terms: ["abbott", "digene", "pan", "thyronorm", "duvadilan", "cremaffin"] },
-      { name: "Mankind", domain: "mankindpharma.com", badge: "MK", color: "#1B5E20", terms: ["mankind", "manforce", "unwanted", "gudcef", "moxikind", "pudin"] },
-      { name: "Alkem", domain: "alkemlabs.com", badge: "AL", color: "#0D47A1", terms: ["alkem", "pan-d", "taxim", "clavam", "xone", "gemcal"] },
-      { name: "Glenmark", domain: "glenmarkpharma.com", badge: "GM", color: "#C62828", terms: ["glenmark", "telma", "candid", "ascoryl", "luliconazole", "montair"] },
-      { name: "Himalaya", domain: "himalayawellness.in", badge: "HM", color: "#2E7D32", terms: ["himalaya", "liv.52", "liv52", "septic", "himplasia", "bonnisan"] },
-      { name: "Lupin", domain: "lupin.com", badge: "LP", color: "#00838F", terms: ["lupin", "tonact", "gibituls", "cidmus", "gluconorm"] },
-      { name: "Zydus", domain: "zyduslife.com", badge: "ZY", color: "#1565C0", terms: ["zydus", "skinlite", "atorva", "ogestrel", "deriphyllin"] },
-      { name: "Torrent", domain: "torrentpharma.com", badge: "TP", color: "#B71C1C", terms: ["torrent", "losar", "nikoran", "shelcal", "chymoral"] },
-      { name: "Dr. Reddy's", domain: "drreddys.com", badge: "DR", color: "#4A148C", terms: ["reddy", "omez", "nise", "stamlo", "mintop", "razel"] },
-      { name: "GSK", domain: "gsk.com", badge: "GSK", color: "#F36F21", terms: ["gsk", "calpol", "augmentin", "betnovate", "crocin", "piriton"] },
-      { name: "Pfizer", domain: "pfizer.com", badge: "PF", color: "#0093D0", terms: ["pfizer", "becosules", "corex", "magnex", "minipress"] },
-      { name: "IPCA", domain: "ipca.com", badge: "IP", color: "#0277BD", terms: ["ipca", "zerodol", "hcqs", "larinate", "cinkara"] }
+      { name: "Cipla", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Cipla_logo.svg/320px-Cipla_logo.svg.png", terms: ["cipla", "montek", "azithral", "duolin", "budecort", "foracort"] },
+      { name: "Sun Pharma", logo: "https://upload.wikimedia.org/wikipedia/en/thumb/5/50/Sun_Pharma_logo.svg/320px-Sun_Pharma_logo.svg.png", terms: ["sun pharma", "sunpharma", "telma", "pantocid", "volini", "rozavel"] },
+      { name: "Alkem", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Alkem_Laboratories_logo.svg/320px-Alkem_Laboratories_logo.svg.png", terms: ["alkem", "pan-d", "taxim", "clavam", "xone", "gemcal"] },
+      { name: "Torrent Pharma", logo: "https://upload.wikimedia.org/wikipedia/en/thumb/8/87/Torrent_Pharmaceuticals_logo.svg/320px-Torrent_Pharmaceuticals_logo.svg.png", terms: ["torrent", "losar", "nikoran", "shelcal", "chymoral"] },
+      { name: "Zydus", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Zydus_Lifesciences_Logo.svg/320px-Zydus_Lifesciences_Logo.svg.png", terms: ["zydus", "skinlite", "atorva", "ogestrel", "deriphyllin"] },
+      { name: "Ajanta Pharma", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Ajanta_Pharma_logo.svg/320px-Ajanta_Pharma_logo.svg.png", terms: ["ajanta", "metxl", "febuxostat"] },
+      { name: "Emcure", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Emcure_Pharmaceuticals_logo.svg/320px-Emcure_Pharmaceuticals_logo.svg.png", terms: ["emcure", "orofer", "macberry"] },
+      { name: "Glenmark", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Glenmark_Pharmaceuticals_logo.svg/320px-Glenmark_Pharmaceuticals_logo.svg.png", terms: ["glenmark", "telma", "candid", "ascoryl", "luliconazole", "montair"] },
+      { name: "Abbott", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Abbott_Laboratories_logo.svg/320px-Abbott_Laboratories_logo.svg.png", terms: ["abbott", "digene", "pan", "thyronorm", "duvadilan", "cremaffin"] },
+      { name: "Mankind", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Mankind_Pharma_logo.svg/320px-Mankind_Pharma_logo.svg.png", terms: ["mankind", "manforce", "unwanted", "gudcef", "moxikind", "pudin"] },
+      { name: "Himalaya", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Himalaya_Wellness_logo.svg/320px-Himalaya_Wellness_logo.svg.png", terms: ["himalaya", "liv.52", "liv52", "septic", "himplasia", "bonnisan"] },
+      { name: "Lupin", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Lupin_Limited_Logo.svg/320px-Lupin_Limited_Logo.svg.png", terms: ["lupin", "tonact", "gibituls", "cidmus", "gluconorm"] },
+      { name: "Dr. Reddy's", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Dr._Reddy%27s_Laboratories_logo.svg/320px-Dr._Reddy%27s_Laboratories_logo.svg.png", terms: ["reddy", "omez", "nise", "stamlo", "mintop", "razel"] },
+      { name: "GSK", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/GSK_logo_2022.svg/320px-GSK_logo_2022.svg.png", terms: ["gsk", "calpol", "augmentin", "betnovate", "crocin", "piriton"] },
+      { name: "Pfizer", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Pfizer_%282021%29.svg/320px-Pfizer_%282021%29.svg.png", terms: ["pfizer", "becosules", "corex", "magnex", "minipress"] }
     ];
 
     const HEALTH_CONCERN_MAP = {
@@ -1676,7 +1686,6 @@
     let activePhone = (localStorage.getItem("trilax_last_phone") || "").replace(/\D/g, "").slice(0, 10);
     let loyaltyPoints = Number(localStorage.getItem("trilax_points") || "0");
     let promoIndex = 0;
-    let deferredInstallPrompt = null;
     let isSubmittingOrder = false;
     let searchDebounceTimer = null;
     let receiptAutoCloseTimer = null;
@@ -1685,6 +1694,59 @@
     let scannerStream = null;
     let scannerRafId = null;
     let currentLang = localStorage.getItem(LANG_KEY) === "or" ? "or" : "en";
+
+    function syncInstallButtonState() {
+      const hdrBtn = document.getElementById("installAppBtn");
+      const modalBtn = document.getElementById("triggerInstallBtn");
+      const guideText = document.getElementById("installGuideText");
+      if (!hdrBtn) return;
+
+      if (window.__trilaxAppInstalled) {
+        hdrBtn.textContent = "Installed";
+        hdrBtn.classList.add("installed");
+        if (modalBtn) {
+          modalBtn.textContent = "Already Installed";
+          modalBtn.disabled = true;
+        }
+        return;
+      }
+
+      hdrBtn.classList.remove("installed");
+      hdrBtn.textContent = window.__trilaxDeferredPrompt ? "Install App ⬇" : "Install App";
+      if (modalBtn) {
+        modalBtn.disabled = false;
+        modalBtn.textContent = window.__trilaxDeferredPrompt ? "Install App Now" : "Install Now";
+      }
+      if (guideText && window.__trilaxDeferredPrompt) {
+        guideText.innerHTML =
+          "Ready for one-tap install! Click <strong>Install App Now</strong> below to open Chrome's native install prompt.";
+      }
+    }
+
+    async function promptNativeInstall() {
+      if (window.__trilaxAppInstalled) {
+        syncInstallButtonState();
+        return "installed";
+      }
+      const promptEvent = window.__trilaxDeferredPrompt;
+      if (!promptEvent) {
+        return "unavailable";
+      }
+      try {
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        window.__trilaxDeferredPrompt = null;
+        if (choice && choice.outcome === "accepted") {
+          window.__trilaxAppInstalled = true;
+        }
+        syncInstallButtonState();
+        return choice ? choice.outcome : "dismissed";
+      } catch (_) {
+        window.__trilaxDeferredPrompt = null;
+        syncInstallButtonState();
+        return "error";
+      }
+    }
 
     function updateLiveStatusPill() {
       const pill = document.getElementById("liveStatusPill");
@@ -1723,6 +1785,7 @@
         ? (isOr ? "ଅର୍ଡର ହେଉଛି..." : "Placing Order...")
         : (isOr ? "ଅର୍ଡର କରନ୍ତୁ" : "Place Order");
       updateLiveStatusPill();
+      syncInstallButtonState();
     }
 
     function compareVersions(a, b) {
@@ -1967,8 +2030,7 @@
       );
       if (!tailMatch) return null;
 
-      const sno = tailMatch[1] || "";
-      let namePart = String(tailMatch[2] || "").trim();
+      const namePart = String(tailMatch[2] || "").trim();
       const pack = String(tailMatch[3] || "").trim();
       const cbStock = Math.max(0, Math.floor(Number(tailMatch[4] || 0)));
       const freeQty = Number(tailMatch[5] || 0);
@@ -2430,40 +2492,23 @@
       const track = document.getElementById("brandMarqueeTrack");
       if (!track) return;
       const looped = [...PHARMA_BRANDS, ...PHARMA_BRANDS];
-      track.innerHTML = looped.map((brand) => {
-        const logoUrl = `https://logo.clearbit.com/${encodeURIComponent(brand.domain)}`;
-        return `
-          <button
-            type="button"
-            class="brand-pill"
-            style="--brand-color:${escapeHtml(brand.color)};"
-            data-brand="${escapeHtml(brand.name)}"
-            aria-label="Search medicines by ${escapeHtml(brand.name)}"
-          >
-            <img
-              src="${escapeHtml(logoUrl)}"
-              alt="${escapeHtml(brand.name)} logo"
-              class="brand-logo-img"
-              loading="lazy"
-              data-brand-badge="${escapeHtml(brand.badge)}"
-              data-brand-color="${escapeHtml(brand.color)}"
-              data-brand-name="${escapeHtml(brand.name)}"
-            />
-            <span>${escapeHtml(brand.name)}</span>
-          </button>
-        `;
-      }).join("");
-
-      track.querySelectorAll("img.brand-logo-img").forEach((img) => {
-        img.addEventListener("error", function onLogoErr() {
-          img.removeEventListener("error", onLogoErr);
-          const badge = document.createElement("span");
-          badge.className = "brand-badge";
-          badge.style.background = img.dataset.brandColor || "#0F766E";
-          badge.textContent = img.dataset.brandBadge || "RX";
-          img.replaceWith(badge);
-        });
-      });
+      track.innerHTML = looped.map((brand) => `
+        <button
+          type="button"
+          class="brand-card"
+          data-brand="${escapeHtml(brand.name)}"
+          aria-label="Search medicines by ${escapeHtml(brand.name)}"
+        >
+          <img
+            src="${escapeHtml(brand.logo)}"
+            alt="${escapeHtml(brand.name)} logo"
+            class="brand-logo-img"
+            loading="lazy"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';"
+          />
+          <span class="brand-text-fallback" style="display:none;">${escapeHtml(brand.name)}</span>
+        </button>
+      `).join("");
     }
 
     function getCartSummary() {
@@ -2962,8 +3007,8 @@
       if (card && card.dataset.concern) triggerHealthConcern(card.dataset.concern);
     });
     document.getElementById("brandMarqueeTrack").addEventListener("click", (e) => {
-      const pill = e.target.closest(".brand-pill");
-      if (pill && pill.dataset.brand) triggerBrandFilter(pill.dataset.brand);
+      const card = e.target.closest(".brand-card");
+      if (card && card.dataset.brand) triggerBrandFilter(card.dataset.brand);
     });
 
     document.getElementById("fulfillmentMode").addEventListener("change", renderCart);
@@ -3022,7 +3067,13 @@
 
     document.getElementById("uploadRxBtn").addEventListener("click", () => { document.getElementById("rxStatusMsg").textContent = ""; openModal("rxModal"); });
     document.getElementById("refillBtn").addEventListener("click", () => { document.getElementById("refillStatusMsg").textContent = ""; openModal("refillModal"); });
-    document.getElementById("installAppBtn").addEventListener("click", () => openModal("installModal"));
+    document.getElementById("installAppBtn").addEventListener("click", async () => {
+      const result = await promptNativeInstall();
+      if (result === "unavailable" || result === "error") {
+        syncInstallButtonState();
+        openModal("installModal");
+      }
+    });
     document.getElementById("trackOrderBtn").addEventListener("click", () => {
       const inp = document.getElementById("trackQueryInput");
       if (!inp.value && activePhone.length === 10) inp.value = activePhone;
@@ -3132,7 +3183,7 @@
       if (/\b(return|refund|exchange|replace|cancel)\b/.test(lower)) {
         return "Medicines can be exchanged/returned with the original bill within 48 hours if unopened and not cold-chain/insulin.";
       }
-      if (/^(hi|hello|hey|namaskar|namaste)\b/.test(lower)) {
+      if (/\b(hi|hello|hey|namaskar|namaste)\b/.test(lower)) {
         return "Hello! Ask me about Loyalty Points, Discounts, Store Timing, Dr. Soumya Timing, Delivery Charges, UPI/COD, or type any medicine name.";
       }
       return null;
@@ -3311,17 +3362,22 @@
       }
     });
 
-    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; });
     document.getElementById("triggerInstallBtn").addEventListener("click", async () => {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
+      const result = await promptNativeInstall();
+      if (result === "accepted") {
         closeModal("installModal");
-      } else {
-        document.getElementById("installGuideText").innerHTML =
-          "Direct prompt is not active on this browser. Use <strong>Add to Home screen</strong> or <strong>Install app</strong> from your browser menu.";
+        return;
       }
+      if (result === "unavailable" || result === "error") {
+        document.getElementById("installGuideText").innerHTML =
+          "Chrome's native prompt isn't available yet on this visit (or the app is already installed). Open the browser menu (⋮) and choose <strong>Install app</strong> / <strong>Add to Home screen</strong>, or on iPhone Safari tap <strong>Share → Add to Home Screen</strong>.";
+      }
+    });
+
+    window.addEventListener("trilax:installable", syncInstallButtonState);
+    window.addEventListener("trilax:installed", () => {
+      syncInstallButtonState();
+      closeModal("installModal");
     });
 
     document.getElementById("shareBonusBtn").addEventListener("click", () => {
@@ -3514,7 +3570,17 @@
     });
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("sw.js", { scope: "./", updateViaCache: "none" })
+          .then((reg) => {
+            reg.update().catch(() => {});
+          })
+          .catch(() => {});
+      });
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        syncInstallButtonState();
+      });
     }
 
     runAppVersionRefreshIfNeeded().then(() => {
@@ -3524,6 +3590,7 @@
       renderPromo();
       renderPoints();
       renderCart();
+      syncInstallButtonState();
       fetchLiveCatalog();
     });
     setInterval(updateLiveStatusPill, 60000);
