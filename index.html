@@ -1812,22 +1812,100 @@
       return safeText.replace(new RegExp(`(${escapedQ})`, "ig"), `<span class="dd-highlight">$1</span>`);
     }
 
+    function parsePackedMedicineRowString(rawStr) {
+      const cleaned = String(rawStr || "").trim().replace(/\s+/g, " ");
+      if (!cleaned) return null;
+
+      // Expected ERP/Sheet row pattern:
+      // "<Sno> <Name...> <Pack> <Stock/CB> <Free> <Rate/MRP> <TotalValue>"
+      const tailMatch = cleaned.match(
+        /^(?:(\d+)\s+)?(.+?)\s+([A-Za-z0-9]+(?:-[A-Za-z0-9]+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)(?:\s+(\d+(?:\.\d+)?))?$/
+      );
+      if (!tailMatch) return null;
+
+      const sno = tailMatch[1] || "";
+      let namePart = String(tailMatch[2] || "").trim();
+      const pack = String(tailMatch[3] || "").trim();
+      const cbStock = Math.max(0, Math.floor(Number(tailMatch[4] || 0)));
+      const freeQty = Number(tailMatch[5] || 0);
+      const rateMrp = Number(tailMatch[6] || 0);
+      const totalVal = Number(tailMatch[7] || 0);
+
+      // Guard: ensure pack looks like a pack unit (e.g. 3TAB, 10TAB, 100ML, 15GM, 1VIAL, STRIP)
+      const isPackLike = /^(?:\d+\s*)?(?:TAB|TABLET|CAP|CAPSULE|SYP|SYRUP|SUSP|INJ|DROP|DROPS|ML|GM|G|VIAL|AMP|STRIP|BOX|PC|PCS|PACK|ROLL|TUBE|BOTTLE|JAR|SACHET)S?\b/i.test(pack)
+        || /\d+(?:TAB|CAP|ML|GM|G|MG|PC|S|VIAL|AMP)$/i.test(pack);
+      if (!isPackLike) return null;
+
+      // Remove trailing standalone serial number if name starts with Sno and has another trailing index
+      if (sno && /^\d+\s+/.test(namePart) && namePart.split(" ").length <= 2) {
+        // Keep numeric medicine prefix like "3 NITE CAP" intact
+      }
+
+      return {
+        name: namePart,
+        pack,
+        stock: cbStock,
+        mrp: Number.isFinite(rateMrp) ? rateMrp : 0,
+        totalValue: Number.isFinite(totalVal) ? totalVal : 0,
+        freeQty: Number.isFinite(freeQty) ? freeQty : 0
+      };
+    }
+
+    function inferCategoryFromParsed(name, pack, explicitCategory) {
+      const cat = String(explicitCategory || "").trim();
+      if (cat && cat.toLowerCase() !== "general" && cat.toLowerCase() !== "raw") return cat;
+      const hay = `${name} ${pack}`.toUpperCase();
+      if (/\b(INSULIN|HUMINSULIN|MIXTARD|LANTUS|NOVOMIX|NOVORAPID|APIDRA|TRESIBA|ACTRAPID|CARTRIDGE)\b/.test(hay)) {
+        return "Diabetes Care";
+      }
+      if (/\b(BABY|DIAPER|WIPES)\b/.test(hay)) {
+        return "Baby Care";
+      }
+      if (/\b(CREAM|LOTION|SHAMPOO|SOAP|HAIR|SUNSCREEN|SERUM)\b/.test(hay) && !/\b(TAB|CAP|SYP|INJ)\b/.test(hay)) {
+        return "Skin & Hair";
+      }
+      return cat || "Medicines";
+    }
+
     function normalizeMedicine(raw, index) {
-      const name = String(raw.name || raw.medicine || raw.title || raw.Name || "").trim();
+      let rawObj = raw;
+      if (typeof raw === "string") {
+        rawObj = { name: raw };
+      }
+      if (!rawObj || typeof rawObj !== "object") return null;
+
+      let name = String(rawObj.name || rawObj.medicine || rawObj.title || rawObj.Name || rawObj.row || rawObj.text || "").trim();
       if (!name) return null;
-      const mrp = Number(raw.mrp ?? raw.MRP ?? raw.price ?? raw.rate ?? 0) || 0;
-      const stock = Number(raw.stock ?? raw.Stock ?? raw.qty ?? raw.quantity ?? 0);
-      const pack = String(raw.pack || raw.packSize || raw.unit || "Standard Pack").trim();
-      const category = String(raw.category || raw.Category || "Medicines").trim() || "Medicines";
-      const barcode = String(raw.barcode ?? raw.Barcode ?? raw.ean ?? raw.sku ?? raw.code ?? "").trim();
-      const desc = String(raw.desc || raw.description || raw.composition || "Genuine pharmacy stock from TRILAX HEALTHCARE.").trim();
+
+      let mrp = Number(rawObj.mrp ?? rawObj.MRP ?? rawObj.rate ?? rawObj.Rate ?? rawObj.price ?? rawObj.Price ?? rawObj.unitPrice ?? 0) || 0;
+      let stock = Number(rawObj.stock ?? rawObj.Stock ?? rawObj.cb ?? rawObj.CB ?? rawObj.qty ?? rawObj.quantity ?? 0);
+      let pack = String(rawObj.pack || rawObj.packSize || rawObj.Pack || rawObj.unit || "Standard Pack").trim();
+      let category = String(rawObj.category || rawObj.Category || "Medicines").trim() || "Medicines";
+      const barcode = String(rawObj.barcode ?? rawObj.Barcode ?? rawObj.ean ?? rawObj.sku ?? rawObj.code ?? "").trim();
+      let desc = String(rawObj.desc || rawObj.description || rawObj.composition || "Genuine pharmacy stock from TRILAX HEALTHCARE.").trim();
+
+      const hasMultiTrailingNumbers = /(?:\s+-?\d+(?:\.\d+)?){3,}\s*$/.test(name);
+      if (mrp === 0 || hasMultiTrailingNumbers) {
+        const parsed = parsePackedMedicineRowString(name);
+        if (parsed) {
+          name = parsed.name;
+          if (!rawObj.pack && !rawObj.packSize && !rawObj.Pack) pack = parsed.pack;
+          if (!(Number.isFinite(stock) && stock > 0)) stock = parsed.stock;
+          if (!(mrp > 0)) mrp = parsed.mrp;
+          category = inferCategoryFromParsed(name, pack, rawObj.category || rawObj.Category);
+          if (parsed.totalValue > 0) {
+            desc = `Pack: ${pack} • CB Stock: ${stock} • Rate: ₹${mrp.toFixed(2)} • Value: ₹${parsed.totalValue.toFixed(2)}`;
+          }
+        }
+      }
+
       const item = {
-        id: String(raw.id ?? raw.sku ?? raw.code ?? `MED-${index + 1}`),
+        id: String(rawObj.id ?? rawObj.sku ?? rawObj.code ?? `MED-${index + 1}`),
         barcode,
         name,
         pack,
         category,
-        mrp,
+        mrp: Number.isFinite(mrp) ? Math.max(0, mrp) : 0,
         stock: Number.isFinite(stock) ? Math.max(0, Math.floor(stock)) : 0,
         desc,
         _nameLower: name.toLowerCase(),
@@ -2049,7 +2127,7 @@
       const slice = filtered.slice(0, visibleLimit);
       grid.innerHTML = slice.map((p) => {
         const stockHtml = p.stock > 0
-          ? `<span class="stock-ok">Qty: ${p.stock}</span>`
+          ? `<span class="stock-ok">In Stock (CB: ${p.stock})</span>`
           : `<span class="stock-out">Out of stock (Orderable)</span>`;
         return `
           <article class="product-card">
@@ -2112,7 +2190,7 @@
       const rowsHtml = matches.map((p) => {
         const discPct = Math.round(getCategoryDiscountRate(p) * 100);
         const priceLabel = discPct > 0 ? `₹${discountedPrice(p).toFixed(2)} (${discPct}% OFF)` : `₹${Number(p.mrp || 0).toFixed(2)}`;
-        const stockText = p.stock > 0 ? `<span class="stock-ok">In stock (${p.stock})</span>` : `<span class="stock-out">Out of stock</span>`;
+        const stockText = p.stock > 0 ? `<span class="stock-ok">In stock (CB: ${p.stock})</span>` : `<span class="stock-out">Out of stock</span>`;
         return `
           <div class="dd-row" data-detail-id="${escapeHtml(p.id)}">
             <div class="dd-left">
@@ -2270,7 +2348,7 @@
       const body = document.getElementById("detailBody");
       body.innerHTML = `
         <div class="prod-img-wrap" style="margin-bottom:12px;"><img ${productImgAttrs(p.name, "")} /></div>
-        <p style="margin:0 0 8px;font-size:13px;color:var(--muted);">${escapeHtml(p.pack)} • ${escapeHtml(p.category)} • Stock: ${p.stock}</p>
+        <p style="margin:0 0 8px;font-size:13px;color:var(--muted);">${escapeHtml(p.pack)} • ${escapeHtml(p.category)} • Stock (CB): ${p.stock}</p>
         <p style="margin:0 0 12px;font-size:14px;">${escapeHtml(p.desc)}</p>
         <div style="margin-bottom:14px;">${renderPriceHtml(p)}</div>
         ${renderQtyControls(p)}
@@ -2860,7 +2938,7 @@
       const listHtml = matches.map((p) => {
         const discPct = Math.round(getCategoryDiscountRate(p) * 100);
         const priceLabel = discPct > 0 ? `₹${discountedPrice(p).toFixed(2)} (${discPct}% OFF)` : `₹${Number(p.mrp || 0).toFixed(2)}`;
-        const status = p.stock > 0 ? `<span class="stock-ok">In stock (${p.stock})</span>` : `<span class="stock-out">Out of stock</span>`;
+        const status = p.stock > 0 ? `<span class="stock-ok">In stock (CB: ${p.stock})</span>` : `<span class="stock-out">Out of stock</span>`;
         const action = `<button type="button" class="chat-chip" style="margin-left:6px;" data-cart-id="${escapeHtml(p.id)}" data-delta="1">+ Add</button>`;
         return `<div style="padding:5px 0;border-bottom:1px solid #E2E8F0;"><strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.pack)})<br />${priceLabel} • ${status}${action}</div>`;
       }).join("");
