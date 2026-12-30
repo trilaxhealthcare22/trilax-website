@@ -461,6 +461,31 @@
       font-size: 14px;
     }
 
+    .upi-box {
+      display: none;
+      background: #F0FDFA;
+      border: 1px solid #99F6E4;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--teal-dark);
+    }
+    .upi-box.open {
+      display: block;
+    }
+
+    .thermal-slip-preview {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      line-height: 1.38;
+      color: #000000;
+      background: #FFFFFF;
+      border: 1px dashed #334155;
+      border-radius: 8px;
+      padding: 10px;
+      white-space: pre-wrap;
+    }
+
     .form-row { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
     .form-row input, .form-row select, .form-row textarea {
       padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
@@ -622,7 +647,7 @@
       .product-grid { grid-template-columns: 1fr; }
     }
 
-    @page { size: auto; margin: 10mm; }
+    @page { size: 80mm auto; margin: 2mm; }
     @media print {
       body * { visibility: hidden; }
       #orderReceipt, #orderReceipt * { visibility: visible; }
@@ -631,11 +656,12 @@
         display: block !important; background: transparent !important; padding: 0 !important; margin: 0 !important;
       }
       #orderReceipt {
-        position: fixed; top: 0; left: 0; width: 100%; max-width: 100% !important;
-        max-height: none !important; overflow: visible !important; padding: 6px 8px !important;
+        position: fixed; top: 0; left: 0; width: 76mm !important; max-width: 76mm !important;
+        max-height: none !important; overflow: visible !important; padding: 2mm !important;
         margin: 0 !important; border: none !important; border-radius: 0 !important;
-        box-shadow: none !important; background: #FFFFFF !important;
-        font-size: 10.5px !important; line-height: 1.28 !important;
+        box-shadow: none !important; background: #FFFFFF !important; color: #000000 !important;
+        font-family: "Courier New", Courier, monospace !important;
+        font-size: 10px !important; font-weight: 700 !important; line-height: 1.25 !important;
         break-inside: avoid; page-break-inside: avoid;
       }
       #orderReceipt .no-print, #orderReceipt .close-x { display: none !important; }
@@ -966,10 +992,18 @@
     <form id="orderForm" class="form-row" novalidate>
       <input type="text" id="custName" placeholder="Patient / Customer Name *" required />
       <input type="tel" id="custPhone" placeholder="Mobile Number (10 digits) *" required />
-      <select id="fulfillmentMode">
+      <select id="fulfillmentMode" aria-label="Fulfillment Mode">
         <option value="Home Delivery">Home Delivery (Cuttack)</option>
         <option value="Store Pickup">Store Pickup (Free)</option>
       </select>
+      <select id="paymentMode" aria-label="Payment Mode">
+        <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+        <option value="Online / UPI Payment">Online / UPI Payment</option>
+      </select>
+      <div id="upiPaymentBox" class="upi-box">
+        <div><strong>Store UPI ID:</strong> <code>trilaxhealthcare@okaxis</code> (Scan Store QR at counter or pay via UPI)</div>
+        <input type="text" id="upiTxnId" placeholder="Transaction / UTR ID (Optional)" style="margin-top:8px;width:100%;" />
+      </div>
       <input type="text" id="custArea" placeholder="Area / Landmark (e.g., Rajendra Nagar)" />
       <input type="text" id="custAddress" placeholder="House No., Street, Pin Code *" required />
       <input type="text" id="custNote" placeholder="Doctor / Refill Note (Optional)" />
@@ -1080,7 +1114,7 @@
       <div style="font-size:12px;background:#F0FDFA;color:var(--teal-dark);padding:8px 10px;border-radius:8px;font-weight:700;margin-bottom:12px;">
         Your order has been submitted directly to TRILAX HEALTHCARE. Original GST Invoice delivered with medicines.
       </div>
-      <div id="receiptContent" style="font-size:13px;line-height:1.55;"></div>
+      <div id="receiptContent" class="thermal-slip-preview"></div>
       <div id="slipAutoCloseNote" style="font-size:12px;color:var(--teal-dark);font-weight:700;margin-top:8px;"></div>
       <div class="receipt-footer-note">
         <strong>TRILAX HEALTHCARE</strong> — Rajendra Nagar, Cuttack | Helpline: 7381987345 | Open Daily 8 AM – 11 PM
@@ -1154,6 +1188,7 @@
     let isSubmittingOrder = false;
     let searchDebounceTimer = null;
     let receiptAutoCloseTimer = null;
+    let lastReceiptData = null;
 
     function loadSavedCart() {
       try {
@@ -1686,11 +1721,50 @@
       return `${prefix}-${stamp}-${rand}`;
     }
 
-    async function postToPharmacySheet({ orderId, name, phone, address, items, total, formspreeFields }) {
+    function buildThermalReceiptText(data) {
+      const lines = [
+        "TRILAX HEALTHCARE",
+        "Rajendra Nagar, Cuttack",
+        "Ph: 7381987345 | 8AM-11PM",
+        "--------------------------------",
+        `Order ID: ${data.orderId}`,
+        `Date:     ${data.dateTime}`,
+        `Customer: ${data.name}`,
+        `Phone:    ${data.phone}`,
+        `Mode:     ${data.fulfillmentMode}`,
+        `Pay Mode: ${data.paymentMode}`,
+        data.upiTxnId ? `UPI Ref:  ${data.upiTxnId}` : null,
+        "--------------------------------",
+        ...data.items.map(i => `${i.name} x${i.qty}\n  Rs.${i.line15.toFixed(2)}`),
+        "--------------------------------",
+        `MRP Subtotal:     Rs.${data.mrpSubtotal.toFixed(2)}`,
+        `15% Discount:    -Rs.${data.disc15.toFixed(2)}`,
+        `Extra 2% NY Off: -Rs.${data.extra2Disc.toFixed(2)}`,
+        `Points Earned:   +${data.earnedPoints}`,
+        `TOTAL PAYABLE:    Rs.${data.totalNum.toFixed(2)}`,
+        "--------------------------------",
+        "GST Invoice w/ Delivery"
+      ].filter(Boolean);
+      return lines.join("\n");
+    }
+
+    function downloadReceiptCopy(filename, text) {
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function postToPharmacySheet({ orderId, name, phone, address, items, total, paymentMode, upiTxnId, formspreeFields }) {
       await fetch(ORDER_SHEET_URL, {
         method: "POST",
         mode: "no-cors",
-        body: JSON.stringify({ orderId, name, phone, address, items, total })
+        body: JSON.stringify({ orderId, name, phone, address, items, total, paymentMode, upiTxnId })
       });
       if (formspreeFields) {
         fetch(FORMSPREE_ENDPOINT, {
@@ -1700,6 +1774,18 @@
         }).catch(() => {});
       }
     }
+
+    const paymentModeEl = document.getElementById("paymentMode");
+    const upiPaymentBoxEl = document.getElementById("upiPaymentBox");
+    const upiTxnIdEl = document.getElementById("upiTxnId");
+
+    function syncPaymentModeUI() {
+      const isUpi = paymentModeEl.value === "Online / UPI Payment";
+      upiPaymentBoxEl.classList.toggle("open", isUpi);
+      if (!isUpi) upiTxnIdEl.value = "";
+    }
+    paymentModeEl.addEventListener("change", syncPaymentModeUI);
+    syncPaymentModeUI();
 
     attachImageFallback(document.getElementById("brandLogoImg"), fallbackSvgDataUri("TRILAX"));
 
@@ -2011,6 +2097,8 @@
             address: "24-Hr Arrangement Request",
             items: meds,
             total: "Request Only",
+            paymentMode: "N/A",
+            upiTxnId: "-",
             formspreeFields: { "Request ID": reqId, "Customer Name": name, "Phone": phone, "Requested Medicine": meds }
           });
           reqStatusEl.style.color = "green";
@@ -2059,6 +2147,8 @@
           address: "Prescription Verification",
           items: itemsText,
           total: "Rx Pending",
+          paymentMode: "N/A",
+          upiTxnId: "-",
           formspreeFields: { "Rx ID": rxId, "Patient Name": name, "Phone": phone, "Details": itemsText }
         });
         statusEl.style.color = "green";
@@ -2099,6 +2189,8 @@
           address: `Auto Refill (${cycle})`,
           items: itemsText,
           total: "Refill Alert",
+          paymentMode: "N/A",
+          upiTxnId: "-",
           formspreeFields: { "Refill ID": refId, "Patient Name": name, "Phone": phone, "Medicines": itemsText }
         });
         statusEl.style.color = "green";
@@ -2182,6 +2274,8 @@
 
       const name = document.getElementById("custName").value.trim();
       const phoneDigits = document.getElementById("custPhone").value.replace(/\D/g, "");
+      const paymentMode = paymentModeEl.value;
+      const upiTxnId = paymentMode === "Online / UPI Payment" ? upiTxnIdEl.value.trim() : "";
       const area = document.getElementById("custArea").value.trim() || "Rajendra Nagar, Cuttack";
       const address = document.getElementById("custAddress").value.trim();
       const note = document.getElementById("custNote").value.trim();
@@ -2191,13 +2285,14 @@
       if (!address) { showOrderError("Please enter the delivery address."); document.getElementById("custAddress").focus(); return; }
 
       const orderId = generateOrderId("TRX");
+      const dateTimeLabel = new Date().toLocaleString("en-IN");
       const deliveryLabel = summary.mode === "Store Pickup"
         ? "FREE (Store Pickup)"
         : summary.freeDelivery ? "FREE Home Delivery" : "Extra as per distance/convenience";
 
       const fullDeliveryAddress = `${area}, ${address}`;
       const medicineList = summary.lines
-        .map((l) => `${l.prod.name} (${l.prod.pack}) x ${l.qty} = ₹${l.lineTotal.toFixed(2)}`)
+        .map((l) => `${l.prod.name} (${l.prod.pack}) x ${l.qty} = ₹${l.line15.toFixed(2)}`)
         .join("\n");
       const totalAmount = `₹${summary.subtotal.toFixed(2)}`;
 
@@ -2210,6 +2305,8 @@
         "MRP Subtotal": `₹${summary.mrpSubtotal.toFixed(2)}`,
         "15% Discount": `-₹${summary.disc15.toFixed(2)}`,
         "Extra 2% New Year Discount": `-₹${summary.extra2Disc.toFixed(2)}`,
+        "Payment Mode": paymentMode,
+        "UPI Transaction ID": upiTxnId || "-",
         "Loyalty Points Earned": summary.earnedPoints,
         "Total Amount": totalAmount,
         "Fulfillment Mode": summary.mode,
@@ -2223,7 +2320,7 @@
         fetch(ORDER_SHEET_URL, {
           method: "POST",
           mode: "no-cors",
-          body: JSON.stringify({ orderId, name, phone: phoneDigits, address: fullDeliveryAddress, items: medicineList, total: totalAmount })
+          body: JSON.stringify({ orderId, name, phone: phoneDigits, address: fullDeliveryAddress, items: medicineList, total: totalAmount, paymentMode, upiTxnId })
         }).catch(() => {});
 
         const response = await fetch(FORMSPREE_ENDPOINT, {
@@ -2252,6 +2349,26 @@
 
       loyaltyPoints += summary.earnedPoints;
 
+      lastReceiptData = {
+        orderId,
+        dateTime: dateTimeLabel,
+        name,
+        phone: phoneDigits,
+        fulfillmentMode: summary.mode,
+        paymentMode,
+        upiTxnId,
+        items: summary.lines.map((l) => ({
+          name: l.prod.name,
+          qty: l.qty,
+          line15: l.line15
+        })),
+        mrpSubtotal: summary.mrpSubtotal,
+        disc15: summary.disc15,
+        extra2Disc: summary.extra2Disc,
+        earnedPoints: summary.earnedPoints,
+        totalNum: summary.subtotal
+      };
+
       cart = {};
       saveCart();
       document.getElementById("custName").value = "";
@@ -2259,6 +2376,8 @@
       document.getElementById("custArea").value = "";
       document.getElementById("custAddress").value = "";
       document.getElementById("custNote").value = "";
+      upiTxnIdEl.value = "";
+      syncPaymentModeUI();
       renderAll();
 
       if (receiptAutoCloseTimer) {
@@ -2268,29 +2387,22 @@
       document.getElementById("slipAutoCloseNote").textContent = "";
 
       document.getElementById("orderIdBadge").textContent = `Order ID: ${orderId}`;
-      document.getElementById("receiptContent").innerHTML = `
-        <div><strong>Customer:</strong> ${escapeHtml(name)} (${escapeHtml(phoneDigits)})</div>
-        <div><strong>Fulfillment:</strong> ${escapeHtml(summary.mode)}</div>
-        <div><strong>Address:</strong> ${escapeHtml(fullDeliveryAddress)}</div>
-        <hr style="border:none;border-top:1px solid var(--line);margin:10px 0;" />
-        ${summary.lines.map((l) => `<div style="display:flex;justify-content:space-between;"><span>${escapeHtml(l.prod.name)} × ${l.qty}</span><span>₹${l.line15.toFixed(2)}</span></div>`).join("")}
-        <hr style="border:none;border-top:1px solid var(--line);margin:10px 0;" />
-        <div style="display:flex;justify-content:space-between;"><span>MRP Subtotal</span><span>₹${summary.mrpSubtotal.toFixed(2)}</span></div>
-        <div style="display:flex;justify-content:space-between;color:var(--teal-dark);"><span>15% Discount</span><span>-₹${summary.disc15.toFixed(2)}</span></div>
-        <div style="display:flex;justify-content:space-between;color:var(--teal-dark);"><span>Extra 2% New Year Online Discount</span><span>-₹${summary.extra2Disc.toFixed(2)}</span></div>
-        <div style="display:flex;justify-content:space-between;font-weight:800;margin-top:4px;"><span>Total Amount</span><span>${escapeHtml(totalAmount)}</span></div>
-        <div style="display:flex;justify-content:space-between;margin-top:4px;"><span>Loyalty Points Earned</span><span>+${summary.earnedPoints} pt(s)</span></div>
-        <div style="display:flex;justify-content:space-between;margin-top:4px;"><span>Delivery</span><span>${escapeHtml(deliveryLabel)}</span></div>
-      `;
+      document.getElementById("receiptContent").textContent = buildThermalReceiptText(lastReceiptData);
 
       closeCartDrawer();
       openModal("receiptModal");
     });
 
     document.getElementById("printBillBtn").addEventListener("click", () => {
+      if (lastReceiptData) {
+        downloadReceiptCopy(
+          `${lastReceiptData.orderId}-80mm-Receipt.txt`,
+          buildThermalReceiptText(lastReceiptData)
+        );
+      }
       window.print();
       document.getElementById("slipAutoCloseNote").textContent =
-        "Payment slip ready. Returning to homepage in 2 seconds...";
+        "Receipt downloaded & sent to printer. Returning to homepage in 2 seconds...";
       if (receiptAutoCloseTimer) clearTimeout(receiptAutoCloseTimer);
       receiptAutoCloseTimer = setTimeout(() => {
         closeModal("receiptModal");
@@ -2362,6 +2474,7 @@
     function printTrilaxOrder(order) {
       const win = window.open("", "_blank", "width=800,height=700");
       if (!win) return;
+      const payMode = order.paymentMode || order.Payment_Mode || "COD / Sheet";
       win.document.write(`
         <html><head><title>Invoice - ${esc(order.orderId)}</title>
         <style>
@@ -2375,6 +2488,7 @@
           <p style="margin:0 0 12px 0;font-size:13px;">Rajendra Nagar, Cuttack | Open Daily 8 AM – 11 PM | Phone: +91 917381987345</p><hr>
           <p><strong>Order ID:</strong> ${esc(order.orderId)} &nbsp;|&nbsp; <strong>Date:</strong> ${esc(order.date)}</p>
           <p><strong>Customer:</strong> ${esc(order.name)} (${esc(order.phone)})</p>
+          <p><strong>Payment Mode:</strong> ${esc(payMode)}</p>
           <p><strong>Address:</strong> ${esc(order.address)}</p>
           <table><tr><th>Medicines Ordered</th><th>Total Amount</th></tr>
           <tr><td style="white-space:pre-line;">${esc(order.items)}</td><td><strong>${esc(order.total)}</strong></td></tr></table>
@@ -2390,7 +2504,8 @@
       if (Array.isArray(row)) {
         return {
           date: row[0] ?? "", orderId: row[1] ?? "", name: row[2] ?? "",
-          phone: row[3] ?? "", address: row[4] ?? "", items: row[5] ?? "", total: row[6] ?? ""
+          phone: row[3] ?? "", address: row[4] ?? "", items: row[5] ?? "", total: row[6] ?? "",
+          paymentMode: row[7] ?? "", upiTxnId: row[8] ?? ""
         };
       }
       return row || {};
@@ -2442,13 +2557,15 @@
 
       container.innerHTML = filtered.map((o) => {
         const realIdx = adminOrders.indexOf(o);
+        const payMode = o.paymentMode || o.Payment_Mode || "COD / Sheet";
+        const upiRef = o.upiTxnId && o.upiTxnId !== "-" ? ` • UTR: ${esc(o.upiTxnId)}` : "";
         return `
           <div style="border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:12px;background:#f8fafc;">
             <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
               <div><strong>#${esc(o.orderId)}</strong> • <span style="color:#475569;font-size:13px;">${esc(o.date)}</span></div>
               <div style="font-weight:bold;color:#059669;font-size:16px;">${esc(o.total)}</div>
             </div>
-            <p style="margin:6px 0;font-size:14px;"><strong>👤 ${esc(o.name)}</strong> | 📞 ${esc(o.phone)}<br>📍 ${esc(o.address)}</p>
+            <p style="margin:6px 0;font-size:14px;"><strong>👤 ${esc(o.name)}</strong> | 📞 ${esc(o.phone)} | 💳 <strong>${esc(payMode)}</strong>${upiRef}<br>📍 ${esc(o.address)}</p>
             <div style="background:#fff;padding:8px;border-radius:6px;border:1px solid #e2e8f0;font-size:13px;white-space:pre-line;margin-bottom:10px;">${esc(o.items)}</div>
             <button type="button" data-print-idx="${realIdx}" style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:bold;">🖨️ Print Bill (1 Page)</button>
           </div>
