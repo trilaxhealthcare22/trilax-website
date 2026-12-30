@@ -55,7 +55,7 @@
     .btn-blue { background: var(--blue); color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
-    .wrap { max-width: 1280px; margin: 0 auto; padding: 18px; }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 18px; }
 
     .stats-grid {
       display: grid;
@@ -74,6 +74,60 @@
     .stat-val { font-size: 22px; font-weight: 900; margin-top: 6px; color: var(--teal-dark); }
     .stat-val.mint { color: #047857; }
     .stat-val.coral { color: #C2410C; }
+
+    /* Delivery Boy Collection Summary Box */
+    .rider-report-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--teal);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+    .rider-report-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .rider-report-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--teal-dark);
+    }
+    .rider-totals {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .rider-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #F8FAFC;
+    }
+    .rider-pill.cash { background: #ECFDF5; border-color: #A7F3D0; color: #047857; }
+    .rider-pill.upi { background: #EFF6FF; border-color: #BFDBFE; color: #1D4ED8; }
+    .rider-breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .rider-chip {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      font-size: 12.5px;
+    }
+    .rider-chip strong { color: var(--ink); font-size: 13.5px; }
+    .rider-chip .handover { color: #047857; font-weight: 800; margin-top: 4px; }
 
     .toolbar {
       display: flex;
@@ -115,7 +169,7 @@
       position: sticky;
       top: 0;
     }
-    .meds-cell { white-space: pre-line; max-width: 320px; font-size: 12.5px; }
+    .meds-cell { white-space: pre-line; max-width: 300px; font-size: 12.5px; }
     .status-select {
       padding: 6px 8px;
       border-radius: 8px;
@@ -138,6 +192,26 @@
     .paid-badge.paid { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
     .paid-badge.unpaid { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
     .actions-col { display: flex; flex-direction: column; gap: 6px; min-width: 132px; }
+
+    /* Delivery Boy & Collection Cell */
+    .rider-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 196px;
+    }
+    .rider-input, .collection-select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .collection-select.cash { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; font-weight: 700; }
+    .collection-select.upi { background: #EFF6FF; border-color: #93C5FD; color: #1E40AF; font-weight: 700; }
+    .collection-select.pending { background: #FFF7ED; border-color: #FDBA74; color: #9A3412; font-weight: 700; }
 
     @media (max-width: 900px) {
       .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -184,9 +258,22 @@
       </div>
     </section>
 
+    <section class="rider-report-card" aria-label="Delivery Boy Collection Report">
+      <div class="rider-report-head">
+        <h2>🛵 Delivery Boy Collection Report</h2>
+        <div class="rider-totals">
+          <span class="rider-pill cash" id="riderTotalCash">Cash Collected by Delivery Boy: ₹0.00</span>
+          <span class="rider-pill upi" id="riderTotalUpi">PhonePe / UPI Collected: ₹0.00</span>
+        </div>
+      </div>
+      <div class="rider-breakdown-grid" id="riderBreakdownGrid">
+        <div class="rider-chip">No delivery boy assignments yet.</div>
+      </div>
+    </section>
+
     <div class="toolbar">
       <div class="filter-group">
-        <input type="search" id="searchInput" placeholder="Filter by order ID, name, phone, area, medicine..." />
+        <input type="search" id="searchInput" placeholder="Filter by order ID, name, phone, area, medicine, rider..." />
         <select id="statusFilter">
           <option value="ALL">All Statuses</option>
           <option value="New">New</option>
@@ -209,12 +296,13 @@
             <th>Medicines</th>
             <th>Total</th>
             <th>Payment</th>
+            <th>Delivery Boy &amp; Collection</th>
             <th>Status</th>
             <th>Actions</th>
           </tr>
         </thead>
         <tbody id="ordersBody">
-          <tr><td colspan="8" style="text-align:center;padding:24px;color:#64748B;">Loading orders...</td></tr>
+          <tr><td colspan="9" style="text-align:center;padding:24px;color:#64748B;">Loading orders...</td></tr>
         </tbody>
       </table>
     </div>
@@ -226,6 +314,7 @@
     const UPI_VPA = "trilaxhealth42ms@fbl";
     const PAID_MAP_KEY = "trilax_admin_paid_v1";
     const STATUS_MAP_KEY = "trilax_admin_status_v1";
+    const RIDER_MAP_KEY = "trilax_admin_rider_v1";
 
     let orders = [];
     let knownOrderIds = new Set();
@@ -273,14 +362,12 @@
       const items = String(itemsText ?? "");
       if (!items.trim()) return 0;
 
-      // Prefer explicit totals after "=" (e.g., "= ₹175.22")
       const eqMatches = [...items.matchAll(/=\s*(?:₹|rs\.?|inr)?\s*([0-9,]+(?:\.\d+)?)/gi)];
       if (eqMatches.length) {
         const sumEq = eqMatches.reduce((acc, m) => acc + cleanNum(m[1]), 0);
         if (sumEq > 0) return +sumEq.toFixed(2);
       }
 
-      // Otherwise check explicit total line or rupee amounts in medicine text
       const totalLineMatch = items.match(/total[^0-9₹rs]*(?:₹|rs\.?)?\s*([0-9,]+(?:\.\d+)?)/i);
       if (totalLineMatch) {
         const t = cleanNum(totalLineMatch[1]);
@@ -304,7 +391,7 @@
     }
 
     function isUpiPayment(paymentMode) {
-      return /\b(upi|online|gpay|phonepe|paytm|qr)\b/i.test(String(paymentMode || ""));
+      return /\b(upi|online|phonepe|gpay|paytm|qr)\b/i.test(String(paymentMode || ""));
     }
 
     function extractRawOrderRows(payload) {
@@ -330,6 +417,19 @@
         }
       }
       return [];
+    }
+
+    function normalizeRiderMeta(saved, isPaidFromSheet, paymentMode) {
+      const rec = saved && typeof saved === "object" ? saved : {};
+      let collectionMode = rec.collectionMode || "Pending";
+      if (!rec.collectionMode && isPaidFromSheet) {
+        collectionMode = isUpiPayment(paymentMode) ? "PhonePe / UPI Collected" : "Cash Collected";
+      }
+      return {
+        riderName: String(rec.riderName || "").trim(),
+        riderPhone: String(rec.riderPhone || "").replace(/\D/g, "").slice(-10),
+        collectionMode
+      };
     }
 
     function normalizeRow(row, idx) {
@@ -373,6 +473,7 @@
 
       const paidMap = loadMap(PAID_MAP_KEY);
       const statusMap = loadMap(STATUS_MAP_KEY);
+      const riderMap = loadMap(RIDER_MAP_KEY);
 
       const statusFromSheet = String(obj.status ?? obj.Status ?? "").trim();
       const status = statusMap[orderId] || statusFromSheet || "New";
@@ -380,9 +481,18 @@
       const paidFromSheet = String(
         obj.paymentStatus ?? obj.paidStatus ?? obj.Paid_Status ?? ""
       ).toLowerCase();
-      const isPaid = Object.prototype.hasOwnProperty.call(paidMap, orderId)
-        ? Boolean(paidMap[orderId])
-        : (paidFromSheet.includes("paid") && !paidFromSheet.includes("unpaid"));
+      const sheetPaidBool = paidFromSheet.includes("paid") && !paidFromSheet.includes("unpaid");
+
+      const riderMeta = normalizeRiderMeta(riderMap[orderId], sheetPaidBool, paymentMode);
+
+      let isPaid;
+      if (Object.prototype.hasOwnProperty.call(paidMap, orderId)) {
+        isPaid = Boolean(paidMap[orderId]);
+      } else if (riderMap[orderId] && riderMap[orderId].collectionMode) {
+        isPaid = riderMeta.collectionMode !== "Pending";
+      } else {
+        isPaid = sheetPaidBool;
+      }
 
       return {
         orderId,
@@ -395,8 +505,21 @@
         upiTxnId,
         totalNum: parsedTotal,
         status,
-        isPaid
+        isPaid,
+        riderName: riderMeta.riderName,
+        riderPhone: riderMeta.riderPhone,
+        collectionMode: riderMeta.collectionMode
       };
+    }
+
+    function persistRiderMeta(order) {
+      const riderMap = loadMap(RIDER_MAP_KEY);
+      riderMap[order.orderId] = {
+        riderName: order.riderName,
+        riderPhone: order.riderPhone,
+        collectionMode: order.collectionMode
+      };
+      saveMap(RIDER_MAP_KEY, riderMap);
     }
 
     function fetchOrdersJsonp(url, timeoutMs = 9000) {
@@ -433,7 +556,6 @@
     }
 
     async function fetchOrdersPayload() {
-      // Primary: JSONP to bypass CORS issues on Apps Script doGet, with JSON fetch fallback
       try {
         return await fetchOrdersJsonp(ORDERS_ENDPOINT);
       } catch (_) {
@@ -441,7 +563,6 @@
         const res = await fetch(`${ORDERS_ENDPOINT}${sep}_t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
-        // Support wrapped JSONP text if returned as callback(...)
         const trimmed = text.trim();
         const jsonpMatch = trimmed.match(/^[a-zA-Z0-9_$.]+\(([\s\S]*)\);?$/);
         return JSON.parse(jsonpMatch ? jsonpMatch[1] : trimmed);
@@ -464,6 +585,55 @@
       } catch (_) {}
     }
 
+    function renderDeliveryBoyReport() {
+      let totalCash = 0;
+      let totalUpi = 0;
+      const byRider = new Map();
+
+      for (const o of orders) {
+        if (o.collectionMode === "Cash Collected") totalCash += o.totalNum;
+        if (o.collectionMode === "PhonePe / UPI Collected") totalUpi += o.totalNum;
+
+        const key = o.riderName ? o.riderName.trim() : "";
+        if (!key && o.collectionMode === "Pending") continue;
+        const label = key || "Unassigned Rider";
+        if (!byRider.has(label)) {
+          byRider.set(label, {
+            name: label,
+            phone: o.riderPhone || "",
+            deliveredCount: 0,
+            cashHandover: 0,
+            upiCollected: 0
+          });
+        }
+        const entry = byRider.get(label);
+        if (!entry.phone && o.riderPhone) entry.phone = o.riderPhone;
+        if (o.status === "Delivered" || o.collectionMode !== "Pending") entry.deliveredCount += 1;
+        if (o.collectionMode === "Cash Collected") entry.cashHandover += o.totalNum;
+        if (o.collectionMode === "PhonePe / UPI Collected") entry.upiCollected += o.totalNum;
+      }
+
+      document.getElementById("riderTotalCash").textContent =
+        `Cash Collected by Delivery Boy: ${formatINR(totalCash)}`;
+      document.getElementById("riderTotalUpi").textContent =
+        `PhonePe / UPI Collected: ${formatINR(totalUpi)}`;
+
+      const grid = document.getElementById("riderBreakdownGrid");
+      const list = [...byRider.values()];
+      if (!list.length) {
+        grid.innerHTML = `<div class="rider-chip">No delivery boy assignments or collections recorded yet.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((r) => `
+        <div class="rider-chip">
+          <div><strong>🛵 ${esc(r.name)}</strong>${r.phone ? ` <span style="color:#64748B;">(${esc(r.phone)})</span>` : ""}</div>
+          <div style="color:#475569;margin-top:2px;">Orders: <strong>${r.deliveredCount}</strong> • UPI: <strong>${formatINR(r.upiCollected)}</strong></div>
+          <div class="handover">Cash Handover to Counter: ${formatINR(r.cashHandover)}</div>
+        </div>
+      `).join("");
+    }
+
     function renderStatsAndTable() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const statusFilter = document.getElementById("statusFilter").value;
@@ -473,8 +643,12 @@
       let unpaid = 0;
 
       for (const o of orders) {
-        if (!o.isPaid) {
+        if (!o.isPaid || o.collectionMode === "Pending") {
           unpaid += o.totalNum;
+        } else if (o.collectionMode === "PhonePe / UPI Collected") {
+          upiPaid += o.totalNum;
+        } else if (o.collectionMode === "Cash Collected") {
+          cashPaid += o.totalNum;
         } else if (isUpiPayment(o.paymentMode)) {
           upiPaid += o.totalNum;
         } else {
@@ -487,16 +661,18 @@
       document.getElementById("statCashPaid").textContent = formatINR(cashPaid);
       document.getElementById("statUnpaid").textContent = formatINR(unpaid);
 
+      renderDeliveryBoyReport();
+
       const filtered = orders.filter((o) => {
         if (statusFilter !== "ALL" && o.status !== statusFilter) return false;
         if (!q) return true;
-        const hay = `${o.orderId} ${o.name} ${o.phone} ${o.address} ${o.items} ${o.paymentMode}`.toLowerCase();
+        const hay = `${o.orderId} ${o.name} ${o.phone} ${o.address} ${o.items} ${o.paymentMode} ${o.riderName} ${o.riderPhone} ${o.collectionMode}`.toLowerCase();
         return hay.includes(q);
       });
 
       const tbody = document.getElementById("ordersBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:24px;color:#64748B;">No matching orders found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:24px;color:#64748B;">No matching orders found.</td></tr>`;
         return;
       }
 
@@ -505,9 +681,21 @@
         const paidBtnClass = o.isPaid ? "paid-badge paid" : "paid-badge unpaid";
         const paidBtnLabel = o.isPaid ? "PAID ✓" : "UNPAID ✕";
         const utrHtml = o.upiTxnId && o.upiTxnId !== "-" ? `<div style="font-size:11px;color:#475569;">UTR: ${esc(o.upiTxnId)}</div>` : "";
-        const waText = encodeURIComponent(
+        const waStatusText = encodeURIComponent(
           `Hello ${o.name || "Customer"}, update for Order #${o.orderId} at TRILAX HEALTH CARE: Status is ${o.status}, Total ${formatINR(o.totalNum)}.`
         );
+        const riderPhoneDigits = String(o.riderPhone || "").replace(/\D/g, "").slice(-10);
+        const riderMsg = encodeURIComponent(
+          `TRILAX HEALTH CARE Delivery:\nOrder #${o.orderId}\nCustomer: ${o.name} (${o.phone})\nAddress: ${o.address}\nAmount: ${formatINR(o.totalNum)}\nPayment: ${o.paymentMode}`
+        );
+        const riderWaHref = riderPhoneDigits.length === 10
+          ? `https://wa.me/91${riderPhoneDigits}?text=${riderMsg}`
+          : `https://wa.me/?text=${riderMsg}`;
+
+        const colClass =
+          o.collectionMode === "Cash Collected" ? "collection-select cash" :
+          o.collectionMode === "PhonePe / UPI Collected" ? "collection-select upi" :
+          "collection-select pending";
 
         return `
           <tr>
@@ -519,12 +707,24 @@
               <strong>${esc(o.name)}</strong>
               <div style="font-size:12px;color:#475569;">${esc(o.phone)}</div>
             </td>
-            <td style="max-width:210px;">${esc(o.address)}</td>
+            <td style="max-width:200px;">${esc(o.address)}</td>
             <td class="meds-cell">${esc(o.items)}</td>
             <td><strong>${formatINR(o.totalNum)}</strong></td>
             <td>
               <div>${esc(o.paymentMode)}</div>
               ${utrHtml}
+            </td>
+            <td>
+              <div class="rider-cell">
+                <input type="text" class="rider-input" data-rider-name-idx="${idx}" value="${esc(o.riderName)}" placeholder="Delivery Boy Name" />
+                <input type="tel" class="rider-input" data-rider-phone-idx="${idx}" value="${esc(o.riderPhone)}" placeholder="Boy Mobile (10 digits)" maxlength="10" />
+                <select class="${colClass}" data-collection-idx="${idx}">
+                  <option value="Pending" ${o.collectionMode === "Pending" ? "selected" : ""}>Pending</option>
+                  <option value="Cash Collected" ${o.collectionMode === "Cash Collected" ? "selected" : ""}>Cash Collected</option>
+                  <option value="PhonePe / UPI Collected" ${o.collectionMode === "PhonePe / UPI Collected" ? "selected" : ""}>PhonePe / UPI Collected</option>
+                </select>
+                <a class="btn btn-mint btn-sm" style="text-decoration:none;justify-content:center;" target="_blank" rel="noopener" href="${riderWaHref}">🛵 Send Order to Delivery Boy via WhatsApp</a>
+              </div>
             </td>
             <td>
               <select class="status-select" data-status-idx="${idx}">
@@ -538,7 +738,7 @@
                 <button type="button" class="${paidBtnClass}" data-toggle-paid="${idx}">${paidBtnLabel}</button>
                 <button type="button" class="btn btn-teal btn-sm" data-print-idx="${idx}">🖨️ Print 80mm Bill</button>
                 <a class="btn btn-blue btn-sm" style="text-decoration:none;justify-content:center;" href="tel:${esc(o.phone)}">📞 Call</a>
-                <a class="btn btn-mint btn-sm" style="text-decoration:none;justify-content:center;" target="_blank" rel="noopener" href="https://wa.me/91${esc(o.phone)}?text=${waText}">💬 WhatsApp Status</a>
+                <a class="btn btn-mint btn-sm" style="text-decoration:none;justify-content:center;" target="_blank" rel="noopener" href="https://wa.me/91${esc(o.phone)}?text=${waStatusText}">💬 WhatsApp Status</a>
               </div>
             </td>
           </tr>
@@ -599,16 +799,54 @@
     }
 
     document.getElementById("ordersBody").addEventListener("change", (e) => {
-      const sel = e.target.closest("[data-status-idx]");
-      if (!sel) return;
-      const idx = Number(sel.dataset.statusIdx);
-      const o = orders[idx];
-      if (!o) return;
-      o.status = sel.value;
-      const map = loadMap(STATUS_MAP_KEY);
-      map[o.orderId] = o.status;
-      saveMap(STATUS_MAP_KEY, map);
-      renderStatsAndTable();
+      const statusSel = e.target.closest("[data-status-idx]");
+      if (statusSel) {
+        const idx = Number(statusSel.dataset.statusIdx);
+        const o = orders[idx];
+        if (!o) return;
+        o.status = statusSel.value;
+        const map = loadMap(STATUS_MAP_KEY);
+        map[o.orderId] = o.status;
+        saveMap(STATUS_MAP_KEY, map);
+        renderStatsAndTable();
+        return;
+      }
+
+      const colSel = e.target.closest("[data-collection-idx]");
+      if (colSel) {
+        const idx = Number(colSel.dataset.collectionIdx);
+        const o = orders[idx];
+        if (!o) return;
+        o.collectionMode = colSel.value;
+        o.isPaid = o.collectionMode !== "Pending";
+        const paidMap = loadMap(PAID_MAP_KEY);
+        paidMap[o.orderId] = o.isPaid;
+        saveMap(PAID_MAP_KEY, paidMap);
+        persistRiderMeta(o);
+        renderStatsAndTable();
+        return;
+      }
+
+      const nameInp = e.target.closest("[data-rider-name-idx]");
+      if (nameInp) {
+        const idx = Number(nameInp.dataset.riderNameIdx);
+        const o = orders[idx];
+        if (!o) return;
+        o.riderName = nameInp.value.trim();
+        persistRiderMeta(o);
+        renderStatsAndTable();
+        return;
+      }
+
+      const phoneInp = e.target.closest("[data-rider-phone-idx]");
+      if (phoneInp) {
+        const idx = Number(phoneInp.dataset.riderPhoneIdx);
+        const o = orders[idx];
+        if (!o) return;
+        o.riderPhone = phoneInp.value.replace(/\D/g, "").slice(-10);
+        persistRiderMeta(o);
+        renderStatsAndTable();
+      }
     });
 
     document.getElementById("ordersBody").addEventListener("click", (e) => {
@@ -618,9 +856,15 @@
         const o = orders[idx];
         if (!o) return;
         o.isPaid = !o.isPaid;
-        const map = loadMap(PAID_MAP_KEY);
-        map[o.orderId] = o.isPaid;
-        saveMap(PAID_MAP_KEY, map);
+        if (!o.isPaid) {
+          o.collectionMode = "Pending";
+        } else if (o.collectionMode === "Pending") {
+          o.collectionMode = isUpiPayment(o.paymentMode) ? "PhonePe / UPI Collected" : "Cash Collected";
+        }
+        const paidMap = loadMap(PAID_MAP_KEY);
+        paidMap[o.orderId] = o.isPaid;
+        saveMap(PAID_MAP_KEY, paidMap);
+        persistRiderMeta(o);
         renderStatsAndTable();
         return;
       }
