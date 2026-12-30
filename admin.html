@@ -118,15 +118,15 @@
 
   <script>
     const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbxSMnugHfRPyh9kUTMGpihFPmuWRLt46w4EgxCCtW2HEVtXS4TqsXWQ1R8r8T7xyEdbDw/exec";
-    const ADMIN_PASSWORD = "trilax2027";
-    // Optional: set only if your Apps Script requires a static read key separate from the UI password.
-    const SHEET_API_KEY = "";
+    const ADMIN_KEY = "trilax2027";
     const UPI_ID = "trilaxhealth42ms@fbl";
+
     let orders = [];
     let seenOrderIds = new Set();
     let initializedOrders = false;
     let soundEnabled = true;
     let timer = null;
+    let jsonpTimeout = null;
 
     function playAlert() {
       if (!soundEnabled) return;
@@ -180,10 +180,10 @@
       return digits.length === 10 ? `91${digits}` : digits;
     }
 
-    async function verifyAndLoad() {
-      const entered = document.getElementById("adminPassword").value;
+    function verifyAndLoad() {
+      const entered = document.getElementById("adminPassword").value.trim();
       const errEl = document.getElementById("loginErr");
-      if (entered !== ADMIN_PASSWORD) {
+      if (entered !== ADMIN_KEY) {
         errEl.textContent = "Invalid password.";
         return;
       }
@@ -191,62 +191,80 @@
       document.getElementById("loginView").style.display = "none";
       document.getElementById("dashView").style.display = "block";
       document.getElementById("adminControls").style.display = "flex";
-      await fetchOrders(false, true);
+      fetchOrders(true);
       if (timer) clearInterval(timer);
       timer = setInterval(() => fetchOrders(false), 15000);
     }
 
-    function buildOrdersUrl() {
-      const params = new URLSearchParams({ action: "orders" });
-      if (SHEET_API_KEY) params.set("key", SHEET_API_KEY);
-      params.set("_", String(Date.now()));
-      return `${ORDER_SHEET_URL}?${params.toString()}`;
+    function handleOrdersCallback(data) {
+      if (jsonpTimeout) {
+        clearTimeout(jsonpTimeout);
+        jsonpTimeout = null;
+      }
+
+      if (data && data.auth === false) {
+        document.getElementById("syncStatus").textContent = "Unauthorized — check ADMIN_KEY.";
+        return;
+      }
+
+      const rows = Array.isArray(data) ? data : (data?.orders || data?.data || []);
+      const mapped = rows.map((r, i) => {
+        const totalNum = Number(r.total ?? r.totalAmount ?? r.amount ?? 0);
+        const medText = r.medicines || r.medicineSummary || r.itemsText || "";
+        const addressStr = r.address || r.area || "";
+        return {
+          orderId: String(r.orderId || r.order_id || `ORD-${i + 1}`),
+          createdAt: r.createdAt || r.timestamp || r.date || "",
+          customerName: r.name || r.customerName || "Customer",
+          phone: String(r.phone || r.mobile || ""),
+          area: r.area || "",
+          address: addressStr,
+          medicinesText: medText,
+          total: isNaN(totalNum) ? 0 : totalNum,
+          paymentMode: r.paymentMode || r.payment_mode || "COD",
+          paymentStatus: r.paymentStatus || r.payment_status || "UNPAID",
+          utr: r.utr || "",
+          status: r.status || "New",
+          items: normalizeItems(r.items, medText, totalNum)
+        };
+      });
+
+      const currentIds = new Set(mapped.map(o => o.orderId));
+      const hasNewOrder = initializedOrders && mapped.some(o => !seenOrderIds.has(o.orderId));
+      if (hasNewOrder) playAlert();
+      seenOrderIds = currentIds;
+      initializedOrders = true;
+
+      orders = mapped;
+      updateSummary();
+      renderOrders();
+      document.getElementById("syncStatus").textContent = `Last synced: ${new Date().toLocaleTimeString()} (${orders.length} orders)`;
     }
 
-    async function fetchOrders(manual = false, initial = false) {
-      try {
-        const res = await fetch(buildOrdersUrl());
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (data && data.auth === false) {
-          throw new Error("Apps Script rejected read request");
-        }
-        const rows = Array.isArray(data) ? data : (data.orders || data.data || []);
-        const mapped = rows.map((r, i) => {
-          const totalNum = Number(r.total ?? r.totalAmount ?? r.amount ?? 0);
-          const medText = r.medicines || r.medicineSummary || r.itemsText || "";
-          return {
-            orderId: String(r.orderId || r.order_id || `ORD-${i + 1}`),
-            createdAt: r.createdAt || r.timestamp || r.date || "",
-            customerName: r.customerName || r.name || "Customer",
-            phone: String(r.phone || r.mobile || ""),
-            area: r.area || "Cuttack",
-            address: r.address || r.fullAddress || "",
-            medicinesText: medText,
-            total: isNaN(totalNum) ? 0 : totalNum,
-            paymentMode: r.paymentMode || r.payment_mode || "COD",
-            paymentStatus: r.paymentStatus || r.payment_status || "UNPAID",
-            utr: r.utr || "",
-            status: r.status || "New",
-            items: normalizeItems(r.items, medText, totalNum)
-          };
-        });
+    function fetchOrders(manual = false) {
+      const oldScript = document.getElementById("ordersJsonpScript");
+      if (oldScript) oldScript.remove();
 
-        const currentIds = new Set(mapped.map(o => o.orderId));
-        const hasNewOrder = initializedOrders && mapped.some(o => !seenOrderIds.has(o.orderId));
-        if (hasNewOrder) playAlert();
-        seenOrderIds = currentIds;
-        initializedOrders = true;
+      const params = new URLSearchParams({
+        action: "orders",
+        key: ADMIN_KEY,
+        callback: "handleOrdersCallback",
+        _: String(Date.now())
+      });
 
-        orders = mapped;
-        updateSummary();
-        renderOrders();
-        document.getElementById("syncStatus").textContent = `Last synced: ${new Date().toLocaleTimeString()} (${orders.length} orders)`;
-        return true;
-      } catch (e) {
+      const script = document.createElement("script");
+      script.id = "ordersJsonpScript";
+      script.src = `${ORDER_SHEET_URL}?${params.toString()}`;
+      script.onerror = () => {
         document.getElementById("syncStatus").textContent = "Sync error — check Apps Script access.";
-        return false;
-      }
+      };
+
+      if (jsonpTimeout) clearTimeout(jsonpTimeout);
+      jsonpTimeout = setTimeout(() => {
+        document.getElementById("syncStatus").textContent = "Sync error — check Apps Script access.";
+      }, 12000);
+
+      document.body.appendChild(script);
     }
 
     function updateSummary() {
@@ -285,7 +303,7 @@
           <tr>
             <td><strong>${escapeHtml(o.orderId)}</strong>${o.createdAt ? `<br/><small>${escapeHtml(o.createdAt)}</small>` : ""}</td>
             <td>${escapeHtml(o.customerName)}<br/><small>${escapeHtml(o.phone)}</small></td>
-            <td><strong>${escapeHtml(o.area)}</strong>${o.address ? `<br/><small>${escapeHtml(o.address)}</small>` : ""}</td>
+            <td>${escapeHtml(o.address || o.area || "Cuttack")}</td>
             <td><small>${medSummary}</small></td>
             <td><strong>₹${o.total.toFixed(2)}</strong></td>
             <td>${escapeHtml(o.paymentMode)} ${o.utr ? `<br/><small>UTR: ${escapeHtml(o.utr)}</small>` : ""}</td>
@@ -318,18 +336,17 @@
     }
 
     async function pushUpdate(o) {
-      const payload = {
-        action: "updateOrder",
-        orderId: o.orderId,
-        status: o.status,
-        paymentStatus: o.paymentStatus
-      };
-      if (SHEET_API_KEY) payload.key = SHEET_API_KEY;
       await fetch(ORDER_SHEET_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+          action: "updateOrder",
+          key: ADMIN_KEY,
+          orderId: o.orderId,
+          status: o.status,
+          paymentStatus: o.paymentStatus
+        })
       });
     }
 
@@ -356,7 +373,7 @@
         o.status === "Packing"
           ? `Namaskar ${o.customerName}, your TRILAX HEALTH CARE order *${o.orderId}* (₹${o.total.toFixed(2)}) is now being *Packed*.`
           : o.status === "Out for Delivery"
-          ? `Namaskar ${o.customerName}, your TRILAX HEALTH CARE order *${o.orderId}* (₹${o.total.toFixed(2)}) is *Out for Delivery* in ${o.area}.`
+          ? `Namaskar ${o.customerName}, your TRILAX HEALTH CARE order *${o.orderId}* (₹${o.total.toFixed(2)}) is *Out for Delivery* in ${o.address || o.area || "Cuttack"}.`
           : `Namaskar ${o.customerName}, update on your TRILAX HEALTH CARE order *${o.orderId}* (₹${o.total.toFixed(2)}): Status is *${o.status}* (${o.paymentStatus}).`;
 
       const text = encodeURIComponent(`${statusMsg}\nSupport: 7381987345`);
@@ -397,7 +414,7 @@
         <div style="margin-bottom:6px;">
           <div><strong>Order:</strong> ${escapeHtml(o.orderId)}</div>
           <div><strong>Cust:</strong> ${escapeHtml(o.customerName)} (${escapeHtml(o.phone)})</div>
-          <div><strong>Area:</strong> ${escapeHtml(o.area)}${o.address ? ` - ${escapeHtml(o.address)}` : ""}</div>
+          <div><strong>Addr:</strong> ${escapeHtml(o.address || o.area || "Cuttack")}</div>
           <div><strong>Pay:</strong> ${escapeHtml(o.paymentMode)} (${escapeHtml(o.paymentStatus)})</div>
         </div>
         <table style="width:100%;border-collapse:collapse;font-size:10.5px;border-top:1px dashed #000;border-bottom:1px dashed #000;">
