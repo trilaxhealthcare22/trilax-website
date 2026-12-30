@@ -119,6 +119,8 @@
   <script>
     const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbxSMnugHfRPyh9kUTMGpihFPmuWRLt46w4EgxCCtW2HEVtXS4TqsXWQ1R8r8T7xyEdbDw/exec";
     const ADMIN_PASSWORD = "trilax2027";
+    // Optional: set only if your Apps Script requires a static read key separate from the UI password.
+    const SHEET_API_KEY = "";
     const UPI_ID = "trilaxhealth42ms@fbl";
     let orders = [];
     let seenOrderIds = new Set();
@@ -190,13 +192,25 @@
       document.getElementById("dashView").style.display = "block";
       document.getElementById("adminControls").style.display = "flex";
       await fetchOrders(false, true);
+      if (timer) clearInterval(timer);
       timer = setInterval(() => fetchOrders(false), 15000);
+    }
+
+    function buildOrdersUrl() {
+      const params = new URLSearchParams({ action: "orders" });
+      if (SHEET_API_KEY) params.set("key", SHEET_API_KEY);
+      params.set("_", String(Date.now()));
+      return `${ORDER_SHEET_URL}?${params.toString()}`;
     }
 
     async function fetchOrders(manual = false, initial = false) {
       try {
-        const res = await fetch(`${ORDER_SHEET_URL}?action=orders&_=${Date.now()}`);
+        const res = await fetch(buildOrdersUrl());
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        if (data && data.auth === false) {
+          throw new Error("Apps Script rejected read request");
+        }
         const rows = Array.isArray(data) ? data : (data.orders || data.data || []);
         const mapped = rows.map((r, i) => {
           const totalNum = Number(r.total ?? r.totalAmount ?? r.amount ?? 0);
@@ -304,16 +318,18 @@
     }
 
     async function pushUpdate(o) {
+      const payload = {
+        action: "updateOrder",
+        orderId: o.orderId,
+        status: o.status,
+        paymentStatus: o.paymentStatus
+      };
+      if (SHEET_API_KEY) payload.key = SHEET_API_KEY;
       await fetch(ORDER_SHEET_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "updateOrder",
-          orderId: o.orderId,
-          status: o.status,
-          paymentStatus: o.paymentStatus
-        })
+        body: JSON.stringify(payload)
       });
     }
 
