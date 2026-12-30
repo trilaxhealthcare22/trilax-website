@@ -1503,7 +1503,7 @@
     const HEALTH_CONCERN_MAP = {
       acidity: {
         label: "Acidity & Gas",
-        keywords: ["PAN", "OMEZ", "PANTOCID", "RANTAC", "GELUSIL", "DIGENE"]
+        keywords: ["OMEZ", "PANTOCID", "RANTAC", "GELUSIL", "DIGENE", "RABEPRAZOLE", "OMEPRAZOLE", "ESOMEPRAZOLE", "ACILOC", "DOMSTAL"]
       },
       fever: {
         label: "Fever & Pain",
@@ -2139,10 +2139,13 @@
 
       if (activeConcernKey && HEALTH_CONCERN_MAP[activeConcernKey]) {
         const terms = HEALTH_CONCERN_MAP[activeConcernKey].keywords.map((k) => k.toLowerCase());
+        const isAcidity = activeConcernKey === "acidity";
         for (let i = 0; i < catalog.length; i++) {
           const p = catalog[i];
           if (isNrxDrug(p)) continue;
-          if (terms.some((t) => p._searchText.includes(t))) out.push(p);
+          const matchesKeyword = terms.some((t) => p._searchText.includes(t));
+          const matchesPanPrefix = isAcidity && /^PAN(\s|-|TO)/i.test(String(p.name || "").trim());
+          if (matchesKeyword || matchesPanPrefix) out.push(p);
         }
         return out;
       }
@@ -3243,10 +3246,6 @@
       const cycle = document.getElementById("refillCycle").value;
       const msg = ["Hello TRILAX HEALTHCARE, Monthly Refill Reminder Request", `Name: ${name}`, `Phone: ${phone}`, `Medicines: ${meds}`, `Cycle: ${cycle}`].join("\n");
       window.open(`https://wa.me/${PHARMACY_WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-    });
-
-    document.getElementById("whatsappHelpBtn").addEventListener("click", () => {
-      window.open(`https://wa.me/${PHARMACY_WHATSAPP}?text=${encodeURIComponent("Hello TRILAX HEALTHCARE, I need help with my medicine order.")}`, "_blank", "noopener");
     });
 
     document.getElementById("orderForm").addEventListener("submit", async (e) => {
