@@ -904,7 +904,7 @@
     .thermal-receipt th, .thermal-receipt td { padding: 2px 0; }
     .thermal-receipt .right { text-align: right; }
 
-    /* ---------- FLOATING CHATBOT ---------- */
+    /* ---------- FLOATING CHATBOT ("💬 Need Help?") & DOSE CHART ---------- */
     .chat-fab {
       position: fixed;
       right: 18px;
@@ -914,7 +914,7 @@
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 12px 16px;
+      padding: 12px 18px;
       font-size: 13px;
       font-weight: 700;
       box-shadow: 0 6px 20px rgba(6,95,70,0.35);
@@ -927,8 +927,8 @@
       position: fixed;
       right: 18px;
       bottom: 120px;
-      width: 320px;
-      max-width: calc(100vw - 36px);
+      width: 360px;
+      max-width: calc(100vw - 24px);
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -950,7 +950,7 @@
     }
     .chat-body {
       padding: 10px;
-      height: 220px;
+      height: 250px;
       overflow-y: auto;
       background: #f9fafb;
       display: flex;
@@ -961,26 +961,62 @@
     .chat-msg {
       padding: 8px 10px;
       border-radius: 8px;
-      max-width: 90%;
-      line-height: 1.4;
+      max-width: 92%;
+      line-height: 1.45;
     }
     .chat-msg.bot { background: #fff; border: 1px solid var(--border); align-self: flex-start; }
     .chat-msg.user { background: var(--teal); color: #fff; align-self: flex-end; }
+    .chat-med-card {
+      margin-top: 6px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+    }
+    .chat-mini-btn {
+      display: inline-block;
+      margin-top: 5px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .chat-wa-btn {
+      display: inline-block;
+      margin-top: 6px;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
     .chat-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 5px;
       padding: 6px 8px;
       background: #fff;
       border-top: 1px solid var(--border);
     }
     .chat-chips button {
       font-size: 11px;
-      padding: 3px 8px;
+      padding: 4px 8px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #f3f4f6;
       color: #374151;
+      font-weight: 600;
+    }
+    .chat-chips button.dose-chip {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+      font-weight: 700;
     }
     .chat-input-row {
       display: flex;
@@ -1001,25 +1037,150 @@
       font-weight: 700;
     }
 
-    /* ---------- JAN 1 BALLOON ANIMATION ---------- */
+    /* 3-Language Dose Chart Builder Inside Chat */
+    .dose-panel {
+      display: none;
+      padding: 10px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      max-height: 310px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+    .dose-panel.open { display: block; }
+    .dose-panel h4 {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--emerald);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dose-input {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 7px;
+      background: #fff;
+    }
+    .pill-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+    .dose-pill {
+      flex: 1;
+      min-width: 72px;
+      padding: 5px 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      color: #374151;
+    }
+    .dose-pill.active {
+      background: var(--emerald);
+      color: #fff;
+      border-color: var(--emerald);
+    }
+    .dose-list-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin: 7px 0;
+      font-size: 11px;
+      max-height: 95px;
+      overflow-y: auto;
+    }
+    .dose-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .dose-entry:last-child { border-bottom: none; }
+
+    /* ---------- JAN 1ST GRAND RIBBON-CUTTING CEREMONY & BALLOONS ---------- */
+    #ribbon-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: linear-gradient(135deg, rgba(6,95,70,0.96), rgba(15,23,42,0.96));
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+    #ribbon-overlay.open { display: flex; }
+    .ribbon-bar {
+      width: 100%;
+      max-width: 680px;
+      height: 54px;
+      background: linear-gradient(90deg, #dc2626, #ef4444, #b91c1c);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 2px solid #fde047;
+      border-bottom: 2px solid #fde047;
+      margin: 22px 0;
+      border-radius: 4px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      font-size: 14px;
+    }
+    .ribbon-cut-btn {
+      background: #fde047;
+      color: #0f172a;
+      border: none;
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(253,224,71,0.4);
+    }
     #balloon-container {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 2000;
+      z-index: 2500;
       overflow: hidden;
     }
     .balloon {
       position: absolute;
       bottom: -80px;
-      width: 36px;
-      height: 46px;
+      width: 34px;
+      height: 44px;
       border-radius: 50%;
-      animation: floatUp 3.5s ease-out forwards;
+      animation: floatUp 4s ease-out forwards;
+    }
+    .confetti {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 14px;
+      opacity: 0.9;
+      animation: confettiFall 4s linear forwards;
     }
     @keyframes floatUp {
       0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(-115vh) rotate(18deg); opacity: 0; }
+      100% { transform: translateY(-115vh) rotate(22deg); opacity: 0; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(540deg); opacity: 0; }
     }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
@@ -1049,7 +1210,18 @@
 </head>
 <body>
 
-  <!-- One-time Jan 1st Balloon Animation Layer (3.5s) -->
+  <!-- Jan 1st Grand Ribbon-Cutting Curtain Overlay -->
+  <div id="ribbon-overlay">
+    <div style="font-size:13px;font-weight:700;letter-spacing:1.2px;color:#fde047;">HAPPY NEW YEAR • GRAND OPENING</div>
+    <h2 style="font-size:28px;font-weight:800;margin-top:6px;">TRILAX HEALTHCARE</h2>
+    <p style="font-size:13px;opacity:0.9;margin-top:4px;">Rajendra Nagar, Madhupatna, Cuttack • Your Family Medical Shop</p>
+    <div class="ribbon-bar">🎉 GRAND INAUGURATION CELEBRATION 🎉</div>
+    <button type="button" class="ribbon-cut-btn" onclick="cutRibbonAndCelebrate()">
+      ✂️ Tap to Cut Ribbon &amp; Inaugurate TRILAX HEALTHCARE
+    </button>
+  </div>
+
+  <!-- One-time Jan 1st Balloon & Confetti Layer (4s) -->
   <div id="balloon-container"></div>
 
   <!-- ========== HEADER (TATA 1MG CLEAN WHITE LAYOUT) ========== -->
@@ -1328,25 +1500,68 @@
     </div>
   </div>
 
-  <!-- ========== FLOATING CHATBOT (TRILAX PHARMACIST ASSISTANT) ========== -->
-  <button type="button" class="chat-fab" onclick="toggleChat()">💬 Pharmacist Assistant</button>
+  <!-- ========== FLOATING CHATBOT ("💬 Need Help?") & 3-LANGUAGE DOSE CHART ========== -->
+  <button type="button" class="chat-fab" onclick="toggleChat()">💬 Need Help?</button>
   <div class="chat-window" id="chatWindow">
     <div class="chat-head">
-      <span>🤖 TRILAX Pharmacist Assistant</span>
+      <span>💬 Need Help? — TRILAX Care Assistant</span>
       <button type="button" onclick="toggleChat()" style="border:none;background:none;color:#fff;font-size:18px;">×</button>
     </div>
     <div class="chat-body" id="chatBody">
-      <div class="chat-msg bot">Namaskar! Ask me about Discounts, Loyalty Points, Store Timing, Dr. Soumya Ranjan Das timings, Delivery Charges, Cash/UPI on delivery, or NRx policy.</div>
+      <div class="chat-msg bot">Namaskar! Welcome to TRILAX HEALTHCARE. Ask any question about medicines, store timings, delivery, or use our 3-language Dose Chart below!</div>
     </div>
+
+    <!-- Interactive 3-Language Medicine Dosage Chart Builder -->
+    <div class="dose-panel" id="doseChartPanel">
+      <h4>
+        <span>📋 3-Language Dose Chart</span>
+        <button type="button" onclick="toggleDoseChart(false)" style="border:none;background:none;font-size:14px;color:#6b7280;">✕</button>
+      </h4>
+
+      <input
+        type="text"
+        id="doseMedInput"
+        class="dose-input"
+        list="doseMedSuggestions"
+        placeholder="Type Medicine Name (e.g. PAN-D CAP)"
+      />
+      <datalist id="doseMedSuggestions"></datalist>
+
+      <div class="pill-row" id="doseLangRow">
+        <button type="button" class="dose-pill active" data-lang="or" onclick="setDoseLang('or', this)">ଓଡ଼ିଆ (Odia)</button>
+        <button type="button" class="dose-pill" data-lang="en" onclick="setDoseLang('en', this)">English</button>
+        <button type="button" class="dose-pill" data-lang="hi" onclick="setDoseLang('hi', this)">हिन्दी (Hindi)</button>
+      </div>
+
+      <div class="pill-row" id="doseTimeRow">
+        <button type="button" class="dose-pill active" data-time="morning" onclick="toggleDoseTime('morning', this)">Morning<br><small>ସକାଳ / सुबह</small></button>
+        <button type="button" class="dose-pill" data-time="afternoon" onclick="toggleDoseTime('afternoon', this)">Afternoon<br><small>ଦ୍ୱିପହର / दोपहर</small></button>
+        <button type="button" class="dose-pill active" data-time="night" onclick="toggleDoseTime('night', this)">Night<br><small>ରାତି / रात</small></button>
+      </div>
+
+      <div class="pill-row" id="doseFoodRow">
+        <button type="button" class="dose-pill" data-food="before" onclick="setDoseFood('before', this)">Before Food<br><small>ଖାଇବା ପୂର୍ବରୁ / खाने से पहले</small></button>
+        <button type="button" class="dose-pill active" data-food="after" onclick="setDoseFood('after', this)">After Food<br><small>ଖାଇବା ପରେ / खाने के बाद</small></button>
+      </div>
+
+      <button type="button" class="btn-teal" style="width:100%;padding:7px;font-size:12px;" onclick="addDoseEntry()">+ Add to Dose Chart</button>
+      <div class="dose-list-box" id="doseListBox">
+        <span style="color:#6b7280;">No medicines added yet. Add above to build your schedule.</span>
+      </div>
+      <button type="button" class="btn-whatsapp" style="width:100%;padding:7px;font-size:12px;" onclick="shareDoseChartWhatsApp()">
+        📲 Share / Save Dose Chart on WhatsApp
+      </button>
+    </div>
+
     <div class="chat-chips">
       <button type="button" onclick="sendChat('Discounts')">Discounts</button>
       <button type="button" onclick="sendChat('Store Timing')">Store Timing</button>
       <button type="button" onclick="sendChat('Dr. Das Timing')">Dr. Das Timing</button>
-      <button type="button" onclick="sendChat('Delivery Charges')">Delivery</button>
-      <button type="button" onclick="sendChat('Loyalty Points')">Points</button>
+      <button type="button" onclick="sendChat('Delivery')">Delivery</button>
+      <button type="button" class="dose-chip" onclick="toggleDoseChart()">📋 Dose Chart (ଓଡ଼ିଆ / Eng / हिं)</button>
     </div>
     <div class="chat-input-row">
-      <input type="text" id="chatInput" placeholder="Ask a question..." onkeydown="if(event.key==='Enter') sendChat()" />
+      <input type="text" id="chatInput" placeholder="Ask medicine price, uses, timing..." onkeydown="if(event.key==='Enter') sendChat()" />
       <button type="button" onclick="sendChat()">Send</button>
     </div>
   </div>
@@ -1574,10 +1789,8 @@
     const SHEET_SYNC_URL = "https://script.google.com/macros/s/AKfycbyacl5J2LhWVygx2bvc-1w_MsxkmYO32MPQ-P1jbW3sNAaksBOVKQXxSBXGAMb88l7SXg/exec";
     const STORE_PHONE = "7381987345";
 
-    // Strict No-NRx / Narcotic exclusion regex
     const NRX_REGEX = /\b(nrx|narcotic|alprazolam|clonazepam|diazepam|lorazepam|zolpidem|tramadol|morphine|fentanyl|codeine|buprenorphine|nitrazepam|etizolam|pentazocine|tapentadol)\b/i;
 
-    // Smart Brand Matching (Acidity & Gas uses /^PAN(\s|-|TO)/i to match PAN 40, PAN-D, PANTOCID and NOT PANTY / DAPANORM)
     const CATEGORY_REGEX = {
       Acidity: /(^|\s)(PAN(\s|-|TO)|OMEZ|RANTAC|GELUSIL|DIGENE|ACILOC|DOMSTAL)/i,
       Diabetes: /(insulin|huminsulin|mixtard|lantus|novomix|apidra|tresiba|metformin|glimepiride|glycomet|sugar|diabet)/i,
@@ -1616,6 +1829,12 @@
     let receiptAutoCloseTimer = null;
     let currentLang = "en";
     let slideIndex = 0;
+
+    // 3-Language Dose Chart state
+    let doseLang = "or";
+    let doseTimes = { morning: true, afternoon: false, night: true };
+    let doseFood = "after";
+    let doseChartItems = [];
 
     // ---------- REAL-TIME STORE STATUS PILL (8 AM - 11 PM) ----------
     function updateStoreStatus() {
@@ -1706,6 +1925,12 @@
       return [];
     }
 
+    function populateDoseSuggestions() {
+      const dl = document.getElementById("doseMedSuggestions");
+      if (!dl) return;
+      dl.innerHTML = MEDICINES.slice(0, 250).map(m => `<option value="${m.name.replace(/"/g, "&quot;")}"></option>`).join("");
+    }
+
     function applyLiveCatalog(rawData) {
       const rows = extractProductArray(rawData);
       const normalized = rows.map(normalizeProduct).filter(Boolean);
@@ -1720,6 +1945,7 @@
           badge.className = "sync-status live";
         }
         renderMedicines();
+        populateDoseSuggestions();
         return true;
       }
       return false;
@@ -1769,6 +1995,7 @@
           MEDICINES = cached.items;
           if (badge) { badge.textContent = `CACHED ${cached.items.length.toLocaleString()}`; badge.className = "sync-status live"; }
           renderMedicines();
+          populateDoseSuggestions();
         }
       } catch (_) {}
 
@@ -1784,9 +2011,10 @@
 
       if (badge) { badge.textContent = "OFFLINE FALLBACK"; badge.className = "sync-status fallback"; }
       renderMedicines();
+      populateDoseSuggestions();
     }
 
-    // ---------- DISCOUNT RULES (NO "Plain MRP" OR "0% OFF" TEXT) ----------
+    // ---------- DISCOUNT RULES ----------
     function getDiscountRate(type) {
       if (type === "Insulin") return 0.10;
       if (type === "Medicine") return 0.15;
@@ -2038,7 +2266,7 @@
           : `⭐ Add ₹${Math.max(0, 300 - Math.floor(t.payable))} more to earn +1 Loyalty Point`;
     }
 
-    // ---------- GOOGLE SHEET ORDER SUBMISSION (mode: 'no-cors', text/plain) ----------
+    // ---------- GOOGLE SHEET ORDER SUBMISSION ----------
     async function placeOrder() {
       if (!cart.length) { alert("Please add medicines to your cart first."); return; }
       const name = document.getElementById("custName").value.trim();
@@ -2118,7 +2346,6 @@
       closeModal("cartModal");
       openModal("receiptModal");
 
-      // Automatic 5-second auto-close timer
       clearTimeout(receiptAutoCloseTimer);
       receiptAutoCloseTimer = setTimeout(() => {
         closeModal("receiptModal");
@@ -2130,7 +2357,7 @@
       closeModal("receiptModal");
     }
 
-    // ---------- DIRECT PNG RECEIPT DOWNLOAD (NO PRINT DIALOG) ----------
+    // ---------- DIRECT PNG RECEIPT DOWNLOAD ----------
     async function downloadReceiptPNG() {
       clearTimeout(receiptAutoCloseTimer);
       const orderId = (lastReceiptData && lastReceiptData.orderId) || "ORDER";
@@ -2151,7 +2378,6 @@
           const canvas = await html2canvas(receiptEl, { backgroundColor: "#ffffff", scale: 2 });
           triggerDownload(canvas.toDataURL("image/png"));
         } else {
-          // Pure HTML5 Canvas fallback
           const lines = (receiptEl.innerText || "").split("\n").map(l => l.trim()).filter(Boolean);
           const canvas = document.createElement("canvas");
           canvas.width = 480;
@@ -2289,9 +2515,79 @@
       }
     }
 
-    // ---------- CHATBOT AUTO-REPLIES ----------
+    // ---------- "💬 Need Help?" SMART CARE ASSISTANT ----------
     function toggleChat() {
       document.getElementById("chatWindow").classList.toggle("open");
+    }
+
+    function toggleDoseChart(forceState) {
+      const panel = document.getElementById("doseChartPanel");
+      const shouldOpen = typeof forceState === "boolean" ? forceState : !panel.classList.contains("open");
+      panel.classList.toggle("open", shouldOpen);
+      if (shouldOpen) populateDoseSuggestions();
+    }
+
+    function setDoseLang(lang, el) {
+      doseLang = lang;
+      document.querySelectorAll("#doseLangRow .dose-pill").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function toggleDoseTime(key, el) {
+      doseTimes[key] = !doseTimes[key];
+      el.classList.toggle("active", doseTimes[key]);
+    }
+
+    function setDoseFood(val, el) {
+      doseFood = val;
+      document.querySelectorAll("#doseFoodRow .dose-pill").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    const DOSE_LABELS = {
+      or: { morning: "ସକାଳ", afternoon: "ଦ୍ୱିପହର", night: "ରାତି", before: "ଖାଇବା ପୂର୍ବରୁ", after: "ଖାଇବା ପରେ", header: "TRILAX HEALTHCARE ଔଷଧ ଡୋଜ୍ ଚାର୍ଟ" },
+      en: { morning: "Morning", afternoon: "Afternoon", night: "Night", before: "Before Food", after: "After Food", header: "TRILAX HEALTHCARE Dose Chart" },
+      hi: { morning: "सुबह", afternoon: "दोपहर", night: "रात", before: "खाने से पहले", after: "खाने के बाद", header: "TRILAX HEALTHCARE दवा डोज़ चार्ट" }
+    };
+
+    function addDoseEntry() {
+      const med = document.getElementById("doseMedInput").value.trim();
+      if (!med) { alert("Please enter a medicine name."); return; }
+      const selectedTimes = Object.keys(doseTimes).filter(k => doseTimes[k]);
+      if (!selectedTimes.length) { alert("Please select at least one timing (Morning / Afternoon / Night)."); return; }
+
+      const dict = DOSE_LABELS[doseLang];
+      const timeStr = selectedTimes.map(k => dict[k]).join(" • ");
+      const foodStr = dict[doseFood];
+      doseChartItems.push({ med, lang: doseLang, summary: `${timeStr} (${foodStr})` });
+      document.getElementById("doseMedInput").value = "";
+      renderDoseList();
+    }
+
+    function removeDoseEntry(idx) {
+      doseChartItems.splice(idx, 1);
+      renderDoseList();
+    }
+
+    function renderDoseList() {
+      const box = document.getElementById("doseListBox");
+      if (!doseChartItems.length) {
+        box.innerHTML = `<span style="color:#6b7280;">No medicines added yet. Add above to build your schedule.</span>`;
+        return;
+      }
+      box.innerHTML = doseChartItems.map((d, i) => `
+        <div class="dose-entry">
+          <div><strong>${d.med}</strong><br/><span>${d.summary}</span></div>
+          <button type="button" onclick="removeDoseEntry(${i})" style="border:none;background:none;color:#dc2626;font-weight:700;">✕</button>
+        </div>`).join("");
+    }
+
+    function shareDoseChartWhatsApp() {
+      if (!doseChartItems.length) { alert("Add at least one medicine to the Dose Chart first."); return; }
+      const header = DOSE_LABELS[doseLang].header;
+      const lines = doseChartItems.map((d, i) => `${i + 1}. ${d.med} — ${d.summary}`).join("\n");
+      const msg = `${header}\n\n${lines}\n\n📞 TRILAX HEALTHCARE, Cuttack: 7381987345\n(Always follow your doctor's prescription)`;
+      window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
     function sendChat(preset) {
@@ -2303,27 +2599,68 @@
       body.innerHTML += `<div class="chat-msg user">${text}</div>`;
 
       const ql = text.toLowerCase();
-      let reply = "Call or WhatsApp us on 7381987345 for immediate pharmacist help!";
-      if (ql.includes("discount") || ql.includes("offer")) {
-        reply = "Medicines: 15% OFF • Insulin: 10% OFF • Extra 1% OFF on your 1st online order!";
-      } else if (ql.includes("point") || ql.includes("loyalty")) {
-        reply = `You earn 1 Loyalty Point on every ₹300+ purchase. Your current balance: ${loyaltyPoints} points.`;
-      } else if (ql.includes("dr") || ql.includes("das") || ql.includes("ent") || ql.includes("clinic")) {
-        reply = "Dr. Soumya Ranjan Das (ENT Specialist, Prof & HOD, IMS & SUM Hospital): Everyday 7:30–8:30 PM | Sunday 8:30–11:30 AM.";
-      } else if (ql.includes("store") || ql.includes("timing") || ql.includes("open")) {
-        reply = "Trilax Healthcare is open everyday from 8:00 AM to 11:00 PM at Rajendra Nagar, Madhupatna, Cuttack.";
-      } else if (ql.includes("delivery") || ql.includes("charge") || ql.includes("fee")) {
-        reply = "45–60 min express delivery in Cuttack! FREE delivery on orders ₹500+ or Free Store Pickup.";
-      } else if (ql.includes("pay") || ql.includes("cash") || ql.includes("upi")) {
-        reply = "We accept Cash on Delivery and UPI on Delivery / at Store (PhonePe, GPay, Paytm). No card data stored.";
-      } else if (ql.includes("nrx") || ql.includes("narcotic")) {
-        reply = "Strict No-NRx Policy: NRx and narcotic drugs are excluded from online sale.";
+      let replyHtml = "";
+
+      if (/(discount|offer|off|ଛାଡ଼|छूट|price off)/i.test(ql)) {
+        replyHtml = "⚡ <strong>Discounts:</strong> 15% OFF on Medicines, 10% OFF on Insulin, plus an extra 1% OFF on your 1st online order!";
+      } else if (/(point|loyalty|reward|ପଏଣ୍ଟ)/i.test(ql)) {
+        replyHtml = `⭐ <strong>Loyalty Points:</strong> Earn 1 point per ₹300+ purchase. Your current balance: <strong>${loyaltyPoints} points</strong>.`;
+      } else if (/(dr|das|doctor|ent|clinic|ଡାକ୍ତର|ସମୟ)/i.test(ql)) {
+        replyHtml = "🩺 <strong>Dr. Soumya Ranjan Das (ENT Specialist, Prof &amp; HOD, IMS &amp; SUM Hospital)</strong><br/>Everyday: 7:30–8:30 PM | Sunday: 8:30–11:30 AM.<br/>Free Sunday BP &amp; Sugar Checkup at store!";
+      } else if (/(store|timing|open|close|time|location|address|where|phone|call|whatsapp|ଖୋଲା|ଠିକଣା|नंबर|दुकान)/i.test(ql)) {
+        replyHtml = "🏥 <strong>TRILAX HEALTHCARE</strong><br/>⏰ Timing: 8:00 AM – 11:00 PM (Everyday)<br/>📍 Rajendra Nagar, Madhupatna, Cuttack<br/>📞 Call/WhatsApp: <strong>7381987345</strong>";
+      } else if (/(delivery|charge|fee|express|ଡେଲିଭରି|डिलीवरी)/i.test(ql)) {
+        replyHtml = "🚚 <strong>Delivery:</strong> 45–60 mins express delivery in Cuttack. <strong>FREE</strong> above ₹500 or Free Store Pickup.";
+      } else if (/(pay|cash|upi|cod|phonepe|gpay|paytm|ପେମେଣ୍ଟ)/i.test(ql)) {
+        replyHtml = "💵 <strong>Payment:</strong> Cash on Delivery &amp; UPI on Delivery / at Store (PhonePe / GPay / Paytm).";
+      } else if (/(nrx|narcotic|sleeping|sedative)/i.test(ql)) {
+        replyHtml = "🚫 <strong>No-NRx Policy:</strong> Narcotic / NRx medicines are strictly excluded from online sale.";
+      } else if (/(dose chart|dosage chart|ଡୋଜ୍)/i.test(ql)) {
+        toggleDoseChart(true);
+        replyHtml = "📋 Opened our <strong>3-Language Dose Chart Builder</strong> below! Select Odia, English, or Hindi to create your schedule.";
+      } else if (/(fever|ଜ୍ୱର|बुखार)/i.test(ql)) {
+        replyHtml = "🌡️ <strong>General Info (Fever):</strong> Paracetamol-based medicines are commonly used with rest and fluids. <em>Please consult a doctor/pharmacist before taking any medication.</em>";
+      } else if (/(acidity|gas|gastric|ଗ୍ୟାସ୍|एसिडिटी)/i.test(ql)) {
+        replyHtml = "🔥 <strong>General Info (Acidity &amp; Gas):</strong> Antacids or PPIs (like Pantoprazole/Omeprazole) are commonly used before meals. <em>Please consult a doctor/pharmacist before taking medication.</em>";
+      } else if (/(cold|cough|ଥଣ୍ଡା|କାଶ|सर्दी|खांसी)/i.test(ql)) {
+        replyHtml = "🤧 <strong>General Info (Cold &amp; Cough):</strong> Steam inhalation, warm fluids, and pharmacist-guided cough/allergy relief can help. <em>Please consult a doctor/pharmacist before taking medication.</em>";
+      } else if (/(diabetes|sugar|insulin|ମଧୁମେହ|शुगर)/i.test(ql)) {
+        replyHtml = "🩸 <strong>Diabetes Care:</strong> Keep blood sugar monitored regularly. Insulin gets <strong>10% OFF</strong> at Trilax Healthcare. <em>Always follow your doctor's prescribed dose.</em>";
+      } else if (/(bp|blood pressure|heart|ହୃଦୟ|बीपी)/i.test(ql)) {
+        replyHtml = "❤️ <strong>BP &amp; Heart Care:</strong> Take prescribed BP medicines on time daily. Visit us for a <strong>Free Sunday BP &amp; Sugar Checkup</strong>! <em>Consult your doctor before any dose changes.</em>";
+      } else if (/(pain|headache|body ache|ଯନ୍ତ୍ରଣା|दर्द)/i.test(ql)) {
+        replyHtml = "🤕 <strong>General Info (Pain):</strong> Rest, hydration, and appropriate pain-relief options can help. <em>Please consult a doctor/pharmacist before taking medication.</em>";
+      } else {
+        const medMatches = MEDICINES.filter(m =>
+          `${m.name} ${m.comp}`.toLowerCase().includes(ql)
+        ).slice(0, 3);
+
+        if (medMatches.length > 0) {
+          replyHtml = `<strong>Found in our live catalog:</strong>` + medMatches.map(m => {
+            const net = getNetPrice(m);
+            const rate = getDiscountRate(m.type);
+            const oos = m.stock <= 0;
+            return `
+              <div class="chat-med-card">
+                <strong>${m.name}</strong><br/>
+                <span style="font-size:11px;color:#4b5563;">MRP: ₹${m.mrp.toFixed(2)} • Price: <strong>₹${net.toFixed(2)}</strong>${rate > 0 ? ` (${Math.round(rate * 100)}% OFF)` : ""}</span><br/>
+                <span style="font-size:11px;font-weight:700;color:${oos ? "#dc2626" : "#16a34a"};">${oos ? "Out of Stock" : "In Stock"}</span><br/>
+                ${oos
+                  ? `<button type="button" class="chat-wa-btn" onclick="requestMedicineWhatsApp('${m.name.replace(/'/g, "\\'")}')">📲 Request Medicine</button>`
+                  : `<button type="button" class="chat-mini-btn" onclick="addToCart('${String(m.id).replace(/'/g, "\\'")}')">+ Add to Cart</button>`
+                }
+              </div>`;
+          }).join("");
+        } else {
+          replyHtml = `I couldn't find an exact match for "<strong>${text}</strong>". You can ask our pharmacist directly for instant help!<br/>
+            <button type="button" class="chat-wa-btn" onclick="window.open('https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent("Hi Trilax Healthcare, I have a question: " + text)}','_blank')">📲 Ask Pharmacist on WhatsApp</button>`;
+        }
       }
 
       setTimeout(() => {
-        body.innerHTML += `<div class="chat-msg bot">${reply}</div>`;
+        body.innerHTML += `<div class="chat-msg bot">${replyHtml}</div>`;
         body.scrollTop = body.scrollHeight;
-      }, 200);
+      }, 150);
     }
 
     // ---------- WHATSAPP CALLBACK ----------
@@ -2359,22 +2696,39 @@
       document.getElementById(id).classList.remove("open");
     }
 
-    // ---------- JANUARY 1ST ONE-TIME BALLOON ANIMATION (3.5 SECONDS) ----------
-    (function checkJan1Balloons() {
+    // ---------- JANUARY 1ST GRAND RIBBON-CUTTING CEREMONY + 4s BALLOONS & CONFETTI ----------
+    function launchCelebration4s() {
+      const container = document.getElementById("balloon-container");
+      const colors = ["#ff6f61", "#0f766e", "#065f46", "#f59e0b", "#2563eb", "#16a34a", "#fde047"];
+      for (let i = 0; i < 24; i++) {
+        const b = document.createElement("div");
+        b.className = "balloon";
+        b.style.left = Math.random() * 94 + "%";
+        b.style.background = colors[i % colors.length];
+        container.appendChild(b);
+      }
+      for (let j = 0; j < 40; j++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random() * 98 + "%";
+        c.style.background = colors[j % colors.length];
+        c.style.animationDelay = (Math.random() * 0.6) + "s";
+        container.appendChild(c);
+      }
+      setTimeout(() => { container.innerHTML = ""; }, 4000);
+    }
+
+    function cutRibbonAndCelebrate() {
+      document.getElementById("ribbon-overlay").classList.remove("open");
+      launchCelebration4s();
+    }
+
+    (function checkJan1Ceremony() {
       const today = new Date();
-      const key = `trilax_jan1_balloons_${today.getFullYear()}`;
+      const key = `trilax_jan1_ribbon_${today.getFullYear()}`;
       if (today.getMonth() === 0 && today.getDate() === 1 && !localStorage.getItem(key)) {
         localStorage.setItem(key, "shown");
-        const container = document.getElementById("balloon-container");
-        const colors = ["#ff6f61", "#0f766e", "#065f46", "#f59e0b", "#2563eb", "#16a34a"];
-        for (let i = 0; i < 20; i++) {
-          const b = document.createElement("div");
-          b.className = "balloon";
-          b.style.left = Math.random() * 94 + "%";
-          b.style.background = colors[i % colors.length];
-          container.appendChild(b);
-        }
-        setTimeout(() => (container.innerHTML = ""), 3500);
+        document.getElementById("ribbon-overlay").classList.add("open");
       }
     })();
 
@@ -2383,6 +2737,7 @@
     setInterval(updateStoreStatus, 60000);
     updateCartBadge();
     renderMedicines();
+    populateDoseSuggestions();
     loadLiveMedicines();
   </script>
 </body>
