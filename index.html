@@ -1103,17 +1103,18 @@
     <div class="chat-messages" id="chatMessages">
       <div class="chat-msg bot">
         Hello! I'm your <strong>TRILAX HEALTHCARE</strong> assistant.<br />
-        Ask me about <strong>store timings</strong>, <strong>Dr. Soumya's timing</strong>, <strong>delivery charges</strong>, or type any <strong>medicine name</strong> to check live stock &amp; price!
+        Ask me about <strong>loyalty points</strong>, <strong>discounts</strong>, <strong>store timings</strong>, <strong>Dr. Soumya's timing</strong>, <strong>delivery charges</strong>, or type any <strong>medicine name</strong>!
       </div>
     </div>
     <div class="chat-chips" id="chatChips">
+      <button type="button" class="chat-chip" data-chat-q="Loyalty Points">Loyalty Points</button>
+      <button type="button" class="chat-chip" data-chat-q="Discounts">Discounts</button>
       <button type="button" class="chat-chip" data-chat-q="Store Timing">Store Timing</button>
       <button type="button" class="chat-chip" data-chat-q="Dr. Soumya Timing">Dr. Soumya Timing</button>
       <button type="button" class="chat-chip" data-chat-q="Delivery Charges">Delivery Charges</button>
-      <button type="button" class="chat-chip" data-chat-q="Search Medicine">Search Medicine</button>
     </div>
     <form class="chat-input-row" id="chatForm">
-      <input type="text" id="chatInput" placeholder="Ask timing or medicine name..." autocomplete="off" />
+      <input type="text" id="chatInput" placeholder="Ask a question or medicine name..." autocomplete="off" />
       <button type="submit" class="chat-send-btn">Send</button>
     </form>
   </div>
@@ -1344,6 +1345,10 @@
   </nav>
 
   <script>
+    const APP_VERSION = "2027.01.01";
+    const APP_VERSION_KEY = "trilax_app_version";
+    const APP_RELOAD_GUARD_KEY = "trilax_app_reloaded_" + APP_VERSION;
+
     const API_BASE = "https://script.google.com/macros/s/AKfycbxSMnugHfRPYh9kUTMGpIhFPmuWRLt46w4EgxCCtW2HEVIXS4TqsXWQ1R8rBT7xyEdbDw/exec";
     const FORMSPREE_ENDPOINT = "https://formspree.io/f/mqpbnqpa";
     const ORDER_SHEET_URL = "https://script.google.com/macros/s/AKfycbyFVWEU1VLq7Ul9I9t7XKOQdZYZce8XGG4wydWoZcuG1l26XmTV19963Nj91Wwe1J0K/exec";
@@ -1406,6 +1411,43 @@
     let balloonCleanupTimer = null;
     let scannerStream = null;
     let scannerRafId = null;
+
+    function compareVersions(a, b) {
+      const pa = String(a || "0").split(".").map((n) => parseInt(n, 10) || 0);
+      const pb = String(b || "0").split(".").map((n) => parseInt(n, 10) || 0);
+      const len = Math.max(pa.length, pb.length);
+      for (let i = 0; i < len; i++) {
+        const diff = (pa[i] || 0) - (pb[i] || 0);
+        if (diff !== 0) return diff;
+      }
+      return 0;
+    }
+
+    async function runAppVersionRefreshIfNeeded() {
+      try {
+        const prevVersion = localStorage.getItem(APP_VERSION_KEY);
+        if (!prevVersion) {
+          localStorage.setItem(APP_VERSION_KEY, APP_VERSION);
+          return;
+        }
+        if (compareVersions(prevVersion, APP_VERSION) < 0) {
+          localStorage.setItem(APP_VERSION_KEY, APP_VERSION);
+          localStorage.removeItem(NY_LAUNCH_SEEN_KEY);
+          if (sessionStorage.getItem(APP_RELOAD_GUARD_KEY) === "1") return;
+          sessionStorage.setItem(APP_RELOAD_GUARD_KEY, "1");
+
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
+          }
+          if ("serviceWorker" in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map((r) => r.unregister()));
+          }
+          window.location.reload();
+        }
+      } catch (_) {}
+    }
 
     function normalizePhone10(v) {
       return String(v || "").replace(/\D/g, "").slice(-10);
@@ -1566,7 +1608,6 @@
       return NRX_KEYWORDS.some((kw) => lower.includes(kw));
     }
 
-    /* Update #2: Category Discount Logic (Insulin 10%, Medicines 15%, OTC No Discount) */
     function getCategoryDiscountRate(prod) {
       const hay = `${prod?.name || ""} ${prod?.pack || ""} ${prod?.category || ""} ${prod?.desc || ""}`.toUpperCase();
       if (/\b(INSULIN|HUMINSULIN|MIXTARD|LANTUS|NOVOMIX|NOVORAPID|APIDRA|TRESIBA|ACTRAPID|CARTRIDGE)\b/.test(hay)) {
@@ -2106,7 +2147,6 @@
       return `${prefix}-${stamp}-${rand}`;
     }
 
-    /* Update #4: 80mm Thermal POS Receipt HTML + Dynamic Federal Bank UPI QR */
     function buildThermalReceiptHtml(data) {
       const finalTotal = Number(data.totalNum || 0).toFixed(2);
       const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent("TRILAX HEALTH CARE")}&am=${encodeURIComponent(finalTotal)}&cu=INR`;
@@ -2201,7 +2241,7 @@
       }
     }
 
-    /* Update #3: Camera Barcode Scanner */
+    /* Camera Barcode Scanner */
     async function stopCameraScanner() {
       if (scannerRafId) { cancelAnimationFrame(scannerRafId); scannerRafId = null; }
       if (scannerStream) {
@@ -2519,37 +2559,46 @@
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
+    function matchFaqAutoReply(lower) {
+      if (/\b(loyalty|points?|bonus|reward|share)\b/.test(lower)) {
+        return "You earn 1 Loyalty Point on every purchase of ₹300 and above, plus +10 Bonus Points when you share our app on WhatsApp! You can check your balance anytime under 'My Points'.";
+      }
+      if (/\b(discount|offer|new year|off|saving|promo|launch)\b/.test(lower)) {
+        return "We offer 15% OFF on all Medicines (Tablets/Syrups/Injections), 10% OFF on Insulin, and an Extra 1% New Year Launching Discount on your 1st online order! (OTC/General items are at standard MRP).";
+      }
+      if (/\b(deliver|delivery|charges?|fee|free|area|cuttack|rajendra|madhupatna)\b/.test(lower)) {
+        return "Home delivery in Cuttack is FREE on orders of ₹500 and above (a nominal delivery fee applies below ₹500). Store Pickup from Rajendra Nagar, Madhupatna is always FREE!";
+      }
+      if (/\b(timing|time|open|close|hours|address|location|where|store|call|phone)\b/.test(lower)) {
+        return "TRILAX HEALTHCARE (Rajendra Nagar, Madhupatna, Cuttack) is open daily from 8:00 AM to 11:00 PM. Call us anytime at 7381987345.";
+      }
+      if (/\b(doctor|soumya|ent|clinic|specialist|dash|appointment)\b/.test(lower)) {
+        return "Dr. Soumya Ranjan Dash (ENT Specialist, Prof & HOD, IMS & SUM Hospital) is available at our clinic Everyday from 7:30 PM – 8:30 PM, and Sunday from 8:30 AM – 11:30 AM.";
+      }
+      if (/\b(payment|upi|cod|cash|online|qr|pay|fbl)\b/.test(lower)) {
+        return "We accept both Cash on Delivery (COD) and Online UPI payments (trilaxhealth42ms@fbl). You can also scan the QR code directly on your bill!";
+      }
+      if (/\b(nrx|narcotic|prescription|rx|schedule)\b/.test(lower)) {
+        return "Valid prescriptions can be uploaded via 'Upload Rx'. Please note that NRx / Narcotic drugs are strictly not sold online.";
+      }
+      if (/\b(return|refund|exchange|replace|cancel)\b/.test(lower)) {
+        return "Medicines can be exchanged/returned with the original bill within 48 hours if unopened and not cold-chain/insulin.";
+      }
+      if (/^(hi|hello|hey|namaskar|namaste)\b/.test(lower)) {
+        return "Hello! Ask me about Loyalty Points, Discounts, Store Timing, Dr. Soumya Timing, Delivery Charges, UPI/COD, or type any medicine name.";
+      }
+      return null;
+    }
+
     function handleChatbotQuery(raw) {
       const q = String(raw || "").trim();
       if (!q) return;
       appendChatMsg(escapeHtml(q), "user");
       const lower = q.toLowerCase();
 
-      if (lower.includes("dr") || lower.includes("soumya") || lower.includes("doctor") || lower.includes("appointment")) {
-        appendChatMsg(
-          `<strong>DR. SOUMYA RANJAN DASH (Professor &amp; HOD - ENT, IMS &amp; SUM Hospital, BBSR)</strong><br />` +
-          `Timing: Everyday 7:30 PM – 8:30 PM | Sunday: 8:30 AM – 11:30 AM<br />` +
-          `Available at <strong>TRILAX HEALTHCARE, Rajendra Nagar, Madhupatna, Cuttack</strong>.<br />` +
-          `For Booking Call: <a href="tel:7381987345"><strong>7381987345</strong></a>.`
-        );
-        return;
-      }
-
-      if (lower.includes("time") || lower.includes("timing") || lower.includes("open") || lower.includes("close") || lower.includes("hour")) {
-        const nowHour = new Date().getHours();
-        const isOpen = nowHour >= 8 && nowHour < 23;
-        const statusLine = isOpen ? `<span class="stock-ok">Currently OPEN</span>` : `<span class="stock-out">Currently CLOSED</span> (opens at 8:00 AM).`;
-        appendChatMsg(`<strong>Store Timings:</strong> Open daily <strong>8:00 AM – 11:00 PM</strong>. ${statusLine}`);
-        return;
-      }
-
-      if (lower.includes("deliver") || lower.includes("charge") || lower.includes("fee") || lower.includes("free") || lower.includes("pickup")) {
-        appendChatMsg(`<strong>Delivery Info:</strong> Orders <strong>₹500+</strong>: FREE Home Delivery; Below ₹500: Extra as per distance; Store Pickup: Always FREE.`);
-        return;
-      }
-
-      if (lower.includes("hi") || lower === "hello" || lower === "hey") {
-        appendChatMsg(`Hi! Ask me about <strong>Store Timing (8 AM – 11 PM)</strong>, <strong>Dr. Soumya</strong>, or type a <strong>medicine name</strong>.`);
+      const faqReply = matchFaqAutoReply(lower);
+      if (faqReply) {
+        appendChatMsg(escapeHtml(faqReply));
         return;
       }
 
@@ -2563,19 +2612,11 @@
         return;
       }
 
-      if (lower === "search medicine" || lower === "search medicines") {
-        appendChatMsg(`Type a medicine name (for example: <strong>Dolo 650</strong>, <strong>Telma 40</strong>, or <strong>Pan D</strong>) to check live stock &amp; price.`);
-        return;
-      }
-
-      const stopWords = new Set(["kindly", "tell", "price", "of", "check", "available", "medicine", "please", "rate", "cost"]);
-      const cleanedTokens = lower.replace(/[^a-z0-9\s.-]/g, " ").split(/\s+/).filter((tok) => tok && !stopWords.has(tok));
-      const cleanQ = (cleanedTokens.join(" ") || q).trim();
-      const matches = getMatchingCatalog(cleanQ, 4);
+      const matches = getMatchingCatalog(q, 4);
       if (!matches.length) {
         appendChatMsg(
-          `No live stock found for <strong>"${escapeHtml(cleanQ)}"</strong>.<br />` +
-          `<button type="button" class="arrange-btn" style="margin-top:6px;padding:6px 10px;font-size:12px;" data-wa-med="${escapeHtml(cleanQ)}">Arrange in 24h on WhatsApp</button>`
+          `No live stock found for <strong>"${escapeHtml(q)}"</strong>.<br />` +
+          `<button type="button" class="arrange-btn" style="margin-top:6px;padding:6px 10px;font-size:12px;" data-wa-med="${escapeHtml(q)}">Arrange in 24h on WhatsApp</button>`
         );
         return;
       }
@@ -2587,7 +2628,7 @@
         const action = `<button type="button" class="chat-chip" style="margin-left:6px;" data-cart-id="${escapeHtml(p.id)}" data-delta="1">+ Add</button>`;
         return `<div style="padding:5px 0;border-bottom:1px solid #E2E8F0;"><strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.pack)})<br />${priceLabel} • ${status}${action}</div>`;
       }).join("");
-      appendChatMsg(`Found live stock for <strong>"${escapeHtml(cleanQ)}"</strong>:${listHtml}`);
+      appendChatMsg(`Found live stock for <strong>"${escapeHtml(q)}"</strong>:${listHtml}`);
     }
 
     chatbotToggleBtn.addEventListener("click", () => chatbotPanel.classList.toggle("open"));
@@ -2919,11 +2960,13 @@
       window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
     }
 
-    maybeTriggerJan1FirstVisitBalloons();
-    renderPromo();
-    renderPoints();
-    renderCart();
-    fetchLiveCatalog();
+    runAppVersionRefreshIfNeeded().then(() => {
+      maybeTriggerJan1FirstVisitBalloons();
+      renderPromo();
+      renderPoints();
+      renderCart();
+      fetchLiveCatalog();
+    });
   </script>
 
   <script>
