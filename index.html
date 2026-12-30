@@ -549,13 +549,96 @@
     .step-card h3 { margin: 0 0 6px; font-size: 16px; color: var(--teal-dark); }
     .step-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
 
-    .brands-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
-    .brand-chip {
-      background: #FFFFFF; border: 1px solid var(--line); border-radius: 14px;
-      padding: 14px 10px; text-align: center; font-weight: 800; font-size: 13px;
-      color: var(--teal-dark); cursor: pointer; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+    /* Auto-Scrolling Brand Logo Marquee Slider */
+    .brand-marquee-wrap {
+      position: relative;
+      overflow: hidden;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
-    .brand-chip:hover { border-color: var(--teal); background: #F0FDFA; }
+    .brand-marquee-wrap::before,
+    .brand-marquee-wrap::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 36px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .brand-marquee-wrap::before {
+      left: 0;
+      background: linear-gradient(90deg, #FFFFFF 0%, rgba(255, 255, 255, 0) 100%);
+    }
+    .brand-marquee-wrap::after {
+      right: 0;
+      background: linear-gradient(270deg, #FFFFFF 0%, rgba(255, 255, 255, 0) 100%);
+    }
+    .brand-marquee-track {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: max-content;
+      padding: 0 12px;
+      animation: brandMarqueeScroll 38s linear infinite;
+    }
+    .brand-marquee-wrap:hover .brand-marquee-track,
+    .brand-marquee-wrap:focus-within .brand-marquee-track {
+      animation-play-state: paused;
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #F8FAFC;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .brand-pill:hover,
+    .brand-pill:focus-visible {
+      transform: translateY(-1px);
+      border-color: var(--brand-color, var(--teal));
+      background: #FFFFFF;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+      outline: none;
+    }
+    .brand-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--brand-color, var(--teal));
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+    }
+    @keyframes brandMarqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .brand-marquee-track {
+        animation: none;
+        flex-wrap: wrap;
+        width: auto;
+      }
+    }
 
     /* Product Grid */
     .results-section { margin-top: 24px; }
@@ -886,9 +969,15 @@
     }
     .nav-btn.active { color: var(--teal); }
 
+    @media (min-width: 768px) {
+      body { padding-bottom: 24px; }
+      .bottom-nav { display: none !important; }
+      .chatbot-fab { bottom: 20px; }
+      .chatbot-panel { bottom: 74px; }
+    }
+
     @media (max-width: 1080px) {
       .concern-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .brands-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     @media (max-width: 1024px) {
       .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -896,7 +985,6 @@
     @media (max-width: 720px) {
       .quick-grid, .info-grid, .steps-grid { grid-template-columns: 1fr; }
       .concern-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .brands-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 520px) {
       .product-grid { grid-template-columns: 1fr; }
@@ -1085,15 +1173,10 @@
     <section style="margin-top:24px;" aria-label="Top Trusted Brands">
       <div class="section-head" style="margin-top:0;">
         <h2 class="section-title">Top Trusted Brands</h2>
+        <div class="catalog-meta">Hover to pause • Click any brand to search medicines</div>
       </div>
-      <div class="brands-grid" id="brandsGrid">
-        <button type="button" class="brand-chip" data-brand="Cipla">Cipla</button>
-        <button type="button" class="brand-chip" data-brand="Sun Pharma">Sun Pharma</button>
-        <button type="button" class="brand-chip" data-brand="Abbott">Abbott</button>
-        <button type="button" class="brand-chip" data-brand="Mankind">Mankind</button>
-        <button type="button" class="brand-chip" data-brand="Alkem">Alkem</button>
-        <button type="button" class="brand-chip" data-brand="Glenmark">Glenmark</button>
-        <button type="button" class="brand-chip" data-brand="Himalaya">Himalaya</button>
+      <div class="brand-marquee-wrap" role="region" aria-label="Auto-scrolling trusted pharmaceutical brands">
+        <div class="brand-marquee-track" id="brandMarqueeTrack"></div>
       </div>
     </section>
 
@@ -1496,6 +1579,27 @@
       "phenobarbital", "pentazocine", "buprenorphine", "methylphenidate"
     ];
 
+    const PHARMA_BRANDS = [
+      { name: "Cipla", badge: "CP", color: "#005596" },
+      { name: "Sun Pharma", badge: "SP", color: "#E65100" },
+      { name: "Abbott", badge: "AB", color: "#009ADE" },
+      { name: "Mankind", badge: "MK", color: "#1B5E20" },
+      { name: "Alkem", badge: "AL", color: "#0D47A1" },
+      { name: "Glenmark", badge: "GM", color: "#C62828" },
+      { name: "Himalaya", badge: "HM", color: "#2E7D32" },
+      { name: "Lupin", badge: "LP", color: "#00838F" },
+      { name: "Zydus", badge: "ZY", color: "#1565C0" },
+      { name: "Torrent Pharma", badge: "TP", color: "#B71C1C" },
+      { name: "Dr. Reddy's", badge: "DR", color: "#4A148C" },
+      { name: "GSK", badge: "GSK", color: "#F36F21" },
+      { name: "Pfizer", badge: "PF", color: "#0093D0" },
+      { name: "Sanofi", badge: "SN", color: "#7B1FA2" },
+      { name: "Intas", badge: "IN", color: "#00695C" },
+      { name: "Macleods", badge: "MC", color: "#283593" },
+      { name: "Aristo", badge: "AR", color: "#AD1457" },
+      { name: "IPCA", badge: "IP", color: "#0277BD" }
+    ];
+
     const PROMOS = [
       {
         kicker: "ENT SPECIALIST • IMS & SUM HOSPITAL, BBSR",
@@ -1816,8 +1920,6 @@
       const cleaned = String(rawStr || "").trim().replace(/\s+/g, " ");
       if (!cleaned) return null;
 
-      // Expected ERP/Sheet row pattern:
-      // "<Sno> <Name...> <Pack> <Stock/CB> <Free> <Rate/MRP> <TotalValue>"
       const tailMatch = cleaned.match(
         /^(?:(\d+)\s+)?(.+?)\s+([A-Za-z0-9]+(?:-[A-Za-z0-9]+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)(?:\s+(\d+(?:\.\d+)?))?$/
       );
@@ -1831,15 +1933,9 @@
       const rateMrp = Number(tailMatch[6] || 0);
       const totalVal = Number(tailMatch[7] || 0);
 
-      // Guard: ensure pack looks like a pack unit (e.g. 3TAB, 10TAB, 100ML, 15GM, 1VIAL, STRIP)
       const isPackLike = /^(?:\d+\s*)?(?:TAB|TABLET|CAP|CAPSULE|SYP|SYRUP|SUSP|INJ|DROP|DROPS|ML|GM|G|VIAL|AMP|STRIP|BOX|PC|PCS|PACK|ROLL|TUBE|BOTTLE|JAR|SACHET)S?\b/i.test(pack)
         || /\d+(?:TAB|CAP|ML|GM|G|MG|PC|S|VIAL|AMP)$/i.test(pack);
       if (!isPackLike) return null;
-
-      // Remove trailing standalone serial number if name starts with Sno and has another trailing index
-      if (sno && /^\d+\s+/.test(namePart) && namePart.split(" ").length <= 2) {
-        // Keep numeric medicine prefix like "3 NITE CAP" intact
-      }
 
       return {
         name: namePart,
@@ -2230,6 +2326,24 @@
       renderProducts();
       renderSearchDropdown();
       input.focus();
+    }
+
+    function renderBrandMarquee() {
+      const track = document.getElementById("brandMarqueeTrack");
+      if (!track) return;
+      const looped = [...PHARMA_BRANDS, ...PHARMA_BRANDS];
+      track.innerHTML = looped.map((brand) => `
+        <button
+          type="button"
+          class="brand-pill"
+          style="--brand-color:${escapeHtml(brand.color)};"
+          data-brand="${escapeHtml(brand.name)}"
+          aria-label="Search medicines by ${escapeHtml(brand.name)}"
+        >
+          <span class="brand-badge" aria-hidden="true">${escapeHtml(brand.badge)}</span>
+          <span>${escapeHtml(brand.name)}</span>
+        </button>
+      `).join("");
     }
 
     function getCartSummary() {
@@ -2717,9 +2831,9 @@
       const card = e.target.closest(".concern-card");
       if (card) triggerSearch(card.dataset.query);
     });
-    document.getElementById("brandsGrid").addEventListener("click", (e) => {
-      const chip = e.target.closest(".brand-chip");
-      if (chip) triggerSearch(chip.dataset.brand);
+    document.getElementById("brandMarqueeTrack").addEventListener("click", (e) => {
+      const pill = e.target.closest(".brand-pill");
+      if (pill && pill.dataset.brand) triggerSearch(pill.dataset.brand);
     });
     document.getElementById("categoryPills").addEventListener("click", (e) => {
       const btn = e.target.closest(".cat-pill");
@@ -3285,6 +3399,7 @@
 
     runAppVersionRefreshIfNeeded().then(() => {
       maybeTriggerJan1FirstVisitBalloons();
+      renderBrandMarquee();
       applyLanguageUI();
       renderPromo();
       renderPoints();
