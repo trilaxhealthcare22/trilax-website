@@ -77,125 +77,75 @@
       padding-bottom: 84px;
     }
 
-    /* Header — Physical Shop Signboard */
+    /* Header */
     .app-header {
       position: sticky;
       top: 0;
       z-index: 90;
-      background: linear-gradient(135deg, #062419 0%, #0d3b2a 100%);
+      background: var(--teal);
       color: #FFFFFF;
-      padding: 14px 18px;
-      box-shadow: 0 6px 24px rgba(6, 36, 25, 0.42);
-      border-bottom: 1px solid rgba(74, 222, 128, 0.25);
+      padding: 12px 18px;
+      box-shadow: 0 4px 18px rgba(15, 118, 110, 0.22);
     }
 
     .header-inner {
       max-width: 1240px;
       margin: 0 auto;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     .brand-wrap {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
     }
 
     .brand-logo {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: #062419;
-      border: 2px solid #6ee7b7;
+      height: 52px;
+      width: auto;
+      border-radius: 10px;
+      background: #FFFFFF;
       padding: 4px;
       object-fit: contain;
       display: block;
-      flex-shrink: 0;
-      box-shadow: 0 0 14px rgba(52, 211, 153, 0.5);
-    }
-
-    @media (min-width: 768px) {
-      .brand-logo {
-        width: 64px;
-        height: 64px;
-      }
-    }
-
-    .signboard-text {
-      min-width: 0;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 2rem;
+      font-size: 1.5rem;
       font-weight: 900;
-      letter-spacing: 0.14em;
-      line-height: 1.02;
-      color: #4ade80;
-      text-shadow: 0 0 12px rgba(74, 222, 128, 0.55), 0 0 26px rgba(110, 231, 183, 0.28);
+      letter-spacing: 0.3px;
+      line-height: 1.1;
+    }
+
+    .brand-loc {
+      margin: 2px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #CCFBF1;
     }
 
     @media (min-width: 768px) {
       .brand-title {
-        font-size: 2.6rem;
+        font-size: 2rem;
       }
-    }
-
-    .brand-subtitle-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 3px;
-      flex-wrap: wrap;
-    }
-
-    .brand-health-care {
-      font-size: 1.05rem;
-      font-weight: 800;
-      font-style: italic;
-      color: #FFFFFF;
-      letter-spacing: 0.03em;
-      line-height: 1.15;
-    }
-
-    .medical-plus-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #34d399;
-      color: #062419;
-      font-size: 15px;
-      font-weight: 900;
-      line-height: 1;
-      box-shadow: 0 0 10px rgba(52, 211, 153, 0.65);
-      flex-shrink: 0;
-    }
-
-    .brand-tagline {
-      margin: 2px 0 0;
-      font-size: 13px;
-      font-style: italic;
-      font-weight: 600;
-      color: #e2e8f0;
-    }
-
-    .brand-sub {
-      margin: 3px 0 0;
-      font-size: 12px;
-      color: #a7f3d0;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       flex-wrap: wrap;
-      padding-top: 2px;
     }
 
     .hdr-btn {
@@ -993,15 +943,11 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand-wrap">
-        <img src="logo.png" alt="TRILAX Health Care Logo" class="brand-logo" id="brandLogoImg" />
-        <div class="signboard-text">
-          <h1 class="brand-title">TRILAX</h1>
-          <div class="brand-subtitle-row">
-            <span class="brand-health-care">Health Care</span>
-            <span class="medical-plus-badge" aria-hidden="true">+</span>
-          </div>
-          <p class="brand-tagline">Your family medical shop</p>
-          <p class="brand-sub" id="brandSubText">Rajendra Nagar, Madhupatna, Cuttack • Open Daily 8 AM – 11 PM • Ph: 7381987345</p>
+        <img src="logo.png" alt="TRILAX HEALTHCARE Logo" class="brand-logo" id="brandLogoImg" />
+        <div>
+          <h1 class="brand-title">TRILAX HEALTHCARE</h1>
+          <div class="brand-loc">Rajendra Nagar, Madhupatna, Cuttack, Odisha</div>
+          <p class="brand-sub" id="brandSubText">Open Daily 8 AM – 11 PM • Medicines 15% OFF • Insulin 10% OFF • Phone: 7381987345</p>
         </div>
       </div>
       <div class="header-actions">
@@ -1714,8 +1660,8 @@
       const isOr = currentLang === "or";
       document.getElementById("langToggleBtn").textContent = isOr ? "English / ଓଡ଼ିଆ" : "ଓଡ଼ିଆ / English";
       document.getElementById("brandSubText").textContent = isOr
-        ? "ରାଜେନ୍ଦ୍ର ନଗର, ମଧୁପାଟଣା, କଟକ • ପ୍ରତିଦିନ 8 AM – 11 PM • ଫୋନ୍: 7381987345"
-        : "Rajendra Nagar, Madhupatna, Cuttack • Open Daily 8 AM – 11 PM • Ph: 7381987345";
+        ? "ପ୍ରତିଦିନ 8 AM – 11 PM • ଔଷଧ 15% OFF • ଇନସୁଲିନ୍ 10% OFF • ଫୋନ୍: 7381987345"
+        : "Open Daily 8 AM – 11 PM • Medicines 15% OFF • Insulin 10% OFF • Phone: 7381987345";
       document.getElementById("searchInput").placeholder = isOr ? "ଔଷଧ ଖୋଜନ୍ତୁ..." : "Search medicines...";
       const apptBtn = document.getElementById("bookClinicApptBtn");
       if (apptBtn) {
