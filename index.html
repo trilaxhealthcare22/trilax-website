@@ -135,6 +135,14 @@
     .badge-open { background: #dcfce7; color: #166534; border-color: #86efac; }
     .badge-closed { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
     .badge-cart { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .badge-auth { background: #f0fdfa; color: #0f3d3e; border-color: #99f6e4; }
+    .badge-logout {
+      background: #fff;
+      color: #b91c1c;
+      border-color: #fecaca;
+      padding: 5px 9px;
+      font-size: 11px;
+    }
 
     /* Row 2: Single-Line Sub-Bar + Search Bar + Offer Bar */
     .nav-row-2 {
@@ -978,6 +986,7 @@
       padding: 20px;
       position: relative;
     }
+    .modal-box.wide { max-width: 680px; }
     .modal-header {
       display: flex;
       justify-content: space-between;
@@ -986,6 +995,68 @@
       padding-bottom: 10px;
       margin-bottom: 14px;
       gap: 10px;
+    }
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .auth-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .auth-error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .history-lapse-note {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #0f3d3e;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .history-order-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .history-order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
     }
     .checkout-panel {
       background: #f8fafc;
@@ -1461,7 +1532,7 @@
 
   <!-- ========== HEADER (CLEAN 2-ROW LAYOUT) ========== -->
   <header class="site-header">
-    <!-- Row 1: Brand on Left, Language + Cart on Right -->
+    <!-- Row 1: Brand on Left, Language + Customer Login/Profile + Cart on Right -->
     <div class="nav-row-1">
       <a href="#top" class="brand">
         <img src="logo.png" alt="Trilax Healthcare Logo" onerror="this.style.display='none'" />
@@ -1473,6 +1544,8 @@
 
       <div class="nav-badges">
         <button class="badge-btn" onclick="toggleLanguage()" id="langToggleBtn">ଓଡ଼ିଆ / English</button>
+        <button class="badge-btn badge-auth" id="customerAuthBtn" onclick="handleCustomerAuthBtnClick()">👤 Customer Login</button>
+        <button class="badge-btn badge-logout" id="customerLogoutBtn" onclick="logoutCustomer()" style="display:none;" title="Logout">Logout</button>
         <button class="badge-btn badge-cart" onclick="openCheckoutModal()">🛒 Cart (<span id="cartCount">0</span>)</button>
       </div>
     </div>
@@ -1750,6 +1823,78 @@
       </div>
       <button class="cb-submit" onclick="requestCallback()">Get a Call to Order Medicines</button>
       <button class="cb-close" onclick="document.getElementById('callbackStrip').style.display='none'" aria-label="Close callback strip">×</button>
+    </div>
+  </div>
+
+  <!-- ========== CUSTOMER LOGIN & REGISTRATION MODAL ========== -->
+  <div class="modal-overlay" id="customerAuthModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>👤 Customer Account</h3>
+        <button type="button" onclick="closeModal('customerAuthModal')" style="border:none;background:none;font-size:20px;">×</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="authTabLogin" onclick="switchAuthTab('login')">Login</button>
+        <button type="button" class="auth-tab" id="authTabRegister" onclick="switchAuthTab('register')">New Account (Register)</button>
+      </div>
+
+      <div class="auth-error" id="authErrorMsg"></div>
+
+      <form id="customerLoginForm" onsubmit="submitCustomerLogin(event)">
+        <div class="form-field">
+          <label>10-Digit Mobile Number *</label>
+          <input type="tel" id="loginPhone" maxlength="10" placeholder="e.g. 9876543210" required />
+        </div>
+        <div class="form-field">
+          <label>Password / 4-Digit PIN *</label>
+          <input type="password" id="loginPassword" placeholder="Enter password or PIN" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Login to My Bills &amp; History</button>
+      </form>
+
+      <form id="customerRegisterForm" onsubmit="submitCustomerRegister(event)" style="display:none;">
+        <div class="form-field">
+          <label>Customer Name *</label>
+          <input type="text" id="regName" placeholder="Full Name" required />
+        </div>
+        <div class="form-field">
+          <label>10-Digit Mobile Number *</label>
+          <input type="tel" id="regPhone" maxlength="10" placeholder="10-digit mobile number" required />
+        </div>
+        <div class="form-field">
+          <label>Password / 4-Digit PIN *</label>
+          <input type="password" id="regPassword" minlength="4" placeholder="At least 4 characters or 4-digit PIN" required />
+        </div>
+        <div class="form-field">
+          <label>Area (Cuttack, Optional)</label>
+          <input type="text" id="regArea" placeholder="e.g. Rajendra Nagar / Madhupatna" />
+        </div>
+        <div class="form-field">
+          <label>Saved Address (Optional)</label>
+          <textarea id="regAddress" rows="2" placeholder="House no., lane, landmark"></textarea>
+        </div>
+        <button type="submit" class="btn-teal" style="width:100%;">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== CUSTOMER DASHBOARD: PAST ORDERS & 30-DAY ORIGINAL BILLS ========== -->
+  <div class="modal-overlay" id="customerHistoryModal">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <div>
+          <h3 id="customerHistoryTitle">📋 My Bills &amp; Order History</h3>
+          <p id="customerHistorySub" style="font-size:12px;color:var(--muted);margin-top:2px;"></p>
+        </div>
+        <button type="button" onclick="closeModal('customerHistoryModal')" style="border:none;background:none;font-size:20px;">×</button>
+      </div>
+
+      <div class="history-lapse-note">
+        Note: Original bills are securely stored for 30 days from the order date and automatically lapse after 30 days.
+      </div>
+
+      <div id="customerHistoryList"></div>
     </div>
   </div>
 
@@ -2074,16 +2219,13 @@
     const SHEET_SYNC_URL = "https://script.google.com/macros/s/AKfycbyacl5J2LhWVygx2bvc-1w_MsxkmYO32MPQ-P1jbW3sNAaksBOVKQXxSBXGAMb88l7SXg/exec";
     const STORE_PHONE = "7381987345";
     const MED_REQUEST_STORAGE_KEY = "trilax_medicine_requests";
+    const CUSTOMERS_STORAGE_KEY = "trilax_customers";
+    const SESSION_PHONE_KEY = "trilax_logged_in_phone";
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
     const NRX_ALLOW_REGEX = /\b(PREGABALIN|PREGALIN|MAXGALIN|GABAPENTIN|GABANTIN)\b/i;
     const NRX_BLOCK_REGEX = /\b(NRX|ALPRAX|ALPRAZOLAM|ALZOLAM|RESTYL|TRIKA|CLONOTRIL|CLONAZEPAM|PETRIL|LONAZEP|ATIVAN|LORAZEPAM|DIAZEPAM|VALIUM|CALMPOSE|NITREST|ZOLFRESH|ZOLPIDEM|NITRAZEPAM|NITRAVET|ETIZOLAM|ETIZOLA|SOLOPOSE|TRAMADOL|ULTRACET|CODEINE|COREX|PHENSEDYL|TOSSEX|MORPHINE|FENTANYL|BUPRENORPHINE|PENTAZOCINE|FORTWIN|MIDAZOLAM|CHLORDIAZEPOXIDE|LIBRIUM|PHENOBARBITONE|GARDENAL|METHYLPHENIDATE|MODAFINIL)\b/i;
     const NRX_BLOCK_MESSAGE = "🚫 NRx / Restricted Medicine — Online sale prohibited by law. Visit TRILAX HEALTHCARE counter with your original valid Doctor Prescription.";
-
-    function isBlockedNRx(text) {
-      const value = String(text || "");
-      if (NRX_ALLOW_REGEX.test(value)) return false;
-      return NRX_BLOCK_REGEX.test(value);
-    }
 
     // ---------- STRICT SEPARATION: MEDICINES vs OTC BABY & SKIN CARE ----------
     const MEDICINE_FORM_REGEX = /\b(SYP|SYRUP|SUSP|SUSPENSION|DROP|DROPS|TAB|TABLET|CAP|CAPSULE|INJ|INJECTION|OINT|OINTMENT|GEL|CREAM|LOTION|POWDER|GRANULES|SPRAY|INHALER)\b/i;
@@ -2091,6 +2233,12 @@
     const RX_SKIN_EXCL_REGEX = /\b(BETAMETHASONE|CLOBETASOL|HYDROCORTISONE|MOMETASONE|FUSIDIC|MUPIROCIN|GENTAMICIN|NEOMYCIN|TERBINAFINE|CLOTRIMAZOLE|KETOCONAZOLE|ACYCLOVIR|RETINOID|TRETINOIN|ADAPALENE|BENZOYL|PEROXIDE|STEROID|ANTIBIOTIC)\b/i;
 
     const OTC_BABY_SKIN_REGEX = /\b(HIMALAYA|JOHNSON|JHONSON|MAMYPOKO|PAMPERS|HUGGIES|CERELAC|LACTOGEN|NAN\s*PRO|DEXOLAC|SIMILAC|APTAMIL|PEDIASURE|BABY\s*LOTION|BABY\s*SOAP|BABY\s*POWDER|BABY\s*OIL|BABY\s*WASH|WIPES|DIAPER|DIAPERS|PANTS|FEEDING\s*BOTTLE|NIPPLE|RASH\s*CREAM|SUNSCREEN|MOISTURIZER|FACE\s*WASH|BODY\s*LOTION|CLEANSER|LIP\s*BALM)\b/i;
+
+    function isBlockedNRx(text) {
+      const value = String(text || "");
+      if (NRX_ALLOW_REGEX.test(value)) return false;
+      return NRX_BLOCK_REGEX.test(value);
+    }
 
     function isGenuineOtcBabyOrSkin(name, comp = "", rawType = "") {
       const combined = `${name || ""} ${comp || ""}`.trim();
@@ -2197,6 +2345,305 @@
     let doseTimes = { morning: false, afternoon: false, night: false };
     let doseFood = null;
     let doseChartItems = [];
+
+    // ---------- CUSTOMER LOGIN & 30-DAY BILL HISTORY HELPERS ----------
+    function getOrderTimestampMs(order) {
+      if (!order) return 0;
+      if (typeof order.orderTimestamp === "number" && Number.isFinite(order.orderTimestamp)) {
+        return order.orderTimestamp;
+      }
+      const parsed = Date.parse(order.timestamp || "");
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function isWithin30Days(order) {
+      const ts = getOrderTimestampMs(order);
+      if (!ts) return false;
+      return (Date.now() - ts) <= THIRTY_DAYS_MS;
+    }
+
+    function loadCustomers() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CUSTOMERS_STORAGE_KEY) || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveCustomers(customersObj) {
+      localStorage.setItem(CUSTOMERS_STORAGE_KEY, JSON.stringify(customersObj));
+    }
+
+    function getLoggedInCustomer() {
+      const phone = (sessionStorage.getItem(SESSION_PHONE_KEY) || localStorage.getItem(SESSION_PHONE_KEY) || "").trim();
+      if (!/^\d{10}$/.test(phone)) return null;
+      const customers = loadCustomers();
+      return customers[phone] || null;
+    }
+
+    function purgeExpiredCustomerBills() {
+      const customers = loadCustomers();
+      let changed = false;
+      Object.keys(customers).forEach(phone => {
+        const cust = customers[phone];
+        if (!cust || !Array.isArray(cust.orders)) return;
+        const fresh = cust.orders.filter(o => isWithin30Days(o));
+        if (fresh.length !== cust.orders.length) {
+          cust.orders = fresh;
+          changed = true;
+        }
+      });
+      if (changed) saveCustomers(customers);
+    }
+
+    function updateCustomerHeaderUI() {
+      const cust = getLoggedInCustomer();
+      const authBtn = document.getElementById("customerAuthBtn");
+      const logoutBtn = document.getElementById("customerLogoutBtn");
+      if (!authBtn || !logoutBtn) return;
+
+      if (cust) {
+        authBtn.textContent = `👤 ${cust.name} (My Bills)`;
+        authBtn.title = "Open My Bills & 30-Day Order History";
+        logoutBtn.style.display = "inline-flex";
+      } else {
+        authBtn.textContent = "👤 Customer Login";
+        authBtn.title = "Login or Register";
+        logoutBtn.style.display = "none";
+      }
+    }
+
+    function handleCustomerAuthBtnClick() {
+      purgeExpiredCustomerBills();
+      const cust = getLoggedInCustomer();
+      if (cust) {
+        openCustomerHistoryModal();
+      } else {
+        switchAuthTab("login");
+        const err = document.getElementById("authErrorMsg");
+        if (err) { err.style.display = "none"; err.textContent = ""; }
+        openModal("customerAuthModal");
+      }
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("authTabLogin").classList.toggle("active", isLogin);
+      document.getElementById("authTabRegister").classList.toggle("active", !isLogin);
+      document.getElementById("customerLoginForm").style.display = isLogin ? "block" : "none";
+      document.getElementById("customerRegisterForm").style.display = isLogin ? "none" : "block";
+      const err = document.getElementById("authErrorMsg");
+      if (err) { err.style.display = "none"; err.textContent = ""; }
+    }
+
+    function showAuthError(msg) {
+      const err = document.getElementById("authErrorMsg");
+      if (!err) return;
+      err.textContent = msg;
+      err.style.display = "block";
+    }
+
+    function submitCustomerRegister(e) {
+      if (e) e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const area = document.getElementById("regArea").value.trim();
+      const address = document.getElementById("regAddress").value.trim();
+
+      if (!name) { showAuthError("Please enter your name."); return; }
+      if (!/^\d{10}$/.test(phone)) { showAuthError("Please enter a valid 10-digit mobile number."); return; }
+      if (!password || password.length < 4) { showAuthError("Password / PIN must be at least 4 characters."); return; }
+
+      const customers = loadCustomers();
+      if (customers[phone]) {
+        showAuthError("An account with this mobile number already exists. Please use the Login tab.");
+        return;
+      }
+
+      customers[phone] = {
+        name,
+        phone,
+        password,
+        area,
+        address,
+        orders: []
+      };
+      saveCustomers(customers);
+      sessionStorage.setItem(SESSION_PHONE_KEY, phone);
+      localStorage.setItem(SESSION_PHONE_KEY, phone);
+      updateCustomerHeaderUI();
+      closeModal("customerAuthModal");
+      alert(`Welcome, ${name}! Your account is ready.`);
+    }
+
+    function submitCustomerLogin(e) {
+      if (e) e.preventDefault();
+      const phone = document.getElementById("loginPhone").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      if (!/^\d{10}$/.test(phone)) { showAuthError("Please enter a valid 10-digit mobile number."); return; }
+      const customers = loadCustomers();
+      const cust = customers[phone];
+      if (!cust || cust.password !== password) {
+        showAuthError("Invalid mobile number or password/PIN.");
+        return;
+      }
+
+      sessionStorage.setItem(SESSION_PHONE_KEY, phone);
+      localStorage.setItem(SESSION_PHONE_KEY, phone);
+      purgeExpiredCustomerBills();
+      updateCustomerHeaderUI();
+      closeModal("customerAuthModal");
+      openCustomerHistoryModal();
+    }
+
+    function logoutCustomer() {
+      sessionStorage.removeItem(SESSION_PHONE_KEY);
+      localStorage.removeItem(SESSION_PHONE_KEY);
+      updateCustomerHeaderUI();
+    }
+
+    function saveOrderToCustomerHistory(orderRecord) {
+      const cust = getLoggedInCustomer();
+      if (!cust) return;
+      const customers = loadCustomers();
+      const target = customers[cust.phone];
+      if (!target) return;
+      if (!Array.isArray(target.orders)) target.orders = [];
+      target.orders = target.orders.filter(o => isWithin30Days(o));
+      if (!target.orders.some(o => o && o.orderId === orderRecord.orderId)) {
+        target.orders.unshift(orderRecord);
+      }
+      if (orderRecord.area) target.area = orderRecord.area;
+      if (orderRecord.address) target.address = orderRecord.address;
+      customers[cust.phone] = target;
+      saveCustomers(customers);
+    }
+
+    function openCustomerHistoryModal() {
+      purgeExpiredCustomerBills();
+      const cust = getLoggedInCustomer();
+      if (!cust) {
+        handleCustomerAuthBtnClick();
+        return;
+      }
+
+      document.getElementById("customerHistoryTitle").textContent = `📋 ${cust.name} — My Bills & Order History`;
+      document.getElementById("customerHistorySub").textContent = `Mobile: ${cust.phone}${cust.area ? " • " + cust.area : ""}`;
+
+      const orders = (Array.isArray(cust.orders) ? cust.orders : []).filter(o => isWithin30Days(o));
+      const container = document.getElementById("customerHistoryList");
+
+      if (!orders.length) {
+        container.innerHTML = `<p style="font-size:13px;color:var(--muted);padding:12px 0;">No orders or bills found within the last 30 days.</p>`;
+      } else {
+        container.innerHTML = orders.map((o, idx) => {
+          const totalVal = Number(o.total ?? o.totalAmount ?? o.grandTotal ?? o.payable ?? o.payableTotal ?? 0);
+          const dateLabel = o.timestamp ? new Date(o.timestamp).toLocaleString() : "Recent";
+          const canReorder = Array.isArray(o.cartSnapshot) && o.cartSnapshot.length > 0;
+          return `
+            <div class="history-order-card">
+              <div class="history-order-top">
+                <div>
+                  <strong>Order #${escapeAttr(o.orderId || "")}</strong>
+                  <div style="font-size:11.5px;color:var(--muted);">${escapeAttr(dateLabel)} • ${escapeAttr(o.deliverySlot || "")}</div>
+                </div>
+                <strong style="color:var(--emerald);font-size:14px;">₹${totalVal.toFixed(2)}</strong>
+              </div>
+              <div style="font-size:12.5px;color:#334155;">${escapeAttr(o.items || "")}</div>
+              <div class="history-actions">
+                <button type="button" class="btn-outline" onclick="openOriginalBillFromHistory('${escapeAttr(o.orderId || "")}')">📄 View / Print Original Bill</button>
+                ${canReorder ? `<button type="button" class="btn-primary" style="padding:6px 12px;font-size:11.5px;" onclick="reorderCustomerOrder(${idx})">🔄 Reorder</button>` : ""}
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      openModal("customerHistoryModal");
+    }
+
+    function openOriginalBillFromHistory(orderId) {
+      purgeExpiredCustomerBills();
+      const cust = getLoggedInCustomer();
+      if (!cust) return;
+      const order = (cust.orders || []).find(o => o && o.orderId === orderId && isWithin30Days(o));
+      if (!order) {
+        alert("This bill has expired (older than 30 days) or could not be found.");
+        openCustomerHistoryModal();
+        return;
+      }
+
+      const snapshotCart = Array.isArray(order.cartSnapshot) ? order.cartSnapshot : [];
+      const mrpTotal = Number(order.mrpTotal) || snapshotCart.reduce((s, i) => s + (Number(i.mrp) || 0) * (Number(i.qty) || 1), 0);
+      const discTotal = (Number(order.categoryDiscount) || 0) + (Number(order.extraDiscount) || 0);
+      const deliveryFee = Number(order.deliveryFee) || 0;
+      const finalTotal = Number(order.total ?? order.totalAmount ?? order.grandTotal ?? order.payable ?? order.payableTotal ?? 0);
+
+      lastReceiptData = order;
+      document.getElementById("confirmHeading").textContent = "📄 Original Bill (30-Day Copy)";
+      document.getElementById("confirmBanner").textContent = `Original Bill • Order #${order.orderId} (${order.customerName || cust.name})`;
+      document.getElementById("receiptMeta").innerHTML = `
+        Order ID: #${escapeAttr(order.orderId)}<br />
+        Date: ${order.timestamp ? new Date(order.timestamp).toLocaleString() : ""}<br />
+        Customer: ${escapeAttr(order.customerName || cust.name)} (${escapeAttr(order.phone || cust.phone)})<br />
+        Slot: ${escapeAttr(order.deliverySlot || "")}<br />
+        Payment: ${escapeAttr(order.paymentMode || "")}
+      `;
+
+      if (snapshotCart.length) {
+        document.getElementById("receiptRows").innerHTML = snapshotCart.map(i => {
+          const pack = extractDbPacking(i);
+          const packSuffix = pack ? ` <small>(${escapeAttr(pack)})</small>` : "";
+          const qty = Number(i.qty) || 1;
+          const amt = (getNetPrice(i) * qty).toFixed(2);
+          return `<tr><td>${escapeAttr(i.name)}${packSuffix}</td><td class="right">${qty}</td><td class="right">${amt}</td></tr>`;
+        }).join("");
+      } else {
+        document.getElementById("receiptRows").innerHTML = `<tr><td>${escapeAttr(order.items || "Medicines")}</td><td class="right">1</td><td class="right">${finalTotal.toFixed(2)}</td></tr>`;
+      }
+
+      document.getElementById("receiptTotals").innerHTML = `
+        <div>Item Total (MRP): <span style="float:right;">₹${mrpTotal.toFixed(2)}</span></div>
+        <div>Discount: <span style="float:right;">-₹${discTotal.toFixed(2)}</span></div>
+        <div>Delivery: <span style="float:right;">${deliveryFee === 0 ? "FREE" : "₹" + deliveryFee.toFixed(2)}</span></div>
+        <div><strong>To be paid: <span style="float:right;">₹${finalTotal.toFixed(2)}</span></strong></div>
+      `;
+
+      closeModal("customerHistoryModal");
+      openModal("receiptModal");
+    }
+
+    function reorderCustomerOrder(idx) {
+      const cust = getLoggedInCustomer();
+      if (!cust) return;
+      const orders = (cust.orders || []).filter(o => isWithin30Days(o));
+      const order = orders[idx];
+      if (!order || !Array.isArray(order.cartSnapshot)) return;
+      if (order.cartSnapshot.some(item => isBlockedNRx(`${item.name || ""} ${item.comp || ""}`))) {
+        alert(NRX_BLOCK_MESSAGE);
+        return;
+      }
+      order.cartSnapshot.forEach(item => {
+        const pack = extractDbPacking(item);
+        const resolvedType = resolveItemType(item);
+        const qty = Math.max(1, Number(item.qty) || 1);
+        const existing = cart.find(c => String(c.id) === String(item.id) && extractDbPacking(c) === pack);
+        if (existing) {
+          existing.qty += qty;
+          existing.type = resolvedType;
+        } else {
+          cart.push({ ...item, qty, type: resolvedType, packSize: pack, selectedPackSize: pack });
+        }
+      });
+      saveCart();
+      updateCartBadge();
+      renderHomeCartCard();
+      renderCart();
+      closeModal("customerHistoryModal");
+      openCheckoutModal();
+    }
 
     // ---------- CHECK LOCALSTORAGE FOR "Available" REQUESTED MEDICINES ----------
     function checkAvailableMedicineRequests() {
@@ -2570,18 +3017,9 @@
       const medicineName = (medEl ? medEl.value : "").trim();
       const quantity = Math.max(1, parseInt(qtyEl ? qtyEl.value : "1", 10) || 1);
 
-      if (!patientName) {
-        alert("Please enter the patient name.");
-        return;
-      }
-      if (!/^\d{10}$/.test(mobile)) {
-        alert("Please enter a valid 10-digit mobile number.");
-        return;
-      }
-      if (!medicineName) {
-        alert("Please enter the medicine name.");
-        return;
-      }
+      if (!patientName) { alert("Please enter the patient name."); return; }
+      if (!/^\d{10}$/.test(mobile)) { alert("Please enter a valid 10-digit mobile number."); return; }
+      if (!medicineName) { alert("Please enter the medicine name."); return; }
 
       saveMedicineRequestToStorage(patientName, mobile, medicineName, quantity);
 
@@ -2648,18 +3086,9 @@
       const medName = document.getElementById("stockAlertMedName").value.trim();
       const qty = Math.max(1, parseInt(document.getElementById("stockAlertQty").value, 10) || 1);
 
-      if (!patientName) {
-        alert("Please enter the patient name.");
-        return;
-      }
-      if (!/^\d{10}$/.test(phone)) {
-        alert("Please enter a valid 10-digit customer mobile number.");
-        return;
-      }
-      if (!medName) {
-        alert("Please enter the medicine name.");
-        return;
-      }
+      if (!patientName) { alert("Please enter the patient name."); return; }
+      if (!/^\d{10}$/.test(phone)) { alert("Please enter a valid 10-digit customer mobile number."); return; }
+      if (!medName) { alert("Please enter the medicine name."); return; }
 
       saveMedicineRequestToStorage(patientName, phone, medName, qty);
 
@@ -2695,10 +3124,7 @@
 
       if (isBlockedNRx(q)) {
         if (resultsSection) {
-          resultsSection.innerHTML = `
-            <div style="color:#b91c1c;padding:18px;background:#fef2f2;border-radius:12px;text-align:center;border:1.5px solid #fecaca;font-weight:700;">
-              ${NRX_BLOCK_MESSAGE}
-            </div>`;
+          resultsSection.innerHTML = `<div style="color:#b91c1c;padding:18px;background:#fef2f2;border-radius:12px;text-align:center;border:1.5px solid #fecaca;font-weight:700;">${NRX_BLOCK_MESSAGE}</div>`;
         }
         if (dd) {
           dd.innerHTML = `<div class="dd-empty"><p style="color:#b91c1c;font-weight:700;">${NRX_BLOCK_MESSAGE}</p></div>`;
@@ -2719,14 +3145,10 @@
           const shown = matches.slice(0, 48);
           resultsSection.innerHTML = `
             <div class="results-header">
-              <h2 style="font-size:18px;font-weight:800;">
-                Search Results for "${escapeAttr(q)}" (${matches.length.toLocaleString()} found)
-              </h2>
+              <h2 style="font-size:18px;font-weight:800;">Search Results for "${escapeAttr(q)}" (${matches.length.toLocaleString()} found)</h2>
               <button type="button" class="close-cat-btn" onclick="clearSearchResults()">✕ Clear Search</button>
             </div>
-            <div class="medicine-grid">
-              ${shown.map(renderMedCardHtml).join("")}
-            </div>`;
+            <div class="medicine-grid">${shown.map(renderMedCardHtml).join("")}</div>`;
         } else {
           resultsSection.innerHTML = buildMedicineRequestCardHtml(q, "searchResReq");
         }
@@ -2735,18 +3157,11 @@
       if (dd) {
         const alertBarHtml = `
           <div class="dd-stock-alert-bar">
-            <button type="button" class="stock-alert-btn" style="width:100%;" onclick="openStockAlertModal('${q.replace(/'/g, "\\'")}')">
-              Can't find a medicine? Request Here
-            </button>
+            <button type="button" class="stock-alert-btn" style="width:100%;" onclick="openStockAlertModal('${q.replace(/'/g, "\\'")}')">Can't find a medicine? Request Here</button>
           </div>`;
 
         if (!matches.length) {
-          dd.innerHTML = `
-            <div class="dd-empty">
-              <p style="margin-bottom:4px;">No matching medicine found for "<strong>${escapeAttr(q)}</strong>".</p>
-            </div>
-            ${buildMedicineRequestCardHtml(q, "ddMedReq")}
-            ${alertBarHtml}`;
+          dd.innerHTML = `<div class="dd-empty"><p style="margin-bottom:4px;">No matching medicine found for "<strong>${escapeAttr(q)}</strong>".</p></div>${buildMedicineRequestCardHtml(q, "ddMedReq")}${alertBarHtml}`;
         } else {
           dd.innerHTML = matches.slice(0, 12).map(m => {
             const resolvedType = resolveItemType(m);
@@ -2836,9 +3251,7 @@
       catalogVisible = true;
       const searchInput = document.getElementById("medSearchInput");
       const label = CATEGORY_LABELS[cat] || cat;
-      if (searchInput) {
-        searchInput.value = cat === "All" ? "" : label;
-      }
+      if (searchInput) searchInput.value = cat === "All" ? "" : label;
       document.querySelectorAll(".cat-card").forEach(c => c.classList.remove("active"));
       el.classList.add("active");
       const sec = document.getElementById("medicines");
@@ -2863,10 +3276,7 @@
       if (q && isBlockedNRx(q)) {
         document.getElementById("resultCount").textContent = "0";
         if (reqHost) reqHost.innerHTML = "";
-        grid.innerHTML = `
-          <div style="grid-column:1/-1;color:#b91c1c;padding:20px;background:#fef2f2;border-radius:10px;text-align:center;border:1px solid #fecaca;font-weight:700;">
-            ${NRX_BLOCK_MESSAGE}
-          </div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;color:#b91c1c;padding:20px;background:#fef2f2;border-radius:10px;text-align:center;border:1px solid #fecaca;font-weight:700;">${NRX_BLOCK_MESSAGE}</div>`;
         return;
       }
 
@@ -2875,17 +3285,11 @@
         if (isBlockedNRx(text)) return false;
 
         if (categoryFilterActive && currentCategory !== "All") {
-          if (currentCategory === "Baby") {
-            return isGenuineOtcBabyOrSkin(m.name, m.comp, m.type);
-          }
-          if (currentCategory === "Acidity") {
-            return CATEGORY_REGEX.Acidity.test(m.name) || CATEGORY_REGEX.Acidity.test(m.comp);
-          }
+          if (currentCategory === "Baby") return isGenuineOtcBabyOrSkin(m.name, m.comp, m.type);
+          if (currentCategory === "Acidity") return CATEGORY_REGEX.Acidity.test(m.name) || CATEGORY_REGEX.Acidity.test(m.comp);
           return CATEGORY_REGEX[currentCategory] && CATEGORY_REGEX[currentCategory].test(text);
         }
-
-        const matchesQuery = !ql || text.toLowerCase().includes(ql);
-        return matchesQuery;
+        return !ql || text.toLowerCase().includes(ql);
       });
 
       const ordered = prioritizeByQuery(filtered, categoryFilterActive ? "" : ql);
@@ -2893,13 +3297,8 @@
       document.getElementById("resultCount").textContent = filtered.length.toLocaleString();
 
       if (filtered.length === 0 && q !== "") {
-        grid.innerHTML = `
-          <div style="grid-column:1/-1;color:#334155;padding:14px;background:#fff;border-radius:10px;text-align:center;border:1px solid var(--border);">
-            <p>No matching medicine found for "<strong>${escapeAttr(q)}</strong>".</p>
-          </div>`;
-        if (reqHost) {
-          reqHost.innerHTML = buildMedicineRequestCardHtml(q, "catMedReq");
-        }
+        grid.innerHTML = `<div style="grid-column:1/-1;color:#334155;padding:14px;background:#fff;border-radius:10px;text-align:center;border:1px solid var(--border);"><p>No matching medicine found for "<strong>${escapeAttr(q)}</strong>".</p></div>`;
+        if (reqHost) reqHost.innerHTML = buildMedicineRequestCardHtml(q, "catMedReq");
         return;
       }
 
@@ -2929,6 +3328,19 @@
       }
       isSubmittingOrder = false;
       resetPlaceOrderButton();
+
+      const cust = getLoggedInCustomer();
+      if (cust) {
+        const nameEl = document.getElementById("custName");
+        const phoneEl = document.getElementById("custPhone");
+        const areaEl = document.getElementById("custArea");
+        const addrEl = document.getElementById("custAddress");
+        if (nameEl && !nameEl.value.trim()) nameEl.value = cust.name || "";
+        if (phoneEl && !phoneEl.value.trim()) phoneEl.value = cust.phone || "";
+        if (areaEl && !areaEl.value.trim()) areaEl.value = cust.area || "";
+        if (addrEl && !addrEl.value.trim()) addrEl.value = cust.address || "";
+      }
+
       renderCart();
       openModal("checkoutModal");
     }
@@ -2964,14 +3376,6 @@
       if (item.qty <= 0) {
         cart = cart.filter(c => !(String(c.id) === String(id) && extractDbPacking(c) === extractDbPacking(item)));
       }
-      saveCart();
-      renderCart();
-      renderHomeCartCard();
-      updateCartBadge();
-    }
-
-    function removeFromCart(id) {
-      cart = cart.filter(c => String(c.id) !== String(id));
       saveCart();
       renderCart();
       renderHomeCartCard();
@@ -3161,7 +3565,6 @@
         const slot = totals.slot;
         const isPickup = slot.toLowerCase().includes("pickup");
 
-        // Compute exact numeric finalTotal from cart items minus discounts plus delivery charge
         let rawItemsSum = 0;
         let discountedItemsSum = 0;
         const snapshotCart = cart.map(i => {
@@ -3191,7 +3594,8 @@
 
         const orderRecord = {
           orderId,
-          timestamp: new Date().toISOString(),
+          orderTimestamp: now,
+          timestamp: new Date(now).toISOString(),
           customerName: name,
           phone,
           area,
@@ -3236,6 +3640,9 @@
         orderHistory = existingOrders.slice(0, 15);
         localStorage.setItem("trilax_orders", JSON.stringify(orderHistory));
 
+        // Also save to logged-in customer's 30-day bill history (optional)
+        saveOrderToCustomerHistory(orderRecord);
+
         if (bonusEligible) localStorage.setItem("trilax_first_order_completed", "true");
         loyaltyPoints += earnedPoints;
         localStorage.setItem("trilax_points", String(loyaltyPoints));
@@ -3253,10 +3660,11 @@
           console.warn("Order sync notice:", err);
         }
 
+        document.getElementById("confirmHeading").textContent = "🎉 Order Confirmed";
         document.getElementById("confirmBanner").textContent = `🎉 Thank You, ${name}! Your Order #${orderId} is Successfully Placed!`;
         document.getElementById("receiptMeta").innerHTML = `
           Order ID: #${orderId}<br />
-          Date: ${new Date().toLocaleString()}<br />
+          Date: ${new Date(now).toLocaleString()}<br />
           Customer: ${name} (${phone})<br />
           Slot: ${slot}<br />
           Payment: ${payMode}
@@ -3699,6 +4107,8 @@
     })();
 
     // Init
+    purgeExpiredCustomerBills();
+    updateCustomerHeaderUI();
     checkAvailableMedicineRequests();
     updateStoreStatus();
     setInterval(updateStoreStatus, 60000);
