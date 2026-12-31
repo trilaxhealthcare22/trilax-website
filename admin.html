@@ -412,6 +412,7 @@
         💊 Pending Medicine Request Alert (<span id="topPendingCount">0</span>)
       </button>
       <button type="button" class="btn btn-mint-soft" id="desktopAlertsBtn">🔔 Enable Windows Desktop Alerts</button>
+      <button type="button" class="btn btn-mint-soft" id="testDesktopAlertBtn">🔔 Test Popup</button>
       <button type="button" class="btn btn-mint-soft" id="soundToggleBtn">🔔 New Order Sound Alert: ON</button>
       <button type="button" class="btn btn-sky-soft" id="shareLaunchBtn">📣 Copy / Share New Year Launch Message</button>
       <button type="button" class="btn btn-light" id="exportCsvBtn">📊 Export Daily Report (Excel)</button>
@@ -592,7 +593,7 @@
     let appointments = [];
     let medicineRequests = [];
     let knownOrderIds = new Set();
-    let knownPendingRequestIds = new Set();
+    let knownRequestIds = new Set();
     let lastRequestsSnapshot = "";
     let lastRemotePollAt = 0;
     let soundEnabled = true;
@@ -657,14 +658,16 @@
       updateDesktopAlertsButtonLabel();
     }
 
-    function triggerWindowsDesktopAlert(title, body, targetTab = "orders") {
+    function triggerWindowsDesktopAlert(title, body, targetTab = "orders", tag = "") {
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       try {
-        const n = new Notification(title, {
+        const opts = {
           body,
           requireInteraction: true,
           icon: "logo.png"
-        });
+        };
+        if (tag) opts.tag = tag;
+        const n = new Notification(title, opts);
         n.onclick = () => {
           window.focus();
           activateTab(targetTab);
@@ -747,20 +750,22 @@
         }
       }
 
-      const currentPendingKeys = new Set(pendingItems.map((r) => r._key));
+      const currentRequestKeys = new Set(medicineRequests.map((r) => r._key));
       if (!isInitial) {
-        const newPendingItems = pendingItems.filter((r) => !knownPendingRequestIds.has(r._key));
-        if (newPendingItems.length > 0) {
-          playAlertBeep();
-          const first = newPendingItems[0];
-          triggerWindowsDesktopAlert(
-            "🚨 New Medicine Request at Trilax Healthcare!",
-            `${first.patientName || "Customer"} requested ${first.medicineName || "medicine"} (Qty: ${first.quantity}) | Click to view`,
-            "requests"
-          );
+        const brandNewRequests = medicineRequests.filter((r) => !knownRequestIds.has(r._key));
+        if (brandNewRequests.length > 0) {
+          playLoudAlertSound();
+          for (const req of brandNewRequests) {
+            triggerWindowsDesktopAlert(
+              "💊 NEW MEDICINE REQUEST - TRILAX",
+              `${req.patientName || "Customer"} requested ${req.medicineName || "medicine"} (Qty: ${req.quantity})`,
+              "requests",
+              `req-${req._key}`
+            );
+          }
         }
       }
-      knownPendingRequestIds = currentPendingKeys;
+      knownRequestIds = currentRequestKeys;
     }
 
     function renderMedicineRequestsTable() {
@@ -1088,19 +1093,24 @@
       }
     }
 
-    function playAlertBeep() {
+    function playLoudAlertSound() {
       if (!soundEnabled) return;
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.value = 880;
-        gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+        const notes = [880, 1174.66, 880, 1174.66];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.value = 0.25;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          const startAt = ctx.currentTime + i * 0.16;
+          osc.start(startAt);
+          osc.stop(startAt + 0.13);
+        });
+        setTimeout(() => { ctx.close().catch(() => {}); }, 900);
       } catch (_) {}
     }
 
@@ -1555,13 +1565,15 @@
         if (knownOrderIds.size > 0) {
           const newOrders = parsed.filter((o) => o.orderId && !knownOrderIds.has(o.orderId));
           if (newOrders.length > 0) {
-            playAlertBeep();
-            const first = newOrders[0];
-            triggerWindowsDesktopAlert(
-              "🚨 New Order at Trilax Healthcare!",
-              `Order from ${first.name || "Customer"} - ${formatINR(first.totalNum)} | Click to view`,
-              "orders"
-            );
+            playLoudAlertSound();
+            for (const ord of newOrders) {
+              triggerWindowsDesktopAlert(
+                "🚨 NEW MEDICINE ORDER - TRILAX",
+                `Customer: ${ord.name || "Customer"} | Amount: ${formatINR(ord.totalNum)} | Click to open Admin`,
+                "orders",
+                `order-${ord.orderId}`
+              );
+            }
           }
         }
         knownOrderIds = new Set(parsed.map((o) => o.orderId).filter(Boolean));
@@ -1815,8 +1827,24 @@
         triggerWindowsDesktopAlert(
           "TRILAX HEALTH CARE Alerts Enabled",
           "Windows desktop notifications are active for new orders and medicine requests.",
-          activeTab
+          activeTab,
+          "trilax-enabled"
         );
+      }
+    });
+
+    document.getElementById("testDesktopAlertBtn").addEventListener("click", async () => {
+      await requestDesktopNotificationPermission();
+      playLoudAlertSound();
+      if ("Notification" in window && Notification.permission === "granted") {
+        triggerWindowsDesktopAlert(
+          "🚨 NEW MEDICINE ORDER - TRILAX",
+          "Customer: Test Patient | Amount: ₹450.00 | Click to open Admin",
+          "orders",
+          "trilax-test-popup"
+        );
+      } else {
+        alert("Please allow browser/Windows notifications to test desktop popups.");
       }
     });
 
