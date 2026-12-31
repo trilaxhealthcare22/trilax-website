@@ -818,8 +818,32 @@
       document.getElementById("requestsSyncMeta").textContent = `Live localStorage sync: ${nowStr} (${medicineRequests.length} total)`;
     }
 
-    function parseOrderTotal(totalRaw, itemsText = "") {
+    function sumItemsArray(itemsRaw) {
+      let arr = itemsRaw;
+      if (typeof itemsRaw === "string") {
+        const trimmed = itemsRaw.trim();
+        if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+          try { arr = JSON.parse(trimmed); } catch (_) { arr = null; }
+        }
+      }
+      if (!Array.isArray(arr)) return 0;
+      let sum = 0;
+      for (const item of arr) {
+        if (!item || typeof item !== "object") continue;
+        const priceRaw = item.price ?? item.unitPrice ?? item.rate ?? item.mrp ?? item.amount ?? 0;
+        const qtyRaw = item.qty ?? item.quantity ?? item.count ?? 1;
+        const price = parseFloat(String(priceRaw).replace(/inr|rs\.?|₹|,/gi, ""));
+        const qty = parseFloat(String(qtyRaw).replace(/,/g, ""));
+        if (Number.isFinite(price) && price > 0) {
+          sum += price * (Number.isFinite(qty) && qty > 0 ? qty : 1);
+        }
+      }
+      return Number.isFinite(sum) && sum > 0 ? +sum.toFixed(2) : 0;
+    }
+
+    function parseOrderTotal(totalRaw, itemsText = "", orderObj = null) {
       const cleanNum = (str) => {
+        if (typeof str === "number") return Number.isFinite(str) ? str : 0;
         const match = String(str ?? "")
           .replace(/inr|rs\.?|₹/gi, "")
           .replace(/,/g, "")
@@ -828,8 +852,23 @@
         return Number.isFinite(n) ? n : 0;
       };
 
-      const direct = cleanNum(totalRaw);
-      if (direct > 0) return +direct.toFixed(2);
+      const candidateValues = [
+        totalRaw,
+        orderObj?.total,
+        orderObj?.totalAmount,
+        orderObj?.grandTotal,
+        orderObj?.payable,
+        orderObj?.amount,
+        orderObj?.Total,
+        orderObj?.["Total Amount"]
+      ];
+      for (const cand of candidateValues) {
+        const direct = cleanNum(cand);
+        if (direct > 0) return +direct.toFixed(2);
+      }
+
+      const itemsSum = sumItemsArray(orderObj?.items ?? orderObj?.Medicines ?? orderObj?.medicines ?? itemsText);
+      if (itemsSum > 0) return itemsSum;
 
       const items = String(itemsText ?? "");
       if (!items.trim()) return 0;
@@ -944,6 +983,21 @@
       };
     }
 
+    function formatItemsDisplay(rawItems) {
+      if (Array.isArray(rawItems)) {
+        return rawItems.map((it) => {
+          if (typeof it === "string") return it;
+          if (!it || typeof it !== "object") return "";
+          const name = it.name ?? it.title ?? it.medicine ?? "Item";
+          const qty = it.qty ?? it.quantity ?? 1;
+          const price = parseFloat(String(it.price ?? it.unitPrice ?? it.rate ?? 0).replace(/inr|rs\.?|₹|,/gi, ""));
+          const lineTotal = Number.isFinite(price) && price > 0 ? ` = ₹${(price * qty).toFixed(2)}` : "";
+          return `${name} x${qty}${lineTotal}`;
+        }).filter(Boolean).join("\n");
+      }
+      return String(rawItems ?? "").trim();
+    }
+
     function normalizeRow(row, idx) {
       const obj = Array.isArray(row)
         ? {
@@ -971,17 +1025,16 @@
       const address = String(
         obj.address ?? obj.Address ?? obj["Delivery Address"] ?? obj.area ?? ""
       ).trim();
-      const items = String(
-        obj.items ?? obj.Medicines ?? obj["Medicine List"] ?? obj.medicines ?? ""
-      ).trim();
+      const rawItems = obj.items ?? obj.Medicines ?? obj["Medicine List"] ?? obj.medicines ?? "";
+      const items = formatItemsDisplay(rawItems);
       const paymentMode = String(
         obj.paymentMode ?? obj.Payment_Mode ?? obj["Payment Mode"] ?? obj.payment ?? "COD"
       ).trim() || "COD";
       const upiTxnId = String(
         obj.upiTxnId ?? obj.UTR ?? obj["UPI Transaction ID"] ?? ""
       ).trim();
-      const totalRaw = obj.total ?? obj.Total ?? obj["Total Amount"] ?? obj.amount ?? "";
-      const parsedTotal = parseOrderTotal(totalRaw, items);
+      const totalRaw = obj.total ?? obj.totalAmount ?? obj.grandTotal ?? obj.payable ?? obj.amount ?? obj.Total ?? obj["Total Amount"] ?? "";
+      const parsedTotal = parseOrderTotal(totalRaw, items, obj);
 
       const paidMap = loadMap(PAID_MAP_KEY);
       const statusMap = loadMap(STATUS_MAP_KEY);
@@ -1022,6 +1075,22 @@
         riderPhone: riderMeta.riderPhone,
         collectionMode: riderMeta.collectionMode
       };
+    }
+
+    function deduplicateOrdersById(list) {
+      const seen = new Set();
+      const unique = [];
+      for (const o of list) {
+        const key = String(o?.orderId || "").trim();
+        if (!key) {
+          unique.push(o);
+          continue;
+        }
+        if (seen.has(key)) continue;
+        seen.add(key);
+        unique.push(o);
+      }
+      return unique;
     }
 
     function normalizeAppointment(row, idx) {
@@ -1115,7 +1184,7 @@
     }
 
     function getDateFilteredOrders() {
-      return orders.filter(matchesDateFilter);
+      return deduplicateOrdersById(orders).filter(matchesDateFilter);
     }
 
     function renderDeliveryBoyReport(scopedOrders = orders) {
@@ -1223,6 +1292,7 @@
     }
 
     function renderStatsAndTable() {
+      orders = deduplicateOrdersById(orders);
       renderSummaryCards();
 
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -1557,10 +1627,12 @@
         const data = await fetchEndpointPayload(ORDERS_ENDPOINT);
         const rawList = extractRawRows(data, ["orders", "data", "rows", "items", "records"]);
         const deletedMap = loadMap(DELETED_IDS_KEY);
-        const parsed = rawList
-          .map(normalizeRow)
-          .reverse()
-          .filter((o) => !deletedMap[o.orderId]);
+        const parsed = deduplicateOrdersById(
+          rawList
+            .map(normalizeRow)
+            .reverse()
+            .filter((o) => !deletedMap[o.orderId])
+        );
 
         if (knownOrderIds.size > 0) {
           const newOrders = parsed.filter((o) => o.orderId && !knownOrderIds.has(o.orderId));
