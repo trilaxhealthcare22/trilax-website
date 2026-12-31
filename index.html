@@ -404,7 +404,7 @@
     }
     .hero-split {
       display: grid;
-      grid-template-columns: 1.6fr 1fr;
+      grid-template-columns: 1.55fr 1.05fr;
       gap: 14px;
       margin-bottom: 18px;
       align-items: stretch;
@@ -413,7 +413,8 @@
       position: relative;
       border-radius: var(--radius);
       overflow: hidden;
-      height: 245px;
+      min-height: 270px;
+      height: 100%;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
     }
@@ -508,20 +509,21 @@
       background: var(--surface);
       border: 1.5px solid #99f6e4;
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 13px 15px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 8px;
-      height: 245px;
+      min-height: 270px;
+      max-height: 410px;
     }
     .home-cart-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding-bottom: 7px;
+      padding-bottom: 6px;
       border-bottom: 1px solid var(--border);
     }
     .home-cart-header h3 {
@@ -536,6 +538,7 @@
       flex: 1;
       overflow-y: auto;
       padding-right: 2px;
+      min-height: 60px;
     }
     .home-cart-item {
       background: #f8fafc;
@@ -548,13 +551,37 @@
       gap: 8px;
       font-size: 12px;
     }
+    .home-cart-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .home-cart-breakdown {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+    }
+    .home-bd-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #334155;
+    }
+    .home-bd-row.disc { color: var(--green); font-weight: 600; }
     .home-cart-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      padding-top: 8px;
+      padding-top: 7px;
       border-top: 1px solid var(--border);
     }
     .home-cart-total {
@@ -1379,7 +1406,7 @@
     /* ---------- RESPONSIVE & PRINT ---------- */
     @media (max-width: 1024px) {
       .hero-split { grid-template-columns: 1fr; }
-      .hero-cart-panel { height: auto; min-height: 185px; }
+      .hero-cart-panel { height: auto; min-height: 220px; max-height: none; }
       .category-grid { grid-template-columns: repeat(4, 1fr); }
       .footer-inner { grid-template-columns: repeat(2, 1fr); }
     }
@@ -1549,6 +1576,12 @@
           <h3>🛒 Your Cart (<span id="homeCartItemCount">0</span>)</h3>
         </div>
         <div class="home-cart-items" id="homeCartItems"></div>
+        <div class="home-cart-breakdown" id="homeCartBreakdown">
+          <div class="home-bd-row"><span>Item Total (MRP):</span><span id="homeSumMrp">₹0.00</span></div>
+          <div class="home-bd-row disc"><span>Medicine Discount (15% / 10%):</span><span id="homeSumDisc">- ₹0.00</span></div>
+          <div class="home-bd-row disc" id="homeFirstOrderRow"><span>1st Online Order Extra 1% OFF:</span><span id="homeSumExtra">- ₹0.00</span></div>
+          <div class="home-bd-row"><span>Delivery Charge:</span><span id="homeSumDelivery">FREE</span></div>
+        </div>
         <div class="home-cart-footer">
           <div class="home-cart-total">Total Payable: <span id="homeCartPayable">₹0.00</span></div>
           <button type="button" class="proceed-checkout-btn" onclick="openCheckoutModal()">Proceed to Checkout</button>
@@ -1761,10 +1794,10 @@
 
       <div class="checkout-panel">
         <h4>Delivery Time Slot</h4>
-        <label class="slot-option"><input type="radio" name="deliverySlot" value="Express Delivery 45–60 Mins Today" checked onchange="renderCart()" /> ⚡ Express Delivery 45–60 Mins Today</label>
-        <label class="slot-option"><input type="radio" name="deliverySlot" value="Morning 9 AM–12 PM" onchange="renderCart()" /> 🌅 Morning 9 AM–12 PM</label>
-        <label class="slot-option"><input type="radio" name="deliverySlot" value="Evening 6 PM–9:30 PM" onchange="renderCart()" /> 🌇 Evening 6 PM–9:30 PM</label>
-        <label class="slot-option"><input type="radio" name="deliverySlot" value="Free Store Pickup" onchange="renderCart()" /> 🏪 Free Store Pickup</label>
+        <label class="slot-option"><input type="radio" name="deliverySlot" value="Express Delivery 45–60 Mins Today" checked onchange="renderCart(); renderHomeCartCard();" /> ⚡ Express Delivery 45–60 Mins Today</label>
+        <label class="slot-option"><input type="radio" name="deliverySlot" value="Morning 9 AM–12 PM" onchange="renderCart(); renderHomeCartCard();" /> 🌅 Morning 9 AM–12 PM</label>
+        <label class="slot-option"><input type="radio" name="deliverySlot" value="Evening 6 PM–9:30 PM" onchange="renderCart(); renderHomeCartCard();" /> 🌇 Evening 6 PM–9:30 PM</label>
+        <label class="slot-option"><input type="radio" name="deliverySlot" value="Free Store Pickup" onchange="renderCart(); renderHomeCartCard();" /> 🏪 Free Store Pickup</label>
       </div>
 
       <div class="checkout-panel">
@@ -1777,10 +1810,10 @@
         <h4>Bill Summary</h4>
         <div id="billItemsBreakdown" style="font-size:12px;color:#334155;margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed var(--border);"></div>
         <div class="summary-line"><span>Item Total (MRP)</span><span id="sumMrp">₹0.00</span></div>
-        <div class="summary-line" style="color:var(--green);"><span>Discount</span><span id="sumDisc">-₹0.00</span></div>
-        <div class="summary-line" id="firstOrderRow" style="color:var(--primary);"><span>1st Online Order Bonus (Extra 1%)</span><span id="sumExtra">-₹0.00</span></div>
-        <div class="summary-line"><span>Delivery Fee</span><span id="sumDelivery">₹0.00</span></div>
-        <div class="summary-total"><span>To be paid</span><span id="sumTotal">₹0.00</span></div>
+        <div class="summary-line" style="color:var(--green);"><span>Medicine Discount (15% / 10%)</span><span id="sumDisc">-₹0.00</span></div>
+        <div class="summary-line" id="firstOrderRow" style="color:var(--primary);"><span>1st Online Order Extra 1% OFF</span><span id="sumExtra">-₹0.00</span></div>
+        <div class="summary-line"><span>Delivery Charge</span><span id="sumDelivery">₹0.00</span></div>
+        <div class="summary-total"><span>Total Payable</span><span id="sumTotal">₹0.00</span></div>
         <div class="loyalty-banner" id="loyaltyBanner">⭐ Earn +1 Loyalty Point on orders of ₹300+</div>
 
         <div class="form-field">
@@ -2942,30 +2975,42 @@
       document.getElementById("homeCartItemCount").textContent = totalQty;
       if (!cart.length) {
         document.getElementById("homeCartItems").innerHTML = "";
-        document.getElementById("homeCartPayable").textContent = "₹0.00";
-        return;
+      } else {
+        document.getElementById("homeCartItems").innerHTML = cart.map((item, idx) => {
+          const pack = getSelectedPackSize(item);
+          const safeId = String(item.id).replace(/'/g, "\\'");
+          const safePack = String(pack).replace(/'/g, "\\'");
+          const rate = getDiscountRate(item.type);
+          const netEach = getNetPrice(item);
+          const netLine = (netEach * item.qty).toFixed(2);
+          const mrpLine = (item.mrp * item.qty).toFixed(2);
+          return `
+            <div class="home-cart-item">
+              <div>
+                <strong>${item.name}</strong> <span class="pack-badge">${escapeAttr(pack)}</span>
+                <div class="home-cart-price-row">
+                  <strong style="color:#0f172a;">₹${netLine}</strong>
+                  ${rate > 0 ? `<span class="mrp-strike">₹${mrpLine}</span><span class="disc-tag">${Math.round(rate * 100)}% OFF</span>` : ""}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <select class="pack-select" aria-label="Pack size for ${escapeAttr(item.name)}" onchange="changeCartItemPackSize(${idx}, this.value)">
+                  ${renderPackOptionsHtml(pack)}
+                </select>
+                <button type="button" class="qty-btn" onclick="changeQty('${safeId}', -1, '${safePack}')">-</button>
+                <span>${item.qty}</span>
+                <button type="button" class="qty-btn" onclick="changeQty('${safeId}', 1, '${safePack}')">+</button>
+              </div>
+            </div>`;
+        }).join("");
       }
-      document.getElementById("homeCartItems").innerHTML = cart.map((item, idx) => {
-        const pack = getSelectedPackSize(item);
-        const safeId = String(item.id).replace(/'/g, "\\'");
-        const safePack = String(pack).replace(/'/g, "\\'");
-        return `
-          <div class="home-cart-item">
-            <div>
-              <strong>${item.name}</strong> <span class="pack-badge">${escapeAttr(pack)}</span><br />
-              <small style="color:#64748b;">₹${(getNetPrice(item) * item.qty).toFixed(2)} (₹${getNetPrice(item).toFixed(2)} each)</small>
-            </div>
-            <div style="display:flex;align-items:center;gap:5px;">
-              <select class="pack-select" aria-label="Pack size for ${escapeAttr(item.name)}" onchange="changeCartItemPackSize(${idx}, this.value)">
-                ${renderPackOptionsHtml(pack)}
-              </select>
-              <button type="button" class="qty-btn" onclick="changeQty('${safeId}', -1, '${safePack}')">-</button>
-              <span>${item.qty}</span>
-              <button type="button" class="qty-btn" onclick="changeQty('${safeId}', 1, '${safePack}')">+</button>
-            </div>
-          </div>`;
-      }).join("");
       const t = calculateTotals();
+      document.getElementById("homeSumMrp").textContent = `₹${t.mrpTotal.toFixed(2)}`;
+      document.getElementById("homeSumDisc").textContent = `- ₹${t.catDisc.toFixed(2)}`;
+      const homeExtraRow = document.getElementById("homeFirstOrderRow");
+      if (homeExtraRow) homeExtraRow.style.display = t.bonusEligible ? "flex" : "none";
+      document.getElementById("homeSumExtra").textContent = `- ₹${t.extra1.toFixed(2)}`;
+      document.getElementById("homeSumDelivery").textContent = t.deliveryFee === 0 ? "FREE" : `₹${t.deliveryFee.toFixed(2)}`;
       document.getElementById("homeCartPayable").textContent = `₹${t.payable.toFixed(2)}`;
     }
 
@@ -3009,11 +3054,18 @@
             const pack = getSelectedPackSize(item);
             const safeId = String(item.id).replace(/'/g, "\\'");
             const safePack = String(pack).replace(/'/g, "\\'");
+            const rate = getDiscountRate(item.type);
+            const netLine = (getNetPrice(item) * item.qty).toFixed(2);
+            const mrpLine = (item.mrp * item.qty).toFixed(2);
             return `
               <div class="cart-item">
                 <div>
-                  <strong>${item.name}</strong> <span class="pack-badge">${escapeAttr(pack)}</span><br />
-                  <small style="color:#64748b;">₹${getNetPrice(item).toFixed(2)} × ${item.qty}</small>
+                  <strong>${item.name}</strong> <span class="pack-badge">${escapeAttr(pack)}</span>
+                  <div class="home-cart-price-row">
+                    <strong>₹${netLine}</strong>
+                    ${rate > 0 ? `<span class="mrp-strike">₹${mrpLine}</span><span class="disc-tag">${Math.round(rate * 100)}% OFF</span>` : ""}
+                    <small style="color:#64748b;">× ${item.qty}</small>
+                  </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;">
                   <select class="pack-select" aria-label="Pack size for ${escapeAttr(item.name)}" onchange="changeCartItemPackSize(${idx}, this.value)">
