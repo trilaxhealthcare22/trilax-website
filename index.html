@@ -1384,53 +1384,141 @@
       text-align: center;
     }
 
-    /* ---------- JAN 1ST GRAND RIBBON-CUTTING CEREMONY & BALLOONS ---------- */
-    #ribbon-overlay {
+    /* ---------- JAN 1, 2027 08:00 IST LAUNCH COUNTDOWN & RIBBON OVERLAY ---------- */
+    #launch-overlay {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 3000;
-      background: linear-gradient(135deg, rgba(15,61,62,0.96), rgba(30,41,59,0.96));
+      background: linear-gradient(135deg, rgba(15,61,62,0.97), rgba(15,118,110,0.95));
       flex-direction: column;
       align-items: center;
       justify-content: center;
       color: #fff;
       text-align: center;
-      padding: 20px;
+      padding: 22px;
+      transition: opacity 0.45s ease;
     }
-    #ribbon-overlay.open { display: flex; }
-    .ribbon-bar {
+    #launch-overlay.open { display: flex; }
+    #launch-overlay.fade-out { opacity: 0; pointer-events: none; }
+    .launch-card {
+      max-width: 560px;
       width: 100%;
-      max-width: 680px;
-      height: 54px;
-      background: linear-gradient(90deg, #0d9488, #0f766e, #115e59);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(153,246,228,0.35);
+      border-radius: 18px;
+      padding: 28px 22px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 18px 48px rgba(0,0,0,0.28);
+    }
+    .launch-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #99f6e4;
+      background: rgba(15,61,62,0.55);
+      border: 1px solid rgba(153,246,228,0.35);
+      border-radius: 999px;
+      padding: 5px 14px;
+      margin-bottom: 10px;
+    }
+    .countdown-grid {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .countdown-box {
+      background: #ffffff;
+      color: #0f3d3e;
+      border-radius: 12px;
+      min-width: 82px;
+      padding: 12px 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    }
+    .countdown-num { font-size: 30px; font-weight: 900; line-height: 1; }
+    .countdown-lbl { font-size: 10px; font-weight: 800; color: #0d9488; margin-top: 4px; letter-spacing: 0.6px; }
+    .countdown-colon { font-size: 26px; font-weight: 900; color: #99f6e4; }
+    .launch-offer-box {
+      background: rgba(240,253,250,0.14);
+      border: 1px dashed #99f6e4;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f0fdfa;
+      margin-bottom: 16px;
+    }
+    .ribbon-stage {
       display: flex;
       align-items: center;
       justify-content: center;
+      width: 100%;
+      max-width: 640px;
+      margin: 20px auto;
+      position: relative;
+      overflow: hidden;
+    }
+    .ribbon-half {
+      flex: 1;
+      height: 52px;
+      background: linear-gradient(90deg, #0d9488, #0f766e);
       border-top: 2px solid #99f6e4;
       border-bottom: 2px solid #99f6e4;
-      margin: 22px 0;
-      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-weight: 800;
-      letter-spacing: 0.6px;
-      font-size: 14px;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
     }
+    .ribbon-half.left.cut { transform: translateX(-120%) rotate(-8deg); opacity: 0; }
+    .ribbon-half.right.cut { transform: translateX(120%) rotate(8deg); opacity: 0; }
     .ribbon-cut-btn {
       background: #e6f4f1;
       color: #0f3d3e;
       border: none;
-      padding: 13px 22px;
+      padding: 14px 24px;
       border-radius: 999px;
       font-size: 15px;
-      font-weight: 800;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      font-weight: 900;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
     }
+    .launch-wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .owner-preview-link {
+      position: fixed;
+      right: 16px;
+      bottom: 14px;
+      font-size: 11px;
+      color: rgba(240,253,250,0.72);
+      background: rgba(15,23,42,0.35);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px;
+      padding: 4px 10px;
+      z-index: 3005;
+    }
+    .owner-preview-link:hover { color: #fff; background: rgba(15,23,42,0.65); }
+
     #balloon-container {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 2500;
+      z-index: 2950;
       overflow: hidden;
     }
     .balloon {
@@ -1467,11 +1555,12 @@
       .footer-inner { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 768px) {
-      body { padding-bottom: 52px; }
-      .nav-row-1 { padding: 8px 10px; gap: 6px; }
+      body { padding-bottom: 58px; }
+      .nav-row-1 { padding: 8px 10px; gap: 6px; flex-wrap: wrap; }
       .brand img { width: 32px; height: 32px; }
-      .brand-text h1 { font-size: 16px; }
+      .brand-text h1 { font-size: 15.5px; }
       .brand-text span { font-size: 10.5px; }
+      .nav-badges { flex-wrap: wrap; justify-content: flex-end; }
       .badge-btn { padding: 5px 8px; font-size: 11px; gap: 3px; }
       .nav-row-2-inner { padding: 7px 10px 9px; gap: 6px; }
       .location-pill { padding: 4px 8px; font-size: 11px; }
@@ -1486,11 +1575,13 @@
       .cb-prefix { padding: 4px 5px; font-size: 10px; }
       .cb-submit { padding: 5px 8px; font-size: 10px; white-space: nowrap; }
       .cb-close { font-size: 16px; padding: 0 4px; }
-      .floating-actions { bottom: 52px; right: 10px; gap: 6px; }
+      .floating-actions { bottom: 56px; right: 10px; gap: 6px; }
       .scroll-toggle-btn { padding: 8px 10px; font-size: 11px; }
       .chat-fab { padding: 9px 13px; font-size: 12px; }
-      .chat-window { bottom: 96px; }
+      .chat-window { bottom: 102px; }
       .med-request-grid { grid-template-columns: 1fr; }
+      .countdown-box { min-width: 68px; padding: 10px 8px; }
+      .countdown-num { font-size: 24px; }
     }
     @media (max-width: 640px) {
       .stats-grid, .rsa-strip { grid-template-columns: 1fr; }
@@ -1516,15 +1607,56 @@
     <button type="button" class="stock-available-close" onclick="dismissAvailableBanner()" aria-label="Dismiss notification">×</button>
   </div>
 
-  <!-- Jan 1st Grand Ribbon-Cutting Curtain Overlay -->
-  <div id="ribbon-overlay">
-    <div style="font-size:13px;font-weight:700;letter-spacing:1.2px;color:#99f6e4;">HAPPY NEW YEAR • GRAND OPENING</div>
-    <h2 style="font-size:28px;font-weight:800;margin-top:6px;">TRILAX HEALTHCARE</h2>
-    <p style="font-size:13px;opacity:0.9;margin-top:4px;">Rajendra Nagar, Madhupatna, Cuttack • Your Family Medical Shop</p>
-    <div class="ribbon-bar">🎉 GRAND INAUGURATION CELEBRATION 🎉</div>
-    <button type="button" class="ribbon-cut-btn" onclick="cutRibbonAndCelebrate()">
-      ✂️ Tap to Cut Ribbon &amp; Inaugurate TRILAX HEALTHCARE
-    </button>
+  <!-- Jan 1, 2027 08:00 IST Grand Opening Countdown & Interactive Ribbon-Cutting Overlay -->
+  <div id="launch-overlay" role="dialog" aria-modal="true" aria-label="Trilax Healthcare Grand Opening">
+    <div class="launch-card">
+      <div class="launch-badge">🎉 NEW YEAR GRAND OPENING • CUTTACK</div>
+      <h2 style="font-size:28px;font-weight:900;line-height:1.15;">TRILAX HEALTHCARE</h2>
+      <p style="font-size:13px;opacity:0.92;margin-top:4px;">Rajendra Nagar, Madhupatna, Cuttack • Your Family Medical Shop</p>
+
+      <div class="launch-offer-box" style="margin-top:14px;">
+        ⚡ Launch Offer Preview: <strong>15% OFF on Medicines</strong> • <strong>10% OFF on Insulin</strong> • <strong>Extra 1% OFF on 1st Online Order</strong>
+      </div>
+
+      <!-- Before 8:00 AM IST Countdown View -->
+      <div id="countdownView">
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.8px;color:#99f6e4;">
+          LAUNCHING JAN 1, 2027 AT 8:00 AM IST
+        </div>
+        <div class="countdown-grid" aria-live="polite">
+          <div class="countdown-box">
+            <div class="countdown-num" id="cdHours">00</div>
+            <div class="countdown-lbl">HOURS</div>
+          </div>
+          <div class="countdown-colon">:</div>
+          <div class="countdown-box">
+            <div class="countdown-num" id="cdMinutes">00</div>
+            <div class="countdown-lbl">MINUTES</div>
+          </div>
+          <div class="countdown-colon">:</div>
+          <div class="countdown-box">
+            <div class="countdown-num" id="cdSeconds">00</div>
+            <div class="countdown-lbl">SECONDS</div>
+          </div>
+        </div>
+        <button type="button" class="launch-wa-btn" onclick="shareLaunchOnWhatsApp()">
+          📲 Share on WhatsApp
+        </button>
+      </div>
+
+      <!-- At / After 8:00 AM IST Ribbon-Cutting View -->
+      <div id="ribbonView" style="display:none;">
+        <div class="ribbon-stage" aria-hidden="true">
+          <div class="ribbon-half left" id="ribbonLeft">🎉 GRAND INAUGURATION</div>
+          <div class="ribbon-half right" id="ribbonRight">CUTTACK ONLINE 🎊</div>
+        </div>
+        <button type="button" class="ribbon-cut-btn" onclick="cutRibbonAndCelebrate()">
+          ✂️ Tap to Cut the Ribbon &amp; Inaugurate Trilax Healthcare Online!
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="owner-preview-link" onclick="enterOwnerPreview()">Owner Preview</button>
   </div>
 
   <!-- One-time Jan 1st Balloon & Confetti Layer (4s) -->
@@ -1535,7 +1667,7 @@
     <!-- Row 1: Brand on Left, Language + Customer Login/Profile + Cart on Right -->
     <div class="nav-row-1">
       <a href="#top" class="brand">
-        <img src="logo.png" alt="Trilax Healthcare Logo" onerror="this.style.display='none'" />
+        <img src="logo.png" alt="Trilax Healthcare Logo" decoding="async" onerror="this.style.display='none'" />
         <div class="brand-text">
           <h1>TRILAX HEALTHCARE</h1>
           <span data-i18n="tagline">Your family medical shop</span>
@@ -1575,8 +1707,8 @@
                 type="text"
                 id="medSearchInput"
                 placeholder="Search for Medicines and Health Products..."
-                oninput="handleMedicineSearch()"
-                onkeyup="handleMedicineSearch()"
+                oninput="scheduleMedicineSearch()"
+                onkeyup="scheduleMedicineSearch()"
                 onfocus="handleMedicineSearch()"
                 autocomplete="off"
                 aria-label="Search for Medicines and Health Products"
@@ -1800,7 +1932,7 @@
         <button class="install-app-btn" onclick="installAppPrompt()">📲 Install Trilax App</button>
         <a
           class="map-link-btn"
-          href="https://www.google.com/maps/search/?api=1&query=Rajendra+Nagar+Madhupatna+Cuttack+Odisha"
+          href="https://maps.google.com/?q=Rajendra+Nagar+Madhupatna+Cuttack+Odisha"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -1809,7 +1941,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      © 2026 Trilax Healthcare, Cuttack. All rights reserved.
+      © 2026–2027 Trilax Healthcare, Cuttack. All rights reserved.
     </div>
   </footer>
 
@@ -2221,6 +2353,8 @@
     const MED_REQUEST_STORAGE_KEY = "trilax_medicine_requests";
     const CUSTOMERS_STORAGE_KEY = "trilax_customers";
     const SESSION_PHONE_KEY = "trilax_logged_in_phone";
+    const RIBBON_CUT_KEY = "trilax_ribbon_cut_2027";
+    const LAUNCH_TARGET_IST_MS = Date.parse("2027-01-01T08:00:00+05:30");
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
     const NRX_ALLOW_REGEX = /\b(PREGABALIN|PREGALIN|MAXGALIN|GABAPENTIN|GABANTIN)\b/i;
@@ -2340,11 +2474,124 @@
     let isSubmittingOrder = false;
     window._lastOrderSavedTime = 0;
 
+    // 150ms debounced search timer
+    let searchDebounceTimer = null;
+    function scheduleMedicineSearch() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(handleMedicineSearch, 150);
+    }
+
     // 3-Language Dose Chart state
     let doseLang = "or";
     let doseTimes = { morning: false, afternoon: false, night: false };
     let doseFood = null;
     let doseChartItems = [];
+
+    // ---------- JAN 1, 2027 08:00 IST COUNTDOWN + RIBBON CUTTING ----------
+    let launchCountdownInterval = null;
+    let ownerPreviewBypass = false;
+
+    function pad2(n) { return String(Math.max(0, n)).padStart(2, "0"); }
+
+    function shareLaunchOnWhatsApp() {
+      const msg = `🎉 TRILAX HEALTHCARE Grand Opening — Jan 1, 2027 at 8:00 AM IST!\nFlat 15% OFF on Medicines + 10% OFF on Insulin + Extra 1% OFF on 1st Online Order.\nRajendra Nagar, Madhupatna, Cuttack • Ph: 7381987345\n${window.location.href}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    }
+
+    function enterOwnerPreview() {
+      ownerPreviewBypass = true;
+      const overlay = document.getElementById("launch-overlay");
+      if (overlay) {
+        overlay.classList.remove("open");
+        overlay.classList.remove("fade-out");
+      }
+    }
+
+    function updateLaunchOverlayState() {
+      const overlay = document.getElementById("launch-overlay");
+      if (!overlay) return;
+      if (ownerPreviewBypass) {
+        overlay.classList.remove("open");
+        return;
+      }
+
+      const now = Date.now();
+      const remaining = LAUNCH_TARGET_IST_MS - now;
+
+      if (remaining > 0) {
+        const totalSec = Math.floor(remaining / 1000);
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const hEl = document.getElementById("cdHours");
+        const mEl = document.getElementById("cdMinutes");
+        const sEl = document.getElementById("cdSeconds");
+        if (hEl) hEl.textContent = pad2(hrs);
+        if (mEl) mEl.textContent = pad2(mins);
+        if (sEl) sEl.textContent = pad2(secs);
+
+        document.getElementById("countdownView").style.display = "block";
+        document.getElementById("ribbonView").style.display = "none";
+        overlay.classList.add("open");
+        overlay.classList.remove("fade-out");
+        return;
+      }
+
+      // At or after 8:00 AM IST on Jan 1, 2027
+      if (localStorage.getItem(RIBBON_CUT_KEY) === "true") {
+        overlay.classList.remove("open");
+        return;
+      }
+
+      document.getElementById("countdownView").style.display = "none";
+      document.getElementById("ribbonView").style.display = "block";
+      overlay.classList.add("open");
+      overlay.classList.remove("fade-out");
+    }
+
+    function launchCelebration4s() {
+      const container = document.getElementById("balloon-container");
+      if (!container) return;
+      const colors = ["#99f6e4", "#0d9488", "#0f766e", "#93c5fd", "#2563eb", "#86efac", "#fde68a"];
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 24; i++) {
+        const b = document.createElement("div");
+        b.className = "balloon";
+        b.style.left = Math.random() * 94 + "%";
+        b.style.background = colors[i % colors.length];
+        frag.appendChild(b);
+      }
+      for (let j = 0; j < 40; j++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random() * 98 + "%";
+        c.style.background = colors[j % colors.length];
+        c.style.animationDelay = (Math.random() * 0.6) + "s";
+        frag.appendChild(c);
+      }
+      container.innerHTML = "";
+      container.appendChild(frag);
+      setTimeout(() => { container.innerHTML = ""; }, 4000);
+    }
+
+    function cutRibbonAndCelebrate() {
+      localStorage.setItem(RIBBON_CUT_KEY, "true");
+      const left = document.getElementById("ribbonLeft");
+      const right = document.getElementById("ribbonRight");
+      const overlay = document.getElementById("launch-overlay");
+      if (left) left.classList.add("cut");
+      if (right) right.classList.add("cut");
+      launchCelebration4s();
+      setTimeout(() => {
+        if (overlay) overlay.classList.add("fade-out");
+        setTimeout(() => {
+          if (overlay) {
+            overlay.classList.remove("open");
+            overlay.classList.remove("fade-out");
+          }
+        }, 450);
+      }, 650);
+    }
 
     // ---------- CUSTOMER LOGIN & 30-DAY BILL HISTORY HELPERS ----------
     function getOrderTimestampMs(order) {
@@ -3100,6 +3347,7 @@
 
     // ---------- DEDICATED UNIFIED MEDICINE SEARCH HANDLER ----------
     function handleMedicineSearch() {
+      clearTimeout(searchDebounceTimer);
       const inputEl = document.getElementById("medSearchInput");
       const resultsSection = document.getElementById("searchResultsSection");
       const dd = document.getElementById("searchDropdown");
@@ -3648,14 +3896,17 @@
         localStorage.setItem("trilax_points", String(loyaltyPoints));
         lastReceiptData = orderRecord;
 
-        // Send ONCE to Google Sheet backend
+        // Send ONCE to Google Sheet backend (non-blocking beacon/fetch with timeout)
         try {
-          await fetch(SHEET_SYNC_URL, {
+          const ctrl = new AbortController();
+          const tId = setTimeout(() => ctrl.abort(), 6000);
+          fetch(SHEET_SYNC_URL, {
             method: "POST",
             mode: "no-cors",
             headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify(orderRecord)
-          });
+            body: JSON.stringify(orderRecord),
+            signal: ctrl.signal
+          }).finally(() => clearTimeout(tId)).catch(() => {});
         } catch (err) {
           console.warn("Order sync notice:", err);
         }
@@ -3751,7 +4002,7 @@
       const r = lastReceiptData;
       const totalVal = Number(r.total ?? r.totalAmount ?? r.grandTotal ?? r.payable ?? r.payableTotal ?? 0);
       const msg = `TRILAX HEALTHCARE RECEIPT\nOrder #${r.orderId}\nCustomer: ${r.customerName}\nItems: ${r.items}\nSlot: ${r.deliverySlot}\nPayment: ${r.paymentMode}\nTotal: ₹${totalVal.toFixed(2)}\nPh: 7381987345`;
-      window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank");
+      window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
       receiptAutoCloseTimer = setTimeout(() => {
         closeModal("receiptModal");
       }, 5000);
@@ -3775,7 +4026,7 @@
       if (!lastAptData) return;
       const a = lastAptData;
       const msg = `Appointment Token: ${a.token}\nDoctor: Dr. Soumya Ranjan Das (ENT)\nPatient: ${a.name}\nPhone: ${a.phone}\nSlot: ${a.slot}`;
-      window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank");
+      window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
 
     // ---------- TRACK ORDER & 1-CLICK REORDER ----------
@@ -3959,7 +4210,7 @@
       const header = DOSE_LABELS[doseLang].header;
       const lines = doseChartItems.map((d, i) => `${i + 1}. ${d.med} — ${d.summary}`).join("\n");
       const msg = `${header}\n\n${lines}\n\n📞 TRILAX HEALTHCARE, Cuttack: 7381987345\n⚠️ Always take medicines strictly as prescribed by your doctor.`;
-      window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank");
+      window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
 
     function sendChat(preset) {
@@ -4043,7 +4294,7 @@
       const phone = document.getElementById("callbackPhone").value.trim();
       if (!/^\d{10}$/.test(phone)) { alert("Please enter a valid 10-digit mobile number."); return; }
       const msg = `Hi Trilax Healthcare, please call me back on +91 ${phone} to order medicines.`;
-      window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank");
+      window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
 
     function toggleLanguage() {
@@ -4070,48 +4321,14 @@
       document.getElementById(id).classList.remove("open");
     }
 
-    // ---------- JANUARY 1ST GRAND RIBBON-CUTTING CEREMONY + 4s BALLOONS & CONFETTI ----------
-    function launchCelebration4s() {
-      const container = document.getElementById("balloon-container");
-      const colors = ["#99f6e4", "#0d9488", "#0f766e", "#93c5fd", "#2563eb", "#86efac", "#fde68a"];
-      for (let i = 0; i < 24; i++) {
-        const b = document.createElement("div");
-        b.className = "balloon";
-        b.style.left = Math.random() * 94 + "%";
-        b.style.background = colors[i % colors.length];
-        container.appendChild(b);
-      }
-      for (let j = 0; j < 40; j++) {
-        const c = document.createElement("div");
-        c.className = "confetti";
-        c.style.left = Math.random() * 98 + "%";
-        c.style.background = colors[j % colors.length];
-        c.style.animationDelay = (Math.random() * 0.6) + "s";
-        container.appendChild(c);
-      }
-      setTimeout(() => { container.innerHTML = ""; }, 4000);
-    }
-
-    function cutRibbonAndCelebrate() {
-      document.getElementById("ribbon-overlay").classList.remove("open");
-      launchCelebration4s();
-    }
-
-    (function checkJan1Ceremony() {
-      const today = new Date();
-      const key = `trilax_jan1_ribbon_${today.getFullYear()}`;
-      if (today.getMonth() === 0 && today.getDate() === 1 && !localStorage.getItem(key)) {
-        localStorage.setItem(key, "shown");
-        document.getElementById("ribbon-overlay").classList.add("open");
-      }
-    })();
-
     // Init
     purgeExpiredCustomerBills();
     updateCustomerHeaderUI();
     checkAvailableMedicineRequests();
     updateStoreStatus();
     setInterval(updateStoreStatus, 60000);
+    updateLaunchOverlayState();
+    launchCountdownInterval = setInterval(updateLaunchOverlayState, 1000);
     updateCartBadge();
     renderHomeCartCard();
     renderCart();
