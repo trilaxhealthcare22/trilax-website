@@ -183,7 +183,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
-      max-height: 360px;
+      max-height: 400px;
       overflow-y: auto;
       z-index: 980;
     }
@@ -222,6 +222,26 @@
       font-weight: 700;
     }
     .dd-empty { padding: 14px; text-align: center; font-size: 12px; color: #374151; }
+    .dd-stock-alert-bar {
+      padding: 10px 12px;
+      background: #ecfdf5;
+      border-top: 1px solid #a7f3d0;
+      text-align: center;
+    }
+    .stock-alert-btn {
+      background: #065f46;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .stock-alert-btn:hover { background: #047857; }
     .offer-pill {
       background: #fff7ed;
       color: var(--primary-dark);
@@ -323,7 +343,13 @@
       border-radius: 6px;
       width: fit-content;
     }
-    .doctor-card h3 { font-size: 19px; font-weight: 800; color: #0f172a; }
+    .doctor-card h3.doctor-name-emerald {
+      color: #065f46 !important;
+      font-size: 1.4rem !important;
+      font-weight: 800 !important;
+      margin-top: 6px;
+      line-height: 1.25;
+    }
     .doc-qual { font-size: 12px; color: var(--muted); font-weight: 600; }
     .doc-info {
       background: #f9fafb;
@@ -450,6 +476,10 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 12px;
+      margin-bottom: 14px;
+    }
+    .catalog-stock-alert-wrap {
+      text-align: center;
       margin-bottom: 28px;
     }
     .med-card {
@@ -1130,6 +1160,56 @@
       .footer-inner { grid-template-columns: repeat(2, 1fr); }
       .checkout-grid { grid-template-columns: 1fr; }
     }
+    @media (max-width: 768px) {
+      body { padding-bottom: 52px; }
+      .nav-row-1 {
+        padding: 8px 10px;
+        gap: 8px;
+        flex-wrap: nowrap;
+      }
+      .brand img { width: 32px; height: 32px; }
+      .brand-text h1 { font-size: 14px; }
+      .brand-text span { display: none; }
+      .nav-badges {
+        flex-wrap: nowrap;
+        gap: 4px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .nav-badges::-webkit-scrollbar { display: none; }
+      .badge-btn {
+        padding: 4px 7px;
+        font-size: 10px;
+        gap: 3px;
+        flex: 0 0 auto;
+      }
+      .callback-strip {
+        padding: 6px 8px;
+      }
+      .callback-inner {
+        gap: 6px;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        font-size: 11px;
+      }
+      .callback-inner > span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 115px;
+      }
+      .cb-input-group input {
+        width: 82px;
+        padding: 4px 6px;
+        font-size: 11px;
+      }
+      .cb-prefix { padding: 4px 5px; font-size: 10px; }
+      .cb-submit { padding: 5px 8px; font-size: 10px; white-space: nowrap; }
+      .cb-close { font-size: 16px; padding: 0 4px; }
+      .chat-fab { bottom: 52px; padding: 9px 13px; font-size: 12px; }
+      .chat-window { bottom: 96px; }
+    }
     @media (max-width: 640px) {
       .nav-links { display: none; }
       .stats-grid, .rsa-strip { grid-template-columns: 1fr; }
@@ -1259,7 +1339,7 @@
       <aside class="doctor-card" id="doctor">
         <div>
           <span class="doc-badge">IN-CLINIC ENT SPECIALIST</span>
-          <h3>Dr. Soumya Ranjan Das</h3>
+          <h3 class="doctor-name-emerald">Dr. Soumya Ranjan Das</h3>
           <p class="doc-qual">ENT Specialist | Prof &amp; HOD, IMS &amp; SUM Hospital</p>
           <div class="doc-info">
             <strong>Clinic Timings:</strong><br />
@@ -1326,6 +1406,11 @@
         <span style="font-size:12px;color:var(--muted);">Medicines 15% OFF • Insulin 10% OFF • Extra 1% on 1st Online Order</span>
       </div>
       <div class="medicine-grid" id="medicineGrid"></div>
+      <div class="catalog-stock-alert-wrap">
+        <button type="button" class="stock-alert-btn" onclick="openStockAlertModal()">
+          🔔 Can't find a medicine or Out of Stock? Request Stock Alert
+        </button>
+      </div>
     </section>
 
     <!-- 3-Column Trust Stats Card -->
@@ -1415,9 +1500,9 @@
         <button class="install-app-btn" onclick="installAppPrompt()">📲 Install Trilax App</button>
         <a
           class="map-link-btn"
-          href="https://www.google.com/maps/search/?api=1&query=Trilax+Healthcare+Rajendra+Nagar+Madhupatna+Cuttack"
+          href="https://www.google.com/maps/search/?api=1&query=Trilax+Healthcare+Rajendra+Nagar+Madhupatna+Cuttack+Odisha+753010"
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
         >
           📍 Google Map Directions
         </a>
@@ -1438,6 +1523,32 @@
       </div>
       <button class="cb-submit" onclick="requestCallback()">Get a Call to Order Medicines</button>
       <button class="cb-close" onclick="document.getElementById('callbackStrip').style.display='none'" aria-label="Close callback strip">×</button>
+    </div>
+  </div>
+
+  <!-- ========== REQUEST STOCK ALERT POP-UP MODAL ========== -->
+  <div class="modal-overlay" id="stockAlertModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🔔 Request Stock Alert</h3>
+        <button type="button" onclick="closeModal('stockAlertModal')" style="border:none;background:none;font-size:20px;">×</button>
+      </div>
+      <div id="stockAlertFormWrap">
+        <div class="form-field">
+          <label>Medicine Name *</label>
+          <input type="text" id="stockAlertMedName" placeholder="Enter medicine name" />
+        </div>
+        <div class="form-field">
+          <label>Customer Mobile Number *</label>
+          <input type="tel" id="stockAlertPhone" maxlength="10" placeholder="10-digit mobile number" />
+        </div>
+        <button type="button" class="btn-whatsapp" style="width:100%;" onclick="submitStockAlertRequest()">
+          📲 Submit Request &amp; Send WhatsApp Alert
+        </button>
+      </div>
+      <div id="stockAlertConfirmation" style="display:none;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:14px;font-size:13px;font-weight:700;line-height:1.5;">
+        ✅ Request Saved! We will send a direct WhatsApp message to your number as soon as this medicine arrives in stock at TRILAX HEALTHCARE.
+      </div>
     </div>
   </div>
 
@@ -1634,7 +1745,7 @@
       </div>
       <div id="aptFormWrap">
         <p style="font-size:13px;margin-bottom:10px;color:#374151;">
-          <strong style="color:#065f46;font-size:15px;">Dr. Soumya Ranjan Das</strong><br />
+          <strong style="color:#065f46;font-size:1.4rem;font-weight:800;">Dr. Soumya Ranjan Das</strong><br />
           ENT Specialist | Prof &amp; HOD, IMS &amp; SUM Hospital<br />
           Timings: Everyday 7:30–8:30 PM | Sun 8:30–11:30 AM
         </p>
@@ -1989,10 +2100,64 @@
     }
     setInterval(() => goToSlide(slideIndex + 1), 5000);
 
-    // ---------- REQUEST OUT-OF-STOCK / UNLISTED MEDICINE ----------
+    // ---------- SEARCH PRIORITY HELPER (STARTS WITH FIRST, THEN CONTAINS) ----------
+    function prioritizeByQuery(items, ql) {
+      if (!ql) return items;
+      const starts = [];
+      const contains = [];
+      for (const m of items) {
+        if (String(m.name || "").toLowerCase().startsWith(ql)) {
+          starts.push(m);
+        } else {
+          contains.push(m);
+        }
+      }
+      return [...starts, ...contains];
+    }
+
+    // ---------- REQUEST STOCK ALERT MODAL (NO "24 Hrs") ----------
+    function openStockAlertModal(prefillName) {
+      const inputVal = typeof prefillName === "string"
+        ? prefillName.trim()
+        : (document.getElementById("medSearchInput").value || "").trim();
+      document.getElementById("stockAlertMedName").value = inputVal;
+      document.getElementById("stockAlertPhone").value = "";
+      document.getElementById("stockAlertFormWrap").style.display = "block";
+      document.getElementById("stockAlertConfirmation").style.display = "none";
+      openModal("stockAlertModal");
+    }
+
+    function submitStockAlertRequest() {
+      const medName = document.getElementById("stockAlertMedName").value.trim();
+      const phone = document.getElementById("stockAlertPhone").value.trim();
+      if (!medName || !/^\d{10}$/.test(phone)) {
+        alert("Please enter the medicine name and a valid 10-digit customer mobile number.");
+        return;
+      }
+
+      const requests = JSON.parse(localStorage.getItem("trilax_stock_alerts") || "[]");
+      const entry = { medicine: medName, phone, timestamp: new Date().toISOString() };
+      requests.unshift(entry);
+      localStorage.setItem("trilax_stock_alerts", JSON.stringify(requests.slice(0, 100)));
+
+      try {
+        fetch(SHEET_SYNC_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "stock_alert", ...entry })
+        });
+      } catch (_) {}
+
+      const msg = `Stock Alert Request — Medicine: ${medName}, Customer Mobile: ${phone} (TRILAX HEALTHCARE)`;
+      window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+
+      document.getElementById("stockAlertFormWrap").style.display = "none";
+      document.getElementById("stockAlertConfirmation").style.display = "block";
+    }
+
     function requestMedicineWhatsApp(medName) {
-      const msg = `Hi Trilax Healthcare, please arrange this medicine (Available in 24 Hrs): ${medName}`;
-      window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank");
+      openStockAlertModal(medName);
     }
 
     // ---------- SEARCH & INSTANT FLOATING DROPDOWN ----------
@@ -2016,19 +2181,25 @@
       }
 
       const ql = q.toLowerCase();
-      const matches = MEDICINES.filter(m =>
+      const rawMatches = MEDICINES.filter(m =>
         !isBlockedNRx(`${m.name} ${m.comp}`) &&
         `${m.name} ${m.comp} ${m.barcode || ""}`.toLowerCase().includes(ql)
-      ).slice(0, 12);
+      );
+      const matches = prioritizeByQuery(rawMatches, ql).slice(0, 12);
+
+      const alertBarHtml = `
+        <div class="dd-stock-alert-bar">
+          <button type="button" class="stock-alert-btn" style="width:100%;" onclick="openStockAlertModal('${q.replace(/'/g, "\\'")}')">
+            🔔 Can't find a medicine or Out of Stock? Request Stock Alert
+          </button>
+        </div>`;
 
       if (!matches.length) {
         dd.innerHTML = `
           <div class="dd-empty">
             <p style="margin-bottom:8px;">No matching medicine found for "<strong>${q}</strong>".</p>
-            <button type="button" class="dd-req" onclick="requestMedicineWhatsApp('${q.replace(/'/g, "\\'")}')">
-              📲 Request Medicine (Available in 24 Hrs)
-            </button>
-          </div>`;
+          </div>
+          ${alertBarHtml}`;
       } else {
         dd.innerHTML = matches.map(m => {
           const rate = getDiscountRate(m.type);
@@ -2046,12 +2217,12 @@
                   ${rate > 0 ? `<span class="mrp-strike">₹${m.mrp.toFixed(2)}</span>` : ""}
                 </div>
                 ${oos
-                  ? `<button type="button" class="dd-req" onclick="requestMedicineWhatsApp('${m.name.replace(/'/g, "\\'")}')">📲 Request (24 Hrs)</button>`
+                  ? `<button type="button" class="dd-req" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">🔔 Stock Alert</button>`
                   : `<button type="button" class="dd-add" onclick="addToCart('${String(m.id).replace(/'/g, "\\'")}')">Add</button>`
                 }
               </div>
             </div>`;
-        }).join("");
+        }).join("") + alertBarHtml;
       }
       dd.classList.add("open");
     }
@@ -2103,14 +2274,15 @@
         return matchesQuery && matchesCat;
       });
 
-      const capped = ql || currentCategory !== "All" ? filtered.slice(0, 120) : filtered.slice(0, 48);
+      const ordered = prioritizeByQuery(filtered, ql);
+      const capped = ql || currentCategory !== "All" ? ordered.slice(0, 120) : ordered.slice(0, 48);
       document.getElementById("resultCount").textContent = filtered.length.toLocaleString();
       if (!capped.length) {
         grid.innerHTML = `
           <div style="grid-column:1/-1;color:#374151;padding:20px;background:#fff;border-radius:10px;text-align:center;border:1px solid var(--border);">
             <p style="margin-bottom:10px;">No matching medicine found${q ? ` for "<strong>${q}</strong>"` : ""}.</p>
-            <button type="button" class="btn-whatsapp" onclick="requestMedicineWhatsApp('${(q || currentCategory).replace(/'/g, "\\'")}')">
-              📲 Request Medicine (Available in 24 Hrs)
+            <button type="button" class="stock-alert-btn" onclick="openStockAlertModal('${(q || currentCategory).replace(/'/g, "\\'")}')">
+              🔔 Can't find a medicine or Out of Stock? Request Stock Alert
             </button>
           </div>`;
         return;
@@ -2137,7 +2309,7 @@
                 ${discHtml}
               </div>
               ${oos
-                ? `<button type="button" class="btn-whatsapp" style="width:100%;font-size:12px;" onclick="requestMedicineWhatsApp('${m.name.replace(/'/g, "\\'")}')">📲 Request Medicine (24 Hrs)</button>`
+                ? `<button type="button" class="stock-alert-btn" style="width:100%;font-size:11px;padding:7px 8px;" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">🔔 Request Stock Alert</button>`
                 : `<button type="button" class="add-btn" onclick="addToCart('${String(m.id).replace(/'/g, "\\'")}')">+ Add to Cart</button>`
               }
             </div>
@@ -2640,14 +2812,14 @@
                 <span style="font-size:11px;color:#4b5563;">MRP: ₹${m.mrp.toFixed(2)} • Price: <strong>₹${net.toFixed(2)}</strong>${rate > 0 ? ` (${Math.round(rate * 100)}% OFF)` : ""}</span><br/>
                 <span style="font-size:11px;font-weight:700;color:${oos ? "#dc2626" : "#16a34a"};">${oos ? "Out of Stock" : "In Stock"}</span><br/>
                 ${oos
-                  ? `<button type="button" class="chat-wa-btn" onclick="requestMedicineWhatsApp('${m.name.replace(/'/g, "\\'")}')">📲 Request Medicine</button>`
+                  ? `<button type="button" class="chat-wa-btn" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">🔔 Request Stock Alert</button>`
                   : `<button type="button" class="chat-mini-btn" onclick="addToCart('${String(m.id).replace(/'/g, "\\'")}')">+ Add to Cart</button>`
                 }
               </div>`;
           }).join("");
         } else {
-          replyHtml = `I couldn't find an exact match for "<strong>${text}</strong>". You can ask our pharmacist directly for instant help!<br/>
-            <button type="button" class="chat-wa-btn" onclick="window.open('https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent("Hi Trilax Healthcare, I have a question: " + text)}','_blank')">📲 Ask Pharmacist on WhatsApp</button>`;
+          replyHtml = `I couldn't find an exact match for "<strong>${text}</strong>". You can request a stock alert or ask our pharmacist directly!<br/>
+            <button type="button" class="chat-wa-btn" onclick="openStockAlertModal('${text.replace(/'/g, "\\'")}')">🔔 Request Stock Alert</button>`;
         }
       }
 
