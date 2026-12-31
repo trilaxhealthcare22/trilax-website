@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#065f46" />
+  <meta name="theme-color" content="#0f766e" />
   <title>TRILAX HEALTHCARE — Your Family Medical Shop | Cuttack</title>
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <style>
     :root {
-      --primary: #ea580c;
-      --primary-dark: #c2410c;
-      --teal: #0f766e;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --teal: #0d9488;
       --teal-light: #f0fdfa;
-      --emerald: #065f46;
-      --bg: #f5f7fa;
+      --emerald: #0f3d3e;
+      --bg: #f8fafc;
       --surface: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --green: #16a34a;
-      --red: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #15803d;
+      --red: #b91c1c;
       --radius: 12px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -39,8 +39,9 @@
     /* ---------- AVAILABLE MEDICINE BANNER ---------- */
     .stock-available-banner {
       display: none;
-      background: #065f46;
-      color: #ecfdf5;
+      background: #e6f4f1;
+      color: #0f3d3e;
+      border-bottom: 1px solid #99f6e4;
       padding: 9px 16px;
       font-size: 13px;
       font-weight: 700;
@@ -53,7 +54,7 @@
     }
     .stock-available-banner.visible { display: flex; }
     .stock-available-close {
-      background: rgba(255,255,255,0.16);
+      background: #0d9488;
       border: none;
       color: #fff;
       border-radius: 6px;
@@ -69,7 +70,7 @@
       z-index: 900;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .nav-row-1 {
       max-width: 1280px;
@@ -92,21 +93,21 @@
       height: 42px;
       border-radius: 8px;
       object-fit: contain;
-      background: #ecfdf5;
+      background: #f0fdfa;
       padding: 2px;
       flex-shrink: 0;
     }
     .brand-text h1 {
       font-size: 22px;
       font-weight: 900;
-      color: #044e3a;
+      color: #0f3d3e;
       letter-spacing: 0.4px;
       line-height: 1.08;
       white-space: nowrap;
     }
     .brand-text span {
       font-size: 12.5px;
-      color: #0f766e;
+      color: #0d9488;
       font-weight: 700;
       display: block;
       margin-top: 2px;
@@ -120,8 +121,8 @@
     }
     .badge-btn {
       border: 1px solid var(--border);
-      background: #f9fafb;
-      color: #111827;
+      background: #f8fafc;
+      color: #1e293b;
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 12px;
@@ -171,12 +172,12 @@
       gap: 12px;
       font-size: 12px;
       font-weight: 700;
-      color: #374151;
+      color: #334155;
       white-space: nowrap;
       flex-shrink: 0;
       margin-left: 4px;
     }
-    .sub-nav-links a:hover { color: var(--emerald); }
+    .sub-nav-links a:hover { color: var(--primary); }
     .search-offer-row {
       display: flex;
       align-items: center;
@@ -187,13 +188,13 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: #f3f4f6;
+      background: #f1f5f9;
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 12px;
       font-weight: 700;
-      color: #1f2937;
+      color: #334155;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -205,8 +206,8 @@
     .search-wrap {
       display: flex;
       align-items: center;
-      background: #f9fafb;
-      border: 1.5px solid #d1d5db;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
       border-radius: 8px;
       overflow: hidden;
     }
@@ -240,7 +241,7 @@
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 10px;
-      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
       max-height: 460px;
       overflow-y: auto;
       z-index: 980;
@@ -256,7 +257,7 @@
       font-size: 12px;
     }
     .dd-item:last-child { border-bottom: none; }
-    .dd-info h4 { font-size: 13px; font-weight: 700; color: #111827; }
+    .dd-info h4 { font-size: 13px; font-weight: 700; color: #0f172a; }
     .dd-info p { font-size: 11px; color: var(--muted); }
     .dd-price { text-align: right; white-space: nowrap; }
     .dd-add {
@@ -271,7 +272,7 @@
     }
     .dd-req {
       margin-top: 4px;
-      background: #16a34a;
+      background: #0d9488;
       color: #fff;
       border: none;
       border-radius: 5px;
@@ -279,15 +280,15 @@
       font-size: 11px;
       font-weight: 700;
     }
-    .dd-empty { padding: 14px; text-align: center; font-size: 12px; color: #374151; }
+    .dd-empty { padding: 14px; text-align: center; font-size: 12px; color: #334155; }
     .dd-stock-alert-bar {
       padding: 10px 12px;
-      background: #ecfdf5;
-      border-top: 1px solid #a7f3d0;
+      background: #f0fdfa;
+      border-top: 1px solid #99f6e4;
       text-align: center;
     }
     .stock-alert-btn {
-      background: #065f46;
+      background: #0f766e;
       color: #fff;
       border: none;
       border-radius: 8px;
@@ -299,11 +300,11 @@
       justify-content: center;
       gap: 6px;
     }
-    .stock-alert-btn:hover { background: #047857; }
+    .stock-alert-btn:hover { background: #115e59; }
     .offer-pill {
-      background: #fff7ed;
-      color: var(--primary-dark);
-      border: 1px solid #fed7aa;
+      background: #f0fdfa;
+      color: #0f3d3e;
+      border: 1px solid #99f6e4;
       border-radius: 8px;
       padding: 8px 12px;
       font-size: 12px;
@@ -314,29 +315,28 @@
     /* ---------- CAN'T FIND MEDICINE INLINE REQUEST CARD ---------- */
     .med-request-card {
       background: #f0fdf4;
-      border: 2px solid #16a34a;
+      border: 1.5px solid #86efac;
       border-radius: 12px;
       padding: 20px;
       margin: 14px 0 22px;
       text-align: left;
-      box-shadow: 0 6px 20px rgba(22, 163, 74, 0.12);
+      box-shadow: 0 6px 20px rgba(15, 118, 110, 0.08);
     }
     .search-dropdown .med-request-card {
       margin: 10px 12px 12px;
       box-shadow: none;
-      border-width: 1.5px;
       padding: 14px;
     }
     .med-request-card h3,
     .med-request-card h4 {
       font-size: 18px;
       font-weight: 800;
-      color: #065f46;
+      color: #0f3d3e;
       margin-bottom: 4px;
     }
     .med-request-card p {
       font-size: 13px;
-      color: #374151;
+      color: #334155;
       margin-bottom: 12px;
     }
     .med-request-grid {
@@ -347,7 +347,7 @@
     .med-request-grid .full-span { grid-column: 1 / -1; }
     .med-request-success {
       background: #dcfce7;
-      border: 1.5px solid #16a34a;
+      border: 1.5px solid #86efac;
       color: #14532d;
       border-radius: 10px;
       padding: 14px 16px;
@@ -390,23 +390,61 @@
       overflow: hidden;
       min-height: 270px;
       box-shadow: var(--shadow);
+      border: 1px solid var(--border);
     }
     .slide {
       display: none;
       height: 100%;
       min-height: 270px;
       padding: 26px;
-      color: #fff;
       flex-direction: column;
       justify-content: center;
       gap: 10px;
     }
     .slide.active { display: flex; animation: fadeIn 0.35s ease; }
-    .slide-1 { background: linear-gradient(120deg, #065f46, #0f766e); }
-    .slide-2 { background: linear-gradient(120deg, #0f172a, #1e3a8a); }
-    .slide-3 { background: linear-gradient(120deg, #9a3412, #ea580c); }
+    .slide-1 {
+      background: linear-gradient(135deg, #e6f4f1 0%, #d1fae5 100%);
+      color: #0f3d3e;
+    }
+    .slide-1 .slide-tag {
+      background: rgba(15, 61, 62, 0.08);
+      color: #0f3d3e;
+    }
+    .slide-1 .slide-cta {
+      background: #0d9488;
+      color: #ffffff;
+    }
+    .slide-1 .slide-cta:hover { background: #0f766e; }
+
+    .slide-2 {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      color: #1e3a8a;
+    }
+    .slide-2 .slide-tag {
+      background: rgba(30, 58, 138, 0.09);
+      color: #1e3a8a;
+    }
+    .slide-2 .slide-cta {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .slide-2 .slide-cta:hover { background: #1d4ed8; }
+
+    .slide-3 {
+      background: #f0fdfa;
+      color: #115e59;
+    }
+    .slide-3 .slide-tag {
+      background: rgba(17, 94, 89, 0.09);
+      color: #115e59;
+    }
+    .slide-3 .slide-cta {
+      background: #0f766e;
+      color: #ffffff;
+    }
+    .slide-3 .slide-cta:hover { background: #115e59; }
+
     .slide-tag {
-      background: rgba(255, 255, 255, 0.18);
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 11px;
@@ -414,12 +452,9 @@
       width: fit-content;
     }
     .slide h2 { font-size: 25px; font-weight: 800; line-height: 1.2; max-width: 560px; }
-    .slide .insulin-subline { font-size: 14px; font-weight: 600; color: #dcfce7; max-width: 540px; line-height: 1.45; }
-    .slide p { font-size: 13px; opacity: 0.94; max-width: 540px; line-height: 1.5; }
+    .slide p { font-size: 13px; opacity: 0.92; max-width: 540px; line-height: 1.5; }
     .slide-cta {
       margin-top: 4px;
-      background: #fff;
-      color: #0f172a;
       border: none;
       border-radius: 8px;
       padding: 9px 16px;
@@ -439,9 +474,9 @@
       height: 9px;
       border-radius: 50%;
       border: none;
-      background: rgba(255, 255, 255, 0.45);
+      background: rgba(15, 61, 62, 0.25);
     }
-    .slider-dots button.active { width: 22px; border-radius: 999px; background: #fff; }
+    .slider-dots button.active { width: 22px; border-radius: 999px; background: #0f766e; }
 
     /* ---------- DOCTOR CARD (INSIDE LEFT COLUMN UNDER HERO SLIDER) ---------- */
     .doctor-card {
@@ -468,7 +503,7 @@
       display: inline-block;
     }
     .doctor-card h3.doctor-name-emerald {
-      color: #065f46 !important;
+      color: #0f3d3e !important;
       font-size: 1.25rem !important;
       font-weight: 800 !important;
       margin-top: 5px;
@@ -482,18 +517,18 @@
       align-items: center;
     }
     .doc-info {
-      background: #f9fafb;
+      background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 7px 10px;
       font-size: 11.5px;
       line-height: 1.4;
-      color: #374151;
+      color: #334155;
     }
     .free-checkup-note {
-      background: #ecfdf5;
+      background: #f0fdfa;
       color: var(--emerald);
-      border: 1px solid #a7f3d0;
+      border: 1px solid #99f6e4;
       border-radius: 8px;
       padding: 7px 10px;
       font-size: 11.5px;
@@ -503,7 +538,7 @@
     /* ---------- COMPACT HERO SIDE CART BOX (NO CROSS BUTTON, +/- ONLY) ---------- */
     .hero-cart-panel {
       background: var(--surface);
-      border: 1.5px solid #a7f3d0;
+      border: 1.5px solid #99f6e4;
       border-radius: var(--radius);
       padding: 16px 18px;
       box-shadow: var(--shadow);
@@ -536,7 +571,7 @@
       padding-right: 2px;
     }
     .home-cart-item {
-      background: #f9fafb;
+      background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 7px 10px;
@@ -561,7 +596,7 @@
       color: #0f172a;
     }
     .proceed-checkout-btn {
-      background: #16a34a;
+      background: #0d9488;
       color: #fff;
       border: none;
       border-radius: 8px;
@@ -569,7 +604,7 @@
       font-size: 13px;
       font-weight: 800;
     }
-    .proceed-checkout-btn:hover { background: #15803d; }
+    .proceed-checkout-btn:hover { background: #0f766e; }
 
     .btn-primary {
       background: var(--primary);
@@ -600,7 +635,7 @@
       font-weight: 700;
     }
     .btn-whatsapp {
-      background: #16a34a;
+      background: #0d9488;
       color: #fff;
       border: none;
       border-radius: 8px;
@@ -608,9 +643,9 @@
       font-size: 13px;
       font-weight: 800;
     }
-    .btn-whatsapp:hover { background: #15803d; }
+    .btn-whatsapp:hover { background: #0f766e; }
     .btn-download {
-      background: #0f172a;
+      background: #1e293b;
       color: #fff;
       border: none;
       border-radius: 8px;
@@ -650,7 +685,7 @@
       background: var(--teal-light);
     }
     .cat-icon { font-size: 24px; display: block; margin-bottom: 6px; }
-    .cat-card h4 { font-size: 12px; font-weight: 700; color: #1f2937; }
+    .cat-card h4 { font-size: 12px; font-weight: 700; color: #1e293b; }
 
     /* ---------- LIVE MEDICINE CATALOG (HIDDEN BY DEFAULT) ---------- */
     #medicines { display: none; }
@@ -664,9 +699,9 @@
       margin-bottom: 12px;
     }
     .close-cat-btn {
-      background: #fee2e2;
+      background: #fef2f2;
       color: #991b1b;
-      border: 1px solid #fca5a5;
+      border: 1px solid #fecaca;
       border-radius: 8px;
       padding: 6px 12px;
       font-size: 12px;
@@ -679,8 +714,8 @@
       font-weight: 800;
       padding: 3px 8px;
       border-radius: 999px;
-      background: #e5e7eb;
-      color: #374151;
+      background: #e2e8f0;
+      color: #334155;
     }
     .sync-status.live { background: #dcfce7; color: #166534; }
     .sync-status.fallback { background: #fef3c7; color: #92400e; }
@@ -710,15 +745,15 @@
       text-transform: uppercase;
       padding: 2px 6px;
       border-radius: 4px;
-      background: #f3f4f6;
-      color: #4b5563;
+      background: #f1f5f9;
+      color: #475569;
       width: fit-content;
       margin-bottom: 6px;
     }
     .med-cat-badge.rx { background: #e0f2fe; color: #0369a1; }
     .med-cat-badge.insulin { background: #fef3c7; color: #b45309; }
-    .med-cat-badge.otc { background: #f3f4f6; color: #374151; }
-    .med-card h3 { font-size: 14px; font-weight: 700; color: #111827; margin-bottom: 4px; }
+    .med-cat-badge.otc { background: #f1f5f9; color: #334155; }
+    .med-card h3 { font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
     .med-comp { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
     .price-row {
       display: flex;
@@ -728,7 +763,7 @@
       flex-wrap: wrap;
     }
     .final-price { font-size: 16px; font-weight: 800; color: #0f172a; }
-    .mrp-strike { font-size: 12px; color: #9ca3af; text-decoration: line-through; }
+    .mrp-strike { font-size: 12px; color: #94a3b8; text-decoration: line-through; }
     .disc-tag { font-size: 11px; font-weight: 700; color: var(--green); }
     .oos-tag { font-size: 11px; font-weight: 700; color: var(--red); background: #fee2e2; padding: 2px 6px; border-radius: 4px; margin-bottom: 6px; width: fit-content; }
     .add-btn {
@@ -775,7 +810,7 @@
       color: var(--teal);
       margin-bottom: 4px;
     }
-    .stat-label { font-size: 13px; color: #4b5563; font-weight: 600; }
+    .stat-label { font-size: 13px; color: #475569; font-weight: 600; }
 
     .rsa-strip {
       display: grid;
@@ -799,10 +834,10 @@
 
     /* ---------- 4-COLUMN PROFESSIONAL FOOTER ---------- */
     .site-footer {
-      background: #fffdf9;
+      background: #ffffff;
       border-top: 1px solid var(--border);
       padding: 36px 16px 24px;
-      color: #374151;
+      color: #334155;
     }
     .footer-inner {
       max-width: 1280px;
@@ -821,16 +856,16 @@
     .footer-col li {
       font-size: 13px;
       margin-bottom: 8px;
-      color: #4b5563;
+      color: #475569;
       line-height: 1.45;
     }
     .footer-col li a:hover { color: var(--primary); }
     .credentials-box {
-      background: #f3f4f6;
+      background: #f1f5f9;
       padding: 8px 10px;
       border-radius: 6px;
       font-size: 11px;
-      color: #374151;
+      color: #334155;
       margin-top: 6px;
       line-height: 1.5;
     }
@@ -838,7 +873,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #0f172a;
+      background: #1e293b;
       color: #fff;
       border: none;
       padding: 10px 14px;
@@ -878,11 +913,11 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: #0f172a;
-      color: #fff;
+      background: #1e293b;
+      color: #f8fafc;
       padding: 10px 16px;
       z-index: 950;
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.15);
+      box-shadow: 0 -2px 10px rgba(15,23,42,0.12);
     }
     .callback-inner {
       max-width: 1280px;
@@ -898,13 +933,13 @@
       display: flex;
       align-items: center;
       background: #fff;
-      color: #111;
+      color: #1e293b;
       border-radius: 6px;
       overflow: hidden;
     }
     .cb-prefix {
       padding: 6px 8px;
-      background: #f3f4f6;
+      background: #f1f5f9;
       font-weight: 700;
       font-size: 12px;
       border-right: 1px solid var(--border);
@@ -917,7 +952,7 @@
       outline: none;
     }
     .cb-submit {
-      background: var(--primary);
+      background: #0d9488;
       color: #fff;
       border: none;
       padding: 7px 14px;
@@ -925,10 +960,11 @@
       font-size: 12px;
       font-weight: 700;
     }
+    .cb-submit:hover { background: #0f766e; }
     .cb-close {
       background: transparent;
       border: none;
-      color: #9ca3af;
+      color: #94a3b8;
       font-size: 18px;
       line-height: 1;
       padding: 2px 6px;
@@ -940,7 +976,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.55);
+      background: rgba(15,23,42,0.45);
       z-index: 1000;
       align-items: center;
       justify-content: center;
@@ -967,7 +1003,7 @@
       gap: 10px;
     }
     .checkout-panel {
-      background: #f9fafb;
+      background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
@@ -1030,9 +1066,9 @@
       margin-top: 5px;
     }
     .loyalty-banner {
-      background: #ecfdf5;
+      background: #f0fdfa;
       color: var(--emerald);
-      border: 1px solid #a7f3d0;
+      border: 1px solid #99f6e4;
       border-radius: 6px;
       padding: 7px 10px;
       font-size: 12px;
@@ -1070,25 +1106,25 @@
       gap: 8px;
     }
     .scroll-toggle-btn {
-      background: #0f172a;
+      background: #334155;
       color: #fff;
-      border: 1px solid rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.16);
       border-radius: 999px;
       padding: 11px 14px;
       font-size: 12.5px;
       font-weight: 800;
-      box-shadow: 0 6px 18px rgba(15,23,42,0.28);
+      box-shadow: 0 6px 18px rgba(15,23,42,0.18);
       white-space: nowrap;
     }
     .chat-fab {
-      background: var(--emerald);
+      background: var(--primary);
       color: #fff;
       border: none;
       border-radius: 999px;
       padding: 12px 18px;
       font-size: 13px;
       font-weight: 700;
-      box-shadow: 0 6px 20px rgba(6,95,70,0.35);
+      box-shadow: 0 6px 20px rgba(15,118,110,0.25);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -1104,14 +1140,14 @@
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 12px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+      box-shadow: 0 12px 32px rgba(15,23,42,0.14);
       z-index: 960;
       overflow: hidden;
       flex-direction: column;
     }
     .chat-window.open { display: flex; }
     .chat-head {
-      background: var(--emerald);
+      background: var(--primary);
       color: #fff;
       padding: 10px 14px;
       display: flex;
@@ -1124,7 +1160,7 @@
       padding: 10px;
       height: 250px;
       overflow-y: auto;
-      background: #f9fafb;
+      background: #f8fafc;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1142,7 +1178,7 @@
       margin-top: 6px;
       padding: 7px 8px;
       border-radius: 6px;
-      background: #f3f4f6;
+      background: #f1f5f9;
       border: 1px solid var(--border);
     }
     .chat-mini-btn {
@@ -1159,7 +1195,7 @@
     .chat-wa-btn {
       display: inline-block;
       margin-top: 6px;
-      background: #16a34a;
+      background: #0d9488;
       color: #fff;
       border: none;
       border-radius: 5px;
@@ -1180,14 +1216,14 @@
       padding: 4px 8px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: #f3f4f6;
-      color: #374151;
+      background: #f1f5f9;
+      color: #334155;
       font-weight: 600;
     }
     .chat-chips button.dose-chip {
-      background: #ecfdf5;
-      border-color: #6ee7b7;
-      color: #065f46;
+      background: #f0fdfa;
+      border-color: #99f6e4;
+      color: #0f3d3e;
       font-weight: 700;
     }
     .chat-input-row {
@@ -1202,7 +1238,7 @@
       outline: none;
     }
     .chat-input-row button {
-      background: var(--emerald);
+      background: var(--primary);
       color: #fff;
       border: none;
       padding: 0 14px;
@@ -1254,12 +1290,12 @@
       font-size: 11px;
       font-weight: 600;
       text-align: center;
-      color: #374151;
+      color: #334155;
     }
     .dose-pill.active {
-      background: var(--emerald);
+      background: var(--primary);
       color: #fff;
-      border-color: var(--emerald);
+      border-color: var(--primary);
     }
     .dose-list-box {
       background: #fff;
@@ -1298,7 +1334,7 @@
       position: fixed;
       inset: 0;
       z-index: 3000;
-      background: linear-gradient(135deg, rgba(6,95,70,0.96), rgba(15,23,42,0.96));
+      background: linear-gradient(135deg, rgba(15,61,62,0.96), rgba(30,41,59,0.96));
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -1311,13 +1347,13 @@
       width: 100%;
       max-width: 680px;
       height: 54px;
-      background: linear-gradient(90deg, #dc2626, #ef4444, #b91c1c);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      background: linear-gradient(90deg, #0d9488, #0f766e, #115e59);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
       display: flex;
       align-items: center;
       justify-content: center;
-      border-top: 2px solid #fde047;
-      border-bottom: 2px solid #fde047;
+      border-top: 2px solid #99f6e4;
+      border-bottom: 2px solid #99f6e4;
       margin: 22px 0;
       border-radius: 4px;
       font-weight: 800;
@@ -1325,14 +1361,14 @@
       font-size: 14px;
     }
     .ribbon-cut-btn {
-      background: #fde047;
-      color: #0f172a;
+      background: #e6f4f1;
+      color: #0f3d3e;
       border: none;
       padding: 13px 22px;
       border-radius: 999px;
       font-size: 15px;
       font-weight: 800;
-      box-shadow: 0 6px 20px rgba(253,224,71,0.4);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
     }
     #balloon-container {
       position: fixed;
@@ -1423,7 +1459,7 @@
 
   <!-- Jan 1st Grand Ribbon-Cutting Curtain Overlay -->
   <div id="ribbon-overlay">
-    <div style="font-size:13px;font-weight:700;letter-spacing:1.2px;color:#fde047;">HAPPY NEW YEAR • GRAND OPENING</div>
+    <div style="font-size:13px;font-weight:700;letter-spacing:1.2px;color:#99f6e4;">HAPPY NEW YEAR • GRAND OPENING</div>
     <h2 style="font-size:28px;font-weight:800;margin-top:6px;">TRILAX HEALTHCARE</h2>
     <p style="font-size:13px;opacity:0.9;margin-top:4px;">Rajendra Nagar, Madhupatna, Cuttack • Your Family Medical Shop</p>
     <div class="ribbon-bar">🎉 GRAND INAUGURATION CELEBRATION 🎉</div>
@@ -1511,20 +1547,19 @@
           <div class="slide slide-1 active">
             <span class="slide-tag">🎉 New Year Grand Launching Special</span>
             <h2>Flat 15% OFF on Medicines + Extra 1% on 1st Online Order</h2>
-            <div class="insulin-subline">Insulin 10% OFF</div>
             <a href="#medicines" onclick="showCatalogSection('All'); return false;" class="slide-cta">Order Medicines Now →</a>
           </div>
           <div class="slide slide-2">
-            <span class="slide-tag">⚡ Express Delivery in Cuttack</span>
-            <h2>45-Min Express Delivery Till 11 PM</h2>
-            <p>Fast doorstep delivery across Rajendra Nagar, Madhupatna, and nearby Cuttack areas from 8:00 AM to 11:00 PM.</p>
-            <a href="#medicines" onclick="showCatalogSection('All'); return false;" class="slide-cta">Shop Now →</a>
-          </div>
-          <div class="slide slide-3">
             <span class="slide-tag">💊 Monthly Chronic Care Refill Club</span>
             <h2>Never Miss Your BP, Sugar or Thyroid Refill</h2>
             <p>Set automated monthly medicine reminders and get priority doorstep delivery from your trusted family medical shop.</p>
             <button type="button" class="slide-cta" onclick="openModal('refillModal')">Set Monthly Refill →</button>
+          </div>
+          <div class="slide slide-3">
+            <span class="slide-tag">⚡ Express Delivery in Cuttack</span>
+            <h2>45-Min Express Delivery Till 11 PM</h2>
+            <p>Fast doorstep delivery across Rajendra Nagar, Madhupatna, and nearby Cuttack areas from 8:00 AM to 11:00 PM.</p>
+            <a href="#medicines" onclick="showCatalogSection('All'); return false;" class="slide-cta">Shop Now →</a>
           </div>
           <div class="slider-dots">
             <button class="active" onclick="goToSlide(0)" aria-label="Slide 1"></button>
@@ -1558,7 +1593,7 @@
           <h3>🛒 Your Cart / Added Medicines (<span id="homeCartItemCount">0</span>)</h3>
         </div>
         <div class="home-cart-items" id="homeCartItems">
-          <p style="color:#6b7280;font-size:12.5px;padding:10px 0;">Your cart is empty. Search or pick a category to add medicines.</p>
+          <p style="color:#64748b;font-size:12.5px;padding:10px 0;">Your cart is empty. Search or pick a category to add medicines.</p>
         </div>
         <div class="home-cart-footer">
           <div class="home-cart-total">Total Payable: <span id="homeCartPayable">₹0.00</span></div>
@@ -1788,7 +1823,7 @@
         <h4>Bill Summary</h4>
         <div class="summary-line"><span>Item Total (MRP)</span><span id="sumMrp">₹0.00</span></div>
         <div class="summary-line" style="color:var(--green);"><span>Discount</span><span id="sumDisc">-₹0.00</span></div>
-        <div class="summary-line" id="firstOrderRow" style="color:#c2410c;"><span>1st Online Order Bonus (Extra 1%)</span><span id="sumExtra">-₹0.00</span></div>
+        <div class="summary-line" id="firstOrderRow" style="color:var(--primary);"><span>1st Online Order Bonus (Extra 1%)</span><span id="sumExtra">-₹0.00</span></div>
         <div class="summary-line"><span>Delivery Fee</span><span id="sumDelivery">₹0.00</span></div>
         <div class="summary-total"><span>To be paid</span><span id="sumTotal">₹0.00</span></div>
         <div class="loyalty-banner" id="loyaltyBanner">⭐ Earn +1 Loyalty Point on orders of ₹300+</div>
@@ -1842,7 +1877,7 @@
           Submit Request
         </button>
       </div>
-      <div id="stockAlertConfirmation" style="display:none;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:14px;font-size:13px;font-weight:700;line-height:1.5;"></div>
+      <div id="stockAlertConfirmation" style="display:none;background:#f0fdfa;border:1px solid #99f6e4;color:#0f3d3e;border-radius:10px;padding:14px;font-size:13px;font-weight:700;line-height:1.5;"></div>
     </div>
   </div>
 
@@ -1865,7 +1900,7 @@
     <div class="dose-panel" id="doseChartPanel">
       <h4>
         <span>📋 3-Language Dose Chart</span>
-        <button type="button" onclick="toggleDoseChart(false)" style="border:none;background:none;font-size:14px;color:#6b7280;">✕</button>
+        <button type="button" onclick="toggleDoseChart(false)" style="border:none;background:none;font-size:14px;color:#64748b;">✕</button>
       </h4>
 
       <input
@@ -1896,7 +1931,7 @@
 
       <button type="button" class="btn-teal" style="width:100%;padding:7px;font-size:12px;" onclick="addDoseEntry()">+ Add to Dose Chart</button>
       <div class="dose-list-box" id="doseListBox">
-        <span style="color:#6b7280;">No medicines added yet. Add above to build your schedule.</span>
+        <span style="color:#64748b;">No medicines added yet. Add above to build your schedule.</span>
       </div>
       <button type="button" class="btn-whatsapp" style="width:100%;padding:7px;font-size:12px;" onclick="shareDoseChartWhatsApp()">
         📲 Share / Save Dose Chart on WhatsApp
@@ -1966,8 +2001,8 @@
         <button type="button" onclick="closeModal('appointmentModal')" style="border:none;background:none;font-size:20px;">×</button>
       </div>
       <div id="aptFormWrap">
-        <p style="font-size:13px;margin-bottom:10px;color:#374151;">
-          <strong style="color:#065f46;font-size:1.4rem;font-weight:800;">Dr. Soumya Ranjan Das</strong><br />
+        <p style="font-size:13px;margin-bottom:10px;color:#334155;">
+          <strong style="color:#0f3d3e;font-size:1.4rem;font-weight:800;">Dr. Soumya Ranjan Das</strong><br />
           ENT Specialist | Prof &amp; HOD, IMS &amp; SUM Hospital<br />
           Timings: Everyday 7:30–8:30 PM | Sun 8:30–11:30 AM
         </p>
@@ -1989,10 +2024,10 @@
         <button type="button" class="btn-primary" style="width:100%;" onclick="bookAppointment()">Generate Token Confirmation Slip</button>
       </div>
       <div id="aptSlipWrap" style="display:none;text-align:center;">
-        <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:16px;margin-bottom:12px;">
-          <div style="font-size:12px;font-weight:700;color:#065f46;">APPOINTMENT TOKEN SLIP</div>
-          <div id="aptTokenCode" style="font-size:28px;font-weight:800;color:#065f46;margin:6px 0;"></div>
-          <div id="aptSlipDetails" style="font-size:13px;color:#1f2937;"></div>
+        <div style="background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:16px;margin-bottom:12px;">
+          <div style="font-size:12px;font-weight:700;color:#0f3d3e;">APPOINTMENT TOKEN SLIP</div>
+          <div id="aptTokenCode" style="font-size:28px;font-weight:800;color:#0f3d3e;margin:6px 0;"></div>
+          <div id="aptSlipDetails" style="font-size:13px;color:#1e293b;"></div>
         </div>
         <button type="button" class="btn-whatsapp" style="width:100%;" onclick="sendAppointmentWhatsApp()">📲 Send Token Slip to WhatsApp</button>
       </div>
@@ -2041,7 +2076,7 @@
         </div>
         <button type="button" class="btn-primary" style="width:100%;" onclick="saveMonthlyRefill()">✅ Save Monthly Refill Reminder</button>
       </div>
-      <div id="savedRemindersList" style="font-size:12px;color:#374151;"></div>
+      <div id="savedRemindersList" style="font-size:12px;color:#334155;"></div>
     </div>
   </div>
 
@@ -2365,7 +2400,7 @@
       populateDoseSuggestions();
     }
 
-    // ---------- DISCOUNT RULES ----------
+    // ---------- DISCOUNT RULES (10% INSULIN DISCOUNT KEPT 100% INTACT) ----------
     function getDiscountRate(type) {
       if (type === "Insulin") return 0.10;
       if (type === "Medicine") return 0.15;
@@ -2794,7 +2829,7 @@
 
       if (filtered.length === 0 && q !== "") {
         grid.innerHTML = `
-          <div style="grid-column:1/-1;color:#374151;padding:14px;background:#fff;border-radius:10px;text-align:center;border:1px solid var(--border);">
+          <div style="grid-column:1/-1;color:#334155;padding:14px;background:#fff;border-radius:10px;text-align:center;border:1px solid var(--border);">
             <p>No matching medicine found for "<strong>${escapeAttr(q)}</strong>".</p>
           </div>`;
         if (reqHost) {
@@ -2804,7 +2839,7 @@
       }
 
       if (!capped.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;color:#374151;padding:14px;background:#fff;border-radius:10px;text-align:center;border:1px solid var(--border);">No matching medicine found.</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;color:#334155;padding:14px;background:#fff;border-radius:10px;text-align:center;border:1px solid var(--border);">No matching medicine found.</div>`;
         if (reqHost) reqHost.innerHTML = "";
         return;
       }
@@ -2876,7 +2911,7 @@
       document.getElementById("homeCartItemCount").textContent = totalQty;
       if (!cart.length) {
         document.getElementById("homeCartItems").innerHTML =
-          `<p style="color:#6b7280;font-size:12.5px;padding:10px 0;">Your cart is empty. Search or pick a category to add medicines.</p>`;
+          `<p style="color:#64748b;font-size:12.5px;padding:10px 0;">Your cart is empty. Search or pick a category to add medicines.</p>`;
         document.getElementById("homeCartPayable").textContent = "₹0.00";
         return;
       }
@@ -2884,7 +2919,7 @@
         <div class="home-cart-item">
           <div>
             <strong>${item.name}</strong><br />
-            <small style="color:#6b7280;">₹${(getNetPrice(item) * item.qty).toFixed(2)} (₹${getNetPrice(item).toFixed(2)} each)</small>
+            <small style="color:#64748b;">₹${(getNetPrice(item) * item.qty).toFixed(2)} (₹${getNetPrice(item).toFixed(2)} each)</small>
           </div>
           <div style="display:flex;align-items:center;gap:5px;">
             <button type="button" class="qty-btn" onclick="changeQty('${String(item.id).replace(/'/g, "\\'")}', -1)">-</button>
@@ -2929,13 +2964,13 @@
       const list = document.getElementById("cartItemsList");
       if (list) {
         if (!cart.length) {
-          list.innerHTML = `<p style="color:#6b7280;font-size:13px;padding:10px 0;">Your cart is empty.</p>`;
+          list.innerHTML = `<p style="color:#64748b;font-size:13px;padding:10px 0;">Your cart is empty.</p>`;
         } else {
           list.innerHTML = cart.map(item => `
             <div class="cart-item">
               <div>
                 <strong>${item.name}</strong><br />
-                <small style="color:#6b7280;">₹${getNetPrice(item).toFixed(2)} × ${item.qty}</small>
+                <small style="color:#64748b;">₹${getNetPrice(item).toFixed(2)} × ${item.qty}</small>
               </div>
               <div style="display:flex;align-items:center;gap:6px;">
                 <button type="button" class="qty-btn" onclick="changeQty('${String(item.id).replace(/'/g, "\\'")}', -1)">-</button>
@@ -3286,13 +3321,13 @@
     function renderDoseList() {
       const box = document.getElementById("doseListBox");
       if (!doseChartItems.length) {
-        box.innerHTML = `<span style="color:#6b7280;">No medicines added yet. Add above to build your schedule.</span>`;
+        box.innerHTML = `<span style="color:#64748b;">No medicines added yet. Add above to build your schedule.</span>`;
         return;
       }
       box.innerHTML = doseChartItems.map((d, i) => `
         <div class="dose-entry">
           <div><strong>${d.med}</strong><br/><span>${d.summary}</span></div>
-          <button type="button" onclick="removeDoseEntry(${i})" style="border:none;background:none;color:#dc2626;font-weight:700;">✕</button>
+          <button type="button" onclick="removeDoseEntry(${i})" style="border:none;background:none;color:#b91c1c;font-weight:700;">✕</button>
         </div>`).join("");
     }
 
@@ -3358,8 +3393,8 @@
             return `
               <div class="chat-med-card">
                 <strong>${m.name}</strong><br/>
-                <span style="font-size:11px;color:#4b5563;">MRP: ₹${m.mrp.toFixed(2)} • Price: <strong>₹${net.toFixed(2)}</strong>${rate > 0 ? ` (${Math.round(rate * 100)}% OFF)` : ""}</span><br/>
-                <span style="font-size:11px;font-weight:700;color:${oos ? "#dc2626" : "#16a34a"};">${oos ? "Out of Stock" : "In Stock"}</span><br/>
+                <span style="font-size:11px;color:#475569;">MRP: ₹${m.mrp.toFixed(2)} • Price: <strong>₹${net.toFixed(2)}</strong>${rate > 0 ? ` (${Math.round(rate * 100)}% OFF)` : ""}</span><br/>
+                <span style="font-size:11px;font-weight:700;color:${oos ? "#b91c1c" : "#15803d"};">${oos ? "Out of Stock" : "In Stock"}</span><br/>
                 ${oos
                   ? `<button type="button" class="chat-wa-btn" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">Request Here</button>`
                   : `<button type="button" class="chat-mini-btn" onclick="addToCart('${String(m.id).replace(/'/g, "\\'")}')">+ Add to Cart</button>`
@@ -3413,7 +3448,7 @@
     // ---------- JANUARY 1ST GRAND RIBBON-CUTTING CEREMONY + 4s BALLOONS & CONFETTI ----------
     function launchCelebration4s() {
       const container = document.getElementById("balloon-container");
-      const colors = ["#ff6f61", "#0f766e", "#065f46", "#f59e0b", "#2563eb", "#16a34a", "#fde047"];
+      const colors = ["#99f6e4", "#0d9488", "#0f766e", "#93c5fd", "#2563eb", "#86efac", "#fde68a"];
       for (let i = 0; i < 24; i++) {
         const b = document.createElement("div");
         b.className = "balloon";
