@@ -1554,7 +1554,7 @@
         </div>
       </div>
 
-      <!-- Right Side of Hero: Compact Cart Box (+/- Only, No Cross Button) -->
+      <!-- Right Side of Hero: Compact Cart Box (+/- Only, No Cross Button, No <select>) -->
       <aside class="hero-cart-panel" id="homeCartCard">
         <div class="home-cart-header">
           <h3>🛒 Your Cart (<span id="homeCartItemCount">0</span>)</h3>
@@ -1562,7 +1562,7 @@
         <div class="home-cart-items" id="homeCartItems"></div>
         <div class="home-cart-breakdown" id="homeCartBreakdown">
           <div class="home-bd-row"><span>Item Total (MRP):</span><span id="homeSumMrp">₹0.00</span></div>
-          <div class="home-bd-row disc"><span>Medicine Discount (15% / 10%):</span><span id="homeSumDisc">- ₹0.00</span></div>
+          <div class="home-bd-row disc"><span>Medicine Discount:</span><span id="homeSumDisc">- ₹0.00</span></div>
           <div class="home-bd-row disc" id="homeFirstOrderRow"><span>1st Online Order Extra 1% OFF:</span><span id="homeSumExtra">- ₹0.00</span></div>
           <div class="home-bd-row"><span>Delivery Charge:</span><span id="homeSumDelivery">FREE</span></div>
         </div>
@@ -1794,7 +1794,7 @@
         <h4>Bill Summary</h4>
         <div id="billItemsBreakdown" style="font-size:12px;color:#334155;margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed var(--border);"></div>
         <div class="summary-line"><span>Item Total (MRP)</span><span id="sumMrp">₹0.00</span></div>
-        <div class="summary-line" style="color:var(--green);"><span>Medicine Discount (15% / 10%)</span><span id="sumDisc">-₹0.00</span></div>
+        <div class="summary-line" style="color:var(--green);"><span>Medicine Discount</span><span id="sumDisc">-₹0.00</span></div>
         <div class="summary-line" id="firstOrderRow" style="color:var(--primary);"><span>1st Online Order Extra 1% OFF</span><span id="sumExtra">-₹0.00</span></div>
         <div class="summary-line"><span>Delivery Charge</span><span id="sumDelivery">₹0.00</span></div>
         <div class="summary-total"><span>Total Payable</span><span id="sumTotal">₹0.00</span></div>
@@ -2121,29 +2121,30 @@
       { id: "12", name: "PAMPERS ACTIVE BABY SMALL", comp: "Baby Care Diapers", mrp: 399, type: "OTC", stock: 12, barcode: "" }
     ];
 
-    // ---------- SMART PACKING SIZE LABELS (NO "1 Drop", NO <select>) ----------
+    // ---------- SMART PACKING SIZE LABELS (5 ml / 10 ml / 10 Strip / 15 Strip / 100 ml) ----------
     function formatPackingSizeLabel(item) {
       const name = String((item && item.name) || "").trim();
       const upper = name.toUpperCase();
       const explicit = String((item && (item.packSize || item.packing)) || "").trim();
+      const explicitUpper = explicit.toUpperCase();
 
       if (/\b(DROP|DROPS)\b/.test(upper)) {
         const mlMatch = upper.match(/\b(\d+(?:\.\d+)?)\s*ML\b/);
         if (mlMatch) return `${mlMatch[1]} ml`;
-        if (/\b10\s*ML\b/.test(explicit.toUpperCase())) return "10 ml";
+        if (/\b10\s*ML\b/.test(explicitUpper)) return "10 ml";
         return "5 ml";
       }
 
       if (/\b(SYP|SYRUP|SUSP|SUSPENSION|LIQ|LIQUID|TONIC|SOL|SOLUTION)\b/.test(upper)) {
         const mlMatch = upper.match(/\b(\d+(?:\.\d+)?)\s*ML\b/);
         if (mlMatch) return `${mlMatch[1]} ml`;
-        const expMl = explicit.toUpperCase().match(/\b(\d+(?:\.\d+)?)\s*ML\b/);
+        const expMl = explicitUpper.match(/\b(\d+(?:\.\d+)?)\s*ML\b/);
         if (expMl) return `${expMl[1]} ml`;
         return "100 ml";
       }
 
       if (/\b(TAB|TABLET|CAP|CAPSULE)\b/.test(upper)) {
-        if (/\b15\b/.test(upper) || /\b15\b/.test(explicit)) return "15 Strip";
+        if (/\b15\b/.test(upper) || /\b15\b/.test(explicitUpper)) return "15 Strip";
         return "10 Strip";
       }
 
@@ -2417,15 +2418,24 @@
       populateDoseSuggestions();
     }
 
-    // ---------- DISCOUNT RULES (10% INSULIN DISCOUNT KEPT 100% INTACT) ----------
+    // ---------- DISCOUNT RULES (ORIGINAL AUTO-DISCOUNT LOGIC KEPT 100% INTACT) ----------
     function getDiscountRate(type) {
       if (type === "Insulin") return 0.10;
       if (type === "Medicine") return 0.15;
       return 0.0;
     }
 
+    function resolveItemType(item) {
+      if (item && item.type) return item.type;
+      const name = String((item && item.name) || "");
+      const comp = String((item && item.comp) || "");
+      return classifyProductType(`${name} ${comp}`, "");
+    }
+
     function getNetPrice(item) {
-      return +(item.mrp * (1 - getDiscountRate(item.type))).toFixed(2);
+      const mrp = Number(item && item.mrp) || 0;
+      const resolvedType = resolveItemType(item);
+      return +(mrp * (1 - getDiscountRate(resolvedType))).toFixed(2);
     }
 
     function isFirstOnlineOrder() {
@@ -2950,17 +2960,16 @@
           const pack = formatPackingSizeLabel(item);
           const safeId = String(item.id).replace(/'/g, "\\'");
           const safePack = String(pack).replace(/'/g, "\\'");
-          const rate = getDiscountRate(item.type);
-          const netEach = getNetPrice(item);
-          const netLine = (netEach * item.qty).toFixed(2);
-          const mrpLine = (item.mrp * item.qty).toFixed(2);
+          const mrpLine = (Number(item.mrp) || 0) * item.qty;
+          const netLine = getNetPrice(item) * item.qty;
+          const hasDiscount = mrpLine > netLine + 0.005;
           return `
             <div class="home-cart-item">
               <div>
                 <strong>${item.name}</strong> <span class="pack-badge">${escapeAttr(pack)}</span>
                 <div class="home-cart-price-row">
-                  <strong style="color:#0f172a;">₹${netLine}</strong>
-                  ${rate > 0 ? `<span class="mrp-strike">₹${mrpLine}</span><span class="disc-tag">${Math.round(rate * 100)}% OFF</span>` : ""}
+                  <strong style="color:#0f172a;">₹${netLine.toFixed(2)}</strong>
+                  ${hasDiscount ? `<span class="mrp-strike">₹${mrpLine.toFixed(2)}</span>` : ""}
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:5px;">
@@ -2995,7 +3004,8 @@
       let mrpTotal = 0;
       let netAfterCat = 0;
       cart.forEach(item => {
-        mrpTotal += item.mrp * item.qty;
+        const mrp = Number(item.mrp) || 0;
+        mrpTotal += mrp * item.qty;
         netAfterCat += getNetPrice(item) * item.qty;
       });
       const catDisc = +(mrpTotal - netAfterCat).toFixed(2);
@@ -3021,16 +3031,16 @@
             const pack = formatPackingSizeLabel(item);
             const safeId = String(item.id).replace(/'/g, "\\'");
             const safePack = String(pack).replace(/'/g, "\\'");
-            const rate = getDiscountRate(item.type);
-            const netLine = (getNetPrice(item) * item.qty).toFixed(2);
-            const mrpLine = (item.mrp * item.qty).toFixed(2);
+            const mrpLine = (Number(item.mrp) || 0) * item.qty;
+            const netLine = getNetPrice(item) * item.qty;
+            const hasDiscount = mrpLine > netLine + 0.005;
             return `
               <div class="cart-item">
                 <div>
                   <strong>${item.name}</strong> <span class="pack-badge">${escapeAttr(pack)}</span>
                   <div class="home-cart-price-row">
-                    <strong>₹${netLine}</strong>
-                    ${rate > 0 ? `<span class="mrp-strike">₹${mrpLine}</span><span class="disc-tag">${Math.round(rate * 100)}% OFF</span>` : ""}
+                    <strong>₹${netLine.toFixed(2)}</strong>
+                    ${hasDiscount ? `<span class="mrp-strike">₹${mrpLine.toFixed(2)}</span>` : ""}
                     <small style="color:#64748b;">× ${item.qty}</small>
                   </div>
                 </div>
