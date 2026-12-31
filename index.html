@@ -186,12 +186,6 @@
       margin-left: 4px;
     }
     .sub-nav-links a:hover { color: var(--primary); }
-    .search-offer-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
     .location-pill {
       display: inline-flex;
       align-items: center;
@@ -205,6 +199,12 @@
       color: #334155;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+    .search-offer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .search-container {
       position: relative;
@@ -1382,7 +1382,7 @@
     #launch-overlay.open { display: flex; }
     #launch-overlay.fade-out { opacity: 0; pointer-events: none; }
     .launch-card {
-      max-width: 560px;
+      max-width: 600px;
       width: 100%;
       background: rgba(255,255,255,0.08);
       border: 1px solid rgba(153,246,228,0.35);
@@ -1431,42 +1431,85 @@
       color: #f0fdfa;
       margin-bottom: 16px;
     }
+
+    /* Rich Red & Gold Silk Ribbon + Golden Scissors */
     .ribbon-stage {
       display: flex;
       align-items: center;
       justify-content: center;
       width: 100%;
-      max-width: 640px;
-      margin: 20px auto;
+      max-width: 680px;
+      margin: 22px auto 18px;
       position: relative;
-      overflow: hidden;
+      overflow: visible;
+      min-height: 76px;
     }
     .ribbon-half {
       flex: 1;
-      height: 52px;
-      background: linear-gradient(90deg, #0d9488, #0f766e);
-      border-top: 2px solid #99f6e4;
-      border-bottom: 2px solid #99f6e4;
+      height: 54px;
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 52%, #7f1d1d 100%);
+      border-top: 3px solid #fde047;
+      border-bottom: 3px solid #f59e0b;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
+      font-weight: 900;
       font-size: 13px;
-      letter-spacing: 0.5px;
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+      color: #fef9c3;
+      letter-spacing: 0.6px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
     }
-    .ribbon-half.left.cut { transform: translateX(-120%) rotate(-8deg); opacity: 0; }
-    .ribbon-half.right.cut { transform: translateX(120%) rotate(8deg); opacity: 0; }
+    .ribbon-half.left { border-radius: 8px 0 0 8px; }
+    .ribbon-half.right { border-radius: 0 8px 8px 0; }
+    .ribbon-half.left.cut { transform: translateX(-135%) rotate(-10deg); opacity: 0; }
+    .ribbon-half.right.cut { transform: translateX(135%) rotate(10deg); opacity: 0; }
+    .ribbon-scissors {
+      position: relative;
+      z-index: 3;
+      margin: 0 -10px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef08a, #eab308 70%, #a16207 100%);
+      color: #451a03;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      border: 2px solid #fffbeb;
+      transition: transform 0.45s ease, opacity 0.45s ease;
+    }
+    .ribbon-scissors.cut { transform: scale(1.45) rotate(35deg); opacity: 0; }
     .ribbon-cut-btn {
-      background: #e6f4f1;
-      color: #0f3d3e;
-      border: none;
-      padding: 14px 24px;
+      background: linear-gradient(135deg, #fef08a, #facc15);
+      color: #451a03;
+      border: 2px solid #fef9c3;
+      padding: 14px 26px;
       border-radius: 999px;
       font-size: 15px;
       font-weight: 900;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.28);
+      transition: transform 0.15s ease;
     }
+    .ribbon-cut-btn:hover { transform: translateY(-1px) scale(1.02); }
+    .welcome-banner-2027 {
+      display: none;
+      margin-top: 16px;
+      padding: 18px 16px;
+      border-radius: 14px;
+      background: rgba(254, 249, 195, 0.16);
+      border: 2px solid #fde047;
+      color: #fef9c3;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.35;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      animation: fadeIn 0.4s ease;
+    }
+    .welcome-banner-2027.show { display: block; }
     .launch-wa-btn {
       display: inline-flex;
       align-items: center;
@@ -1480,50 +1523,71 @@
       font-size: 13.5px;
       font-weight: 800;
     }
-    .owner-preview-link {
+    .owner-controls-bar {
       position: fixed;
       right: 16px;
       bottom: 14px;
-      font-size: 11px;
-      color: rgba(240,253,250,0.72);
-      background: rgba(15,23,42,0.35);
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 999px;
-      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       z-index: 3005;
     }
-    .owner-preview-link:hover { color: #fff; background: rgba(15,23,42,0.65); }
+    .owner-preview-link {
+      font-size: 11px;
+      color: rgba(240,253,250,0.82);
+      background: rgba(15,23,42,0.42);
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-weight: 700;
+    }
+    .owner-preview-link:hover { color: #fff; background: rgba(15,23,42,0.72); }
 
     #balloon-container {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 2950;
+      z-index: 3100;
       overflow: hidden;
     }
     .balloon {
       position: absolute;
-      bottom: -80px;
-      width: 34px;
-      height: 44px;
-      border-radius: 50%;
-      animation: floatUp 4s ease-out forwards;
+      bottom: -90px;
+      width: 38px;
+      height: 48px;
+      border-radius: 50% 50% 48% 48%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: inset -6px -8px 14px rgba(0,0,0,0.18), 0 6px 14px rgba(0,0,0,0.18);
+      animation: floatUp 4.2s ease-out forwards;
+    }
+    .balloon::after {
+      content: "";
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      width: 1.5px;
+      height: 18px;
+      background: rgba(255,255,255,0.7);
+      transform: translateX(-50%);
     }
     .confetti {
       position: absolute;
-      top: -20px;
+      top: -24px;
       width: 10px;
       height: 14px;
-      opacity: 0.9;
+      opacity: 0.95;
       animation: confettiFall 4s linear forwards;
     }
     @keyframes floatUp {
       0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(-115vh) rotate(22deg); opacity: 0; }
+      100% { transform: translateY(-118vh) rotate(24deg); opacity: 0; }
     }
     @keyframes confettiFall {
       0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(110vh) rotate(540deg); opacity: 0; }
+      100% { transform: translateY(112vh) rotate(560deg); opacity: 0; }
     }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
@@ -1562,6 +1626,8 @@
       .med-request-grid { grid-template-columns: 1fr; }
       .countdown-box { min-width: 68px; padding: 10px 8px; }
       .countdown-num { font-size: 24px; }
+      .ribbon-half { font-size: 10.5px; height: 46px; }
+      .ribbon-scissors { width: 46px; height: 46px; font-size: 22px; }
     }
     @media (max-width: 640px) {
       .stats-grid, .rsa-strip { grid-template-columns: 1fr; }
@@ -1624,22 +1690,29 @@
         </button>
       </div>
 
-      <!-- At / After 8:00 AM IST Ribbon-Cutting View -->
+      <!-- At / After 8:00 AM IST (or Owner Demo) Ribbon-Cutting View -->
       <div id="ribbonView" style="display:none;">
         <div class="ribbon-stage" aria-hidden="true">
-          <div class="ribbon-half left" id="ribbonLeft">🎉 GRAND INAUGURATION</div>
-          <div class="ribbon-half right" id="ribbonRight">CUTTACK ONLINE 🎊</div>
+          <div class="ribbon-half left" id="ribbonLeft">✨ ROYAL SILK RIBBON • CUTTACK</div>
+          <div class="ribbon-scissors" id="ribbonScissors">✂️</div>
+          <div class="ribbon-half right" id="ribbonRight">TRILAX HEALTHCARE • 2027 ✨</div>
         </div>
-        <button type="button" class="ribbon-cut-btn" onclick="cutRibbonAndCelebrate()">
-          ✂️ Tap to Cut the Ribbon &amp; Inaugurate Trilax Healthcare Online!
+        <button type="button" class="ribbon-cut-btn" id="ribbonCutBtn" onclick="cutRibbonAndCelebrate()">
+          ✂️ Tap to Cut the Ribbon &amp; Open Store
         </button>
+        <div class="welcome-banner-2027" id="welcomeBanner2027">
+          🎉 Happy New Year 2027! Welcome to TRILAX HEALTHCARE Online!
+        </div>
       </div>
     </div>
 
-    <button type="button" class="owner-preview-link" onclick="enterOwnerPreview()">Owner Preview</button>
+    <div class="owner-controls-bar">
+      <button type="button" class="owner-preview-link" onclick="enterOwnerPreview()">Owner Preview</button>
+      <button type="button" class="owner-preview-link" onclick="openOwnerRibbonDemo()">✂️ Test Ribbon Demo</button>
+    </div>
   </div>
 
-  <!-- One-time Jan 1st Balloon & Confetti Layer (4s) -->
+  <!-- One-time Jan 1st / Demo Balloon & Confetti Layer -->
   <div id="balloon-container"></div>
 
   <!-- ========== HEADER (CLEAN 2-ROW LAYOUT) ========== -->
@@ -2439,9 +2512,11 @@
     let doseFood = null;
     let doseChartItems = [];
 
-    // ---------- JAN 1, 2027 08:00 IST COUNTDOWN + RIBBON CUTTING ----------
+    // ---------- JAN 1, 2027 08:00 IST COUNTDOWN + OWNER RIBBON DEMO + RIBBON CUTTING ----------
     let launchCountdownInterval = null;
     let ownerPreviewBypass = false;
+    let isRibbonDemoActive = false;
+    let ribbonRevealTimer = null;
 
     function pad2(n) { return String(Math.max(0, n)).padStart(2, "0"); }
 
@@ -2450,15 +2525,19 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
 
-    function enterOwnerPreview() {
-      const enteredPin = window.prompt("Enter Owner PIN to preview TRILAX HEALTHCARE:");
-      if (enteredPin === null) {
-        return;
-      }
+    function verifyOwnerPin(promptText) {
+      const enteredPin = window.prompt(promptText);
+      if (enteredPin === null) return false;
       if (enteredPin.trim() !== OWNER_PREVIEW_PIN) {
-        alert("Incorrect Owner PIN. The Grand Launching Countdown remains locked until Jan 1, 2027 at 8:00 AM IST.");
-        return;
+        alert("Incorrect Owner PIN.");
+        return false;
       }
+      return true;
+    }
+
+    function enterOwnerPreview() {
+      if (!verifyOwnerPin("Enter Owner PIN to preview TRILAX HEALTHCARE:")) return;
+      isRibbonDemoActive = false;
       ownerPreviewBypass = true;
       const overlay = document.getElementById("launch-overlay");
       if (overlay) {
@@ -2467,9 +2546,60 @@
       }
     }
 
+    function resetRibbonVisualState() {
+      clearTimeout(ribbonRevealTimer);
+      const left = document.getElementById("ribbonLeft");
+      const right = document.getElementById("ribbonRight");
+      const scissors = document.getElementById("ribbonScissors");
+      const cutBtn = document.getElementById("ribbonCutBtn");
+      const welcome = document.getElementById("welcomeBanner2027");
+      if (left) left.classList.remove("cut");
+      if (right) right.classList.remove("cut");
+      if (scissors) scissors.classList.remove("cut");
+      if (cutBtn) { cutBtn.style.display = "inline-block"; cutBtn.disabled = false; }
+      if (welcome) welcome.classList.remove("show");
+    }
+
+    function openOwnerRibbonDemo() {
+      if (!verifyOwnerPin("Enter Owner PIN (7381) to test the Ribbon & Balloon Demo:")) return;
+      isRibbonDemoActive = true;
+      resetRibbonVisualState();
+      document.getElementById("countdownView").style.display = "none";
+      document.getElementById("ribbonView").style.display = "block";
+      const overlay = document.getElementById("launch-overlay");
+      if (overlay) {
+        overlay.classList.add("open");
+        overlay.classList.remove("fade-out");
+      }
+    }
+
+    function playRibbonChimeSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          const start = ctx.currentTime + idx * 0.09;
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.12, start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.38);
+        });
+      } catch (_) {}
+    }
+
     function updateLaunchOverlayState() {
       const overlay = document.getElementById("launch-overlay");
       if (!overlay) return;
+      if (isRibbonDemoActive) return;
       if (ownerPreviewBypass) {
         overlay.classList.remove("open");
         return;
@@ -2512,45 +2642,66 @@
     function launchCelebration4s() {
       const container = document.getElementById("balloon-container");
       if (!container) return;
-      const colors = ["#99f6e4", "#0d9488", "#0f766e", "#93c5fd", "#2563eb", "#86efac", "#fde68a"];
+      const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#8b5cf6", "#fde047", "#14b8a6"];
       const frag = document.createDocumentFragment();
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 30; i++) {
         const b = document.createElement("div");
         b.className = "balloon";
-        b.style.left = Math.random() * 94 + "%";
+        b.textContent = "🎈";
+        b.style.left = (2 + Math.random() * 94) + "%";
         b.style.background = colors[i % colors.length];
+        b.style.animationDelay = (Math.random() * 0.55) + "s";
         frag.appendChild(b);
       }
-      for (let j = 0; j < 40; j++) {
+      for (let j = 0; j < 48; j++) {
         const c = document.createElement("div");
         c.className = "confetti";
+        c.textContent = j % 6 === 0 ? "🎉" : "";
         c.style.left = Math.random() * 98 + "%";
-        c.style.background = colors[j % colors.length];
-        c.style.animationDelay = (Math.random() * 0.6) + "s";
+        c.style.background = j % 6 === 0 ? "transparent" : colors[j % colors.length];
+        c.style.fontSize = "14px";
+        c.style.animationDelay = (Math.random() * 0.65) + "s";
         frag.appendChild(c);
       }
       container.innerHTML = "";
       container.appendChild(frag);
-      setTimeout(() => { container.innerHTML = ""; }, 4000);
+      setTimeout(() => { container.innerHTML = ""; }, 4400);
     }
 
     function cutRibbonAndCelebrate() {
-      localStorage.setItem(RIBBON_CUT_KEY, "true");
+      const wasDemo = isRibbonDemoActive;
+      if (!wasDemo) {
+        localStorage.setItem(RIBBON_CUT_KEY, "true");
+      }
+
       const left = document.getElementById("ribbonLeft");
       const right = document.getElementById("ribbonRight");
+      const scissors = document.getElementById("ribbonScissors");
+      const cutBtn = document.getElementById("ribbonCutBtn");
+      const welcome = document.getElementById("welcomeBanner2027");
       const overlay = document.getElementById("launch-overlay");
+
       if (left) left.classList.add("cut");
       if (right) right.classList.add("cut");
+      if (scissors) scissors.classList.add("cut");
+      if (cutBtn) cutBtn.style.display = "none";
+      if (welcome) welcome.classList.add("show");
+
+      playRibbonChimeSound();
       launchCelebration4s();
-      setTimeout(() => {
+
+      clearTimeout(ribbonRevealTimer);
+      ribbonRevealTimer = setTimeout(() => {
         if (overlay) overlay.classList.add("fade-out");
         setTimeout(() => {
           if (overlay) {
             overlay.classList.remove("open");
             overlay.classList.remove("fade-out");
           }
+          isRibbonDemoActive = false;
+          resetRibbonVisualState();
         }, 450);
-      }, 650);
+      }, 2500);
     }
 
     // ---------- LOGIN & 30-DAY BILL HISTORY HELPERS ----------
