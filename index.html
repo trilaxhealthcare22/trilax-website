@@ -288,6 +288,51 @@
       font-size: 11px;
       font-weight: 700;
     }
+    .inline-stepper {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #f0fdfa;
+      border: 1.5px solid var(--primary);
+      border-radius: 6px;
+      padding: 2px 5px;
+    }
+    .inline-stepper.card-stepper {
+      width: 100%;
+      padding: 3px 6px;
+    }
+    .inline-stepper.dd-stepper {
+      margin-top: 4px;
+      padding: 1px 4px;
+    }
+    .inline-stepper button {
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 13px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .inline-stepper.dd-stepper button {
+      width: 20px;
+      height: 20px;
+      font-size: 12px;
+    }
+    .inline-stepper button:hover { background: var(--primary-dark); }
+    .inline-stepper span {
+      min-width: 18px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--emerald);
+    }
     .dd-empty { padding: 14px; text-align: center; font-size: 12px; color: #334155; }
     .dd-stock-alert-bar {
       padding: 10px 12px;
@@ -496,7 +541,7 @@
     }
     .slider-dots button.active { width: 22px; border-radius: 999px; background: #0f766e; }
 
-    /* ---------- COMPACT HERO SIDE CART BOX (NO CROSS BUTTON, +/- ONLY) ---------- */
+    /* ---------- COMPACT HERO SIDE CART BOX (ITEMS + PROCEED TO CHECKOUT ONLY) ---------- */
     .hero-cart-panel {
       background: var(--surface);
       border: 1.5px solid #99f6e4;
@@ -536,7 +581,7 @@
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 9px;
+      padding: 7px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -550,47 +595,24 @@
       flex-wrap: wrap;
       margin-top: 2px;
     }
-    .home-cart-breakdown {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 11.5px;
-      display: flex;
-      flex-direction: column;
-      gap: 2.5px;
-    }
-    .home-bd-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: #334155;
-    }
-    .home-bd-row.disc { color: var(--green); font-weight: 600; }
     .home-cart-footer {
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-top: 7px;
+      padding-top: 8px;
       border-top: 1px solid var(--border);
     }
-    .home-cart-total {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: #0f172a;
-    }
     .proceed-checkout-btn {
-      background: #0d9488;
+      width: 100%;
+      background: #16a34a;
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 12.5px;
+      padding: 9px 14px;
+      font-size: 13px;
       font-weight: 800;
     }
-    .proceed-checkout-btn:hover { background: #0f766e; }
+    .proceed-checkout-btn:hover { background: #15803d; }
 
     .btn-primary {
       background: var(--primary);
@@ -1786,7 +1808,7 @@
   </header>
 
   <main class="container" id="top">
-    <!-- Row 3: Split Hero (Left: Compact Slider with Offer, Monthly Refill, and Dr. Das Slides | Right: Compact Cart Box) -->
+    <!-- Row 3: Split Hero (Left: Compact Slider | Right: Clean Cart Box) -->
     <section class="hero-split">
       <div class="hero-slider" id="heroSlider">
         <div class="slide slide-1 active">
@@ -1813,20 +1835,13 @@
         </div>
       </div>
 
-      <!-- Right Side of Hero: Compact Cart Box (+/- Only, No Cross Button, No <select>) -->
+      <!-- Right Side of Hero: Clean Cart Box (Items + Proceed to Checkout Only) -->
       <aside class="hero-cart-panel" id="homeCartCard">
         <div class="home-cart-header">
           <h3>🛒 Your Cart (<span id="homeCartItemCount">0</span>)</h3>
         </div>
         <div class="home-cart-items" id="homeCartItems"></div>
-        <div class="home-cart-breakdown" id="homeCartBreakdown">
-          <div class="home-bd-row"><span>Item Total (MRP):</span><span id="homeSumMrp">₹0.00</span></div>
-          <div class="home-bd-row disc"><span>Medicine Discount:</span><span id="homeSumDisc">- ₹0.00</span></div>
-          <div class="home-bd-row disc" id="homeFirstOrderRow"><span>1st Online Order Extra 1% OFF:</span><span id="homeSumExtra">- ₹0.00</span></div>
-          <div class="home-bd-row"><span>Delivery Charge:</span><span id="homeSumDelivery">FREE</span></div>
-        </div>
         <div class="home-cart-footer">
-          <div class="home-cart-total">Total Payable: <span id="homeCartPayable">₹0.00</span></div>
           <button type="button" class="proceed-checkout-btn" onclick="openCheckoutModal()">Proceed to Checkout</button>
         </div>
       </aside>
@@ -2970,9 +2985,7 @@
         }
       });
       saveCart();
-      updateCartBadge();
-      renderHomeCartCard();
-      renderCart();
+      syncAllCartViews();
       closeModal("customerHistoryModal");
       openCheckoutModal();
     }
@@ -3446,6 +3459,35 @@
       }
     }
 
+    function getCartQtyForMedicine(med) {
+      const pack = extractDbPacking(med);
+      const match = cart.find(c => String(c.id) === String(med.id) && extractDbPacking(c) === pack)
+        || cart.find(c => String(c.id) === String(med.id));
+      return match ? Math.max(0, Number(match.qty) || 0) : 0;
+    }
+
+    function renderInlineActionHtml(med, variant) {
+      const safeId = String(med.id).replace(/'/g, "\\'");
+      const pack = extractDbPacking(med);
+      const safePack = String(pack).replace(/'/g, "\\'");
+      const qty = getCartQtyForMedicine(med);
+
+      if (qty > 0) {
+        const extraCls = variant === "dd" ? "dd-stepper" : "card-stepper";
+        return `
+          <div class="inline-stepper ${extraCls}" data-med-id="${escapeAttr(med.id)}" data-med-pack="${escapeAttr(pack)}">
+            <button type="button" onclick="changeQty('${safeId}', -1, '${safePack}')" aria-label="Decrease quantity">-</button>
+            <span>${qty}</span>
+            <button type="button" onclick="changeQty('${safeId}', 1, '${safePack}')" aria-label="Increase quantity">+</button>
+          </div>`;
+      }
+
+      if (variant === "dd") {
+        return `<button type="button" class="dd-add" onclick="addToCart('${safeId}')">Add</button>`;
+      }
+      return `<button type="button" class="add-btn" onclick="addToCart('${safeId}')">Add</button>`;
+    }
+
     function renderMedCardHtml(m) {
       const resolvedType = resolveItemType(m);
       const rate = getDiscountRate(resolvedType);
@@ -3455,9 +3497,8 @@
       const discHtml = rate > 0 ? `<span class="disc-tag">${Math.round(rate * 100)}% OFF</span>` : "";
       const oos = m.stock <= 0;
       const packBadge = renderPackBadgeHtml(m);
-      const safeId = String(m.id).replace(/'/g, "\\'");
       return `
-        <div class="med-card">
+        <div class="med-card" data-med-id="${escapeAttr(m.id)}" data-med-pack="${escapeAttr(extractDbPacking(m))}">
           <div>
             <div class="med-badges-row">
               <span class="med-cat-badge ${badgeClass}">${badgeLabel}</span>
@@ -3475,7 +3516,7 @@
             </div>
             ${oos
               ? `<button type="button" class="stock-alert-btn" style="width:100%;font-size:11px;padding:7px 8px;" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">Can't find a medicine? Request Here</button>`
-              : `<button type="button" class="add-btn" onclick="addToCart('${safeId}')">Add to Cart</button>`
+              : `<div class="med-card-action">${renderInlineActionHtml(m, "card")}</div>`
             }
           </div>
         </div>`;
@@ -3587,9 +3628,8 @@
             const net = getNetPrice(m);
             const oos = m.stock <= 0;
             const packBadge = renderPackBadgeHtml(m);
-            const safeId = String(m.id).replace(/'/g, "\\'");
             return `
-              <div class="dd-item">
+              <div class="dd-item" data-med-id="${escapeAttr(m.id)}" data-med-pack="${escapeAttr(extractDbPacking(m))}">
                 <div class="dd-info">
                   <h4>${m.name} ${packBadge}</h4>
                   <p>${m.comp || "Genuine Stock"}</p>
@@ -3601,7 +3641,7 @@
                   </div>
                   ${oos
                     ? `<button type="button" class="dd-req" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">Request Here</button>`
-                    : `<button type="button" class="dd-add" onclick="addFromDropdown('${safeId}')">Add</button>`
+                    : `<div class="dd-card-action">${renderInlineActionHtml(m, "dd")}</div>`
                   }
                 </div>
               </div>`;
@@ -3615,23 +3655,6 @@
       const inputEl = document.getElementById("medSearchInput");
       if (inputEl) inputEl.value = "";
       handleMedicineSearch();
-    }
-
-    function addFromDropdown(id) {
-      addToCart(id);
-      const searchInput = document.getElementById("medSearchInput");
-      searchInput.value = "";
-      const dd = document.getElementById("searchDropdown");
-      dd.classList.remove("open");
-      dd.innerHTML = "";
-      const resultsSection = document.getElementById("searchResultsSection");
-      if (resultsSection) resultsSection.innerHTML = "";
-      categoryFilterActive = false;
-      if (currentCategory === "All") {
-        closeCatalogSection();
-      } else {
-        renderMedicines();
-      }
     }
 
     document.addEventListener("click", (e) => {
@@ -3730,6 +3753,29 @@
       grid.innerHTML = capped.map(renderMedCardHtml).join("");
     }
 
+    function refreshInlineSteppers() {
+      const updateContainer = (selector, variant) => {
+        document.querySelectorAll(selector).forEach(el => {
+          const medId = el.getAttribute("data-med-id");
+          const medPack = el.getAttribute("data-med-pack") || "";
+          const med = MEDICINES.find(m => String(m.id) === String(medId))
+            || cart.find(c => String(c.id) === String(medId) && extractDbPacking(c) === medPack)
+            || cart.find(c => String(c.id) === String(medId));
+          if (!med) return;
+          el.innerHTML = renderInlineActionHtml(med, variant);
+        });
+      };
+      updateContainer(".med-card-action", "card");
+      updateContainer(".dd-card-action", "dd");
+    }
+
+    function syncAllCartViews() {
+      updateCartBadge();
+      renderHomeCartCard();
+      renderCart();
+      refreshInlineSteppers();
+    }
+
     // ---------- CART & CHECKOUT MODAL ----------
     function resetPlaceOrderButton() {
       const btn = document.getElementById("placeOrderBtn");
@@ -3780,9 +3826,7 @@
         cart.push({ ...med, type: resolvedType, packSize: pack, selectedPackSize: pack, qty: 1 });
       }
       saveCart();
-      updateCartBadge();
-      renderHomeCartCard();
-      renderCart();
+      syncAllCartViews();
     }
 
     function changeQty(id, delta, packSize) {
@@ -3795,9 +3839,7 @@
         cart = cart.filter(c => !(String(c.id) === String(id) && extractDbPacking(c) === extractDbPacking(item)));
       }
       saveCart();
-      renderCart();
-      renderHomeCartCard();
-      updateCartBadge();
+      syncAllCartViews();
     }
 
     function saveCart() {
@@ -3817,7 +3859,7 @@
       const totalQty = cart.reduce((s, i) => s + i.qty, 0);
       document.getElementById("homeCartItemCount").textContent = totalQty;
       if (!cart.length) {
-        document.getElementById("homeCartItems").innerHTML = "";
+        document.getElementById("homeCartItems").innerHTML = `<p style="color:#64748b;font-size:12.5px;padding:12px 4px;">Your cart is empty. Search or pick a category to add medicines.</p>`;
       } else {
         document.getElementById("homeCartItems").innerHTML = cart.map(item => {
           const pack = extractDbPacking(item);
@@ -3847,14 +3889,6 @@
       const phoneInput = document.getElementById("custPhone");
       const phoneVal = phoneInput ? phoneInput.value : "";
       syncPromoOfferText(phoneVal);
-      const t = calculateTotals(phoneVal);
-      document.getElementById("homeSumMrp").textContent = `₹${t.mrpTotal.toFixed(2)}`;
-      document.getElementById("homeSumDisc").textContent = `- ₹${t.catDisc.toFixed(2)}`;
-      const homeExtraRow = document.getElementById("homeFirstOrderRow");
-      if (homeExtraRow) homeExtraRow.style.display = t.bonusEligible ? "flex" : "none";
-      document.getElementById("homeSumExtra").textContent = `- ₹${t.extra1.toFixed(2)}`;
-      document.getElementById("homeSumDelivery").textContent = t.deliveryFee === 0 ? "FREE" : `₹${t.deliveryFee.toFixed(2)}`;
-      document.getElementById("homeCartPayable").textContent = `₹${t.payable.toFixed(2)}`;
     }
 
     function getSelectedSlot() {
@@ -4045,7 +4079,6 @@
         // Immediately clear cart and close checkout modal BEFORE writing to localStorage / backend
         cart = [];
         saveCart();
-        updateCartBadge();
         closeModal("checkoutModal");
 
         // Save ONCE to localStorage
@@ -4067,11 +4100,9 @@
 
         recordCompletedPhoneOrder(phone);
         syncPromoOfferText(phone);
-        renderHomeCartCard();
-        renderCart();
         loyaltyPoints += earnedPoints;
         localStorage.setItem("trilax_points", String(loyaltyPoints));
-        updateCartBadge();
+        syncAllCartViews();
         lastReceiptData = orderRecord;
 
         // Send ONCE to Google Sheet backend (non-blocking beacon/fetch with timeout)
@@ -4248,9 +4279,7 @@
         }
       });
       saveCart();
-      updateCartBadge();
-      renderHomeCartCard();
-      renderCart();
+      syncAllCartViews();
       closeModal("trackModal");
       openCheckoutModal();
     }
@@ -4303,7 +4332,6 @@
       );
       if (found && found.stock > 0) {
         addToCart(found.id);
-        renderCart();
         alert(`Added ${found.name} to cart.`);
       } else {
         closeModal("checkoutModal");
