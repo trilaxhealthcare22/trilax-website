@@ -314,43 +314,55 @@
     /* ---------- CAN'T FIND MEDICINE INLINE REQUEST CARD ---------- */
     .med-request-card {
       background: #f0fdf4;
-      border: 1.5px solid #86efac;
+      border: 2px solid #16a34a;
       border-radius: 12px;
-      padding: 16px;
-      margin: 12px 0;
+      padding: 20px;
+      margin: 14px 0 22px;
       text-align: left;
-      box-shadow: var(--shadow);
+      box-shadow: 0 6px 20px rgba(22, 163, 74, 0.12);
     }
     .search-dropdown .med-request-card {
       margin: 10px 12px 12px;
       box-shadow: none;
+      border-width: 1.5px;
+      padding: 14px;
     }
+    .med-request-card h3,
     .med-request-card h4 {
-      font-size: 15px;
+      font-size: 18px;
       font-weight: 800;
       color: #065f46;
       margin-bottom: 4px;
     }
     .med-request-card p {
-      font-size: 12px;
+      font-size: 13px;
       color: #374151;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .med-request-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 10px;
     }
     .med-request-grid .full-span { grid-column: 1 / -1; }
     .med-request-success {
       background: #dcfce7;
-      border: 1px solid #86efac;
-      color: #166534;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      font-weight: 700;
+      border: 1.5px solid #16a34a;
+      color: #14532d;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 800;
       margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* ---------- DEDICATED SEARCH RESULTS SECTION ---------- */
+    #searchResultsSection {
+      margin-bottom: 22px;
+    }
+    #searchResultsSection:empty {
+      display: none;
     }
 
     /* ---------- MAIN CONTAINER & SPLIT HERO ---------- */
@@ -591,10 +603,11 @@
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 9px 12px;
+      padding: 10px 14px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
     }
+    .btn-whatsapp:hover { background: #15803d; }
     .btn-download {
       background: #0f172a;
       color: #fff;
@@ -620,7 +633,7 @@
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       gap: 10px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
     .cat-card {
       background: var(--surface);
@@ -1464,16 +1477,16 @@
                 type="text"
                 id="medSearchInput"
                 placeholder="Search for Medicines and Health Products..."
-                oninput="handleSearchInput()"
-                onkeyup="handleSearchInput()"
-                onfocus="handleSearchInput()"
+                oninput="handleMedicineSearch()"
+                onkeyup="handleMedicineSearch()"
+                onfocus="handleMedicineSearch()"
                 autocomplete="off"
                 aria-label="Search for Medicines and Health Products"
               />
               <button
                 type="button"
                 class="search-lens-btn"
-                onclick="focusAndSearch()"
+                onclick="handleMedicineSearch()"
                 title="Search medicines"
                 aria-label="Search medicines"
               >
@@ -1594,6 +1607,9 @@
         </div>
       </div>
     </section>
+
+    <!-- Dedicated Search Results / Medicine Request Container -->
+    <div id="searchResultsSection"></div>
 
     <!-- Live Medicine Search Results & Request Form (Hidden by Default) -->
     <section id="medicines">
@@ -2271,6 +2287,9 @@
         }
         renderMedicines();
         populateDoseSuggestions();
+        if ((document.getElementById("medSearchInput").value || "").trim() !== "") {
+          handleMedicineSearch();
+        }
         return true;
       }
       return false;
@@ -2393,9 +2412,9 @@
       const safeMed = escapeAttr(prefillMedName || "");
       return `
         <div class="med-request-card" id="${prefix}_card">
-          <h4>Can't Find Your Medicine? Request It Now</h4>
-          <p>We will check availability with our distributors and update you.</p>
-          <div class="med-request-grid">
+          <h3>Can't Find Your Medicine? Request It Now</h3>
+          <p>We will check availability with our distributors and notify you as soon as it arrives in stock.</p>
+          <div class="med-request-grid" id="${prefix}_form">
             <div class="form-field">
               <label>Patient Name *</label>
               <input type="text" id="${prefix}_patient" placeholder="Patient full name" required />
@@ -2409,8 +2428,8 @@
               <input type="text" id="${prefix}_med" value="${safeMed}" placeholder="Medicine name" required />
             </div>
             <div class="form-field">
-              <label>Quantity Needed</label>
-              <input type="number" id="${prefix}_qty" min="1" value="1" />
+              <label>Quantity Needed *</label>
+              <input type="number" id="${prefix}_qty" min="1" value="1" required />
             </div>
             <div class="full-span">
               <button type="button" class="btn-whatsapp" style="width:100%;" onclick="submitMedicineRequest('${prefix}')">
@@ -2428,6 +2447,7 @@
       const medEl = document.getElementById(`${prefix}_med`);
       const qtyEl = document.getElementById(`${prefix}_qty`);
       const msgEl = document.getElementById(`${prefix}_msg`);
+      const formEl = document.getElementById(`${prefix}_form`);
 
       const patientName = (patientEl ? patientEl.value : "").trim();
       const mobile = (mobileEl ? mobileEl.value : "").trim();
@@ -2448,12 +2468,12 @@
       }
 
       const requestEntry = {
-        id: "REQ-" + Date.now().toString().slice(-6) + "-" + Math.floor(10 + Math.random() * 89),
+        id: Date.now(),
         patientName,
         mobile,
         medicineName,
         quantity,
-        date: new Date().toISOString(),
+        date: new Date().toLocaleString(),
         status: "Pending"
       };
 
@@ -2467,12 +2487,150 @@
       existing.unshift(requestEntry);
       localStorage.setItem(MED_REQUEST_STORAGE_KEY, JSON.stringify(existing));
 
+      if (formEl) formEl.style.display = "none";
       if (msgEl) {
-        msgEl.innerHTML = `<div class="med-request-success">✅ Thank you, ${escapeAttr(patientName)}! Your request for <strong>${escapeAttr(medicineName)}</strong> (Qty: ${quantity}) has been saved.</div>`;
+        msgEl.innerHTML = `<div class="med-request-success">✅ Request Sent! We have received your request for ${escapeAttr(medicineName)}. We will notify you on ${escapeAttr(mobile)} as soon as it arrives in stock.</div>`;
       }
-      if (patientEl) patientEl.value = "";
-      if (mobileEl) mobileEl.value = "";
-      if (qtyEl) qtyEl.value = "1";
+    }
+
+    function renderMedCardHtml(m) {
+      const rate = getDiscountRate(m.type);
+      const net = getNetPrice(m);
+      const badgeClass = m.type === "Insulin" ? "insulin" : (m.type === "OTC" ? "otc" : "rx");
+      const discHtml = rate > 0 ? `<span class="disc-tag">${Math.round(rate * 100)}% OFF</span>` : "";
+      const oos = m.stock <= 0;
+      return `
+        <div class="med-card">
+          <div>
+            <span class="med-cat-badge ${badgeClass}">${m.type}</span>
+            ${oos ? `<div class="oos-tag">Out of stock</div>` : ""}
+            <h3>${m.name}</h3>
+            <p class="med-comp">${m.comp || "Genuine Pharmacy Stock"}</p>
+          </div>
+          <div>
+            <div class="price-row">
+              <span class="final-price">₹${net.toFixed(2)}</span>
+              ${rate > 0 ? `<span class="mrp-strike">₹${m.mrp.toFixed(2)}</span>` : ""}
+              ${discHtml}
+            </div>
+            ${oos
+              ? `<button type="button" class="stock-alert-btn" style="width:100%;font-size:11px;padding:7px 8px;" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">🔔 Request Stock Alert</button>`
+              : `<button type="button" class="add-btn" onclick="addToCart('${String(m.id).replace(/'/g, "\\'")}')">Add to Cart</button>`
+            }
+          </div>
+        </div>`;
+    }
+
+    // ---------- DEDICATED UNIFIED MEDICINE SEARCH HANDLER ----------
+    function handleMedicineSearch() {
+      const inputEl = document.getElementById("medSearchInput");
+      const resultsSection = document.getElementById("searchResultsSection");
+      const dd = document.getElementById("searchDropdown");
+      const q = (inputEl ? inputEl.value : "").trim();
+
+      if (q === "") {
+        if (resultsSection) resultsSection.innerHTML = "";
+        if (dd) { dd.classList.remove("open"); dd.innerHTML = ""; }
+        categoryFilterActive = false;
+        if (currentCategory === "All" && !catalogVisible) {
+          closeCatalogSection();
+        } else {
+          renderMedicines();
+        }
+        return;
+      }
+
+      const activeLabel = CATEGORY_LABELS[currentCategory] || "";
+      if (categoryFilterActive && activeLabel && q.toLowerCase() !== activeLabel.toLowerCase()) {
+        categoryFilterActive = false;
+      }
+
+      if (isBlockedNRx(q)) {
+        if (resultsSection) {
+          resultsSection.innerHTML = `
+            <div style="color:#b91c1c;padding:18px;background:#fef2f2;border-radius:12px;text-align:center;border:1.5px solid #fecaca;font-weight:700;">
+              ${NRX_BLOCK_MESSAGE}
+            </div>`;
+        }
+        if (dd) {
+          dd.innerHTML = `<div class="dd-empty"><p style="color:#b91c1c;font-weight:700;">${NRX_BLOCK_MESSAGE}</p></div>`;
+          dd.classList.add("open");
+        }
+        return;
+      }
+
+      const ql = q.toLowerCase();
+      const rawMatches = MEDICINES.filter(m =>
+        !isBlockedNRx(`${m.name} ${m.comp} ${m.type}`) &&
+        `${m.name} ${m.comp} ${m.type} ${m.barcode || ""}`.toLowerCase().includes(ql)
+      );
+      const matches = prioritizeByQuery(rawMatches, ql);
+
+      if (resultsSection) {
+        if (matches.length > 0) {
+          const shown = matches.slice(0, 48);
+          resultsSection.innerHTML = `
+            <div class="results-header">
+              <h2 style="font-size:18px;font-weight:800;">
+                Search Results for "${escapeAttr(q)}" (${matches.length.toLocaleString()} found)
+              </h2>
+              <button type="button" class="close-cat-btn" onclick="clearSearchResults()">✕ Clear Search</button>
+            </div>
+            <div class="medicine-grid">
+              ${shown.map(renderMedCardHtml).join("")}
+            </div>`;
+        } else {
+          resultsSection.innerHTML = buildMedicineRequestCardHtml(q, "searchResReq");
+        }
+      }
+
+      if (dd) {
+        const alertBarHtml = `
+          <div class="dd-stock-alert-bar">
+            <button type="button" class="stock-alert-btn" style="width:100%;" onclick="openStockAlertModal('${q.replace(/'/g, "\\'")}')">
+              🔔 Can't find a medicine or Out of Stock? Request Stock Alert
+            </button>
+          </div>`;
+
+        if (!matches.length) {
+          dd.innerHTML = `
+            <div class="dd-empty">
+              <p style="margin-bottom:4px;">No matching medicine found for "<strong>${escapeAttr(q)}</strong>".</p>
+            </div>
+            ${buildMedicineRequestCardHtml(q, "ddMedReq")}
+            ${alertBarHtml}`;
+        } else {
+          dd.innerHTML = matches.slice(0, 12).map(m => {
+            const rate = getDiscountRate(m.type);
+            const net = getNetPrice(m);
+            const oos = m.stock <= 0;
+            return `
+              <div class="dd-item">
+                <div class="dd-info">
+                  <h4>${m.name}</h4>
+                  <p>${m.comp || "Genuine Stock"}</p>
+                </div>
+                <div class="dd-price">
+                  <div>
+                    <strong style="font-size:13px;">₹${net.toFixed(2)}</strong>
+                    ${rate > 0 ? `<span class="mrp-strike">₹${m.mrp.toFixed(2)}</span>` : ""}
+                  </div>
+                  ${oos
+                    ? `<button type="button" class="dd-req" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">🔔 Stock Alert</button>`
+                    : `<button type="button" class="dd-add" onclick="addFromDropdown('${String(m.id).replace(/'/g, "\\'")}')">Add</button>`
+                  }
+                </div>
+              </div>`;
+          }).join("") + alertBarHtml;
+        }
+        dd.classList.add("open");
+      }
+    }
+
+    function clearSearchResults() {
+      const inputEl = document.getElementById("medSearchInput");
+      if (inputEl) inputEl.value = "";
+      handleMedicineSearch();
     }
 
     // ---------- REQUEST STOCK ALERT MODAL ----------
@@ -2516,88 +2674,6 @@
       document.getElementById("stockAlertConfirmation").style.display = "block";
     }
 
-    // ---------- SEARCH & INSTANT FLOATING DROPDOWN ----------
-    function handleSearchInput() {
-      const q = (document.getElementById("medSearchInput").value || "").trim();
-      const dd = document.getElementById("searchDropdown");
-      if (!q) {
-        dd.classList.remove("open");
-        dd.innerHTML = "";
-        categoryFilterActive = false;
-        if (currentCategory === "All" && !catalogVisible) {
-          closeCatalogSection();
-        } else {
-          renderMedicines();
-        }
-        return;
-      }
-
-      const activeLabel = CATEGORY_LABELS[currentCategory] || "";
-      if (categoryFilterActive && activeLabel && q.toLowerCase() !== activeLabel.toLowerCase()) {
-        categoryFilterActive = false;
-      }
-
-      catalogVisible = true;
-      document.getElementById("medicines").classList.add("visible");
-      renderMedicines();
-
-      if (isBlockedNRx(q)) {
-        dd.innerHTML = `
-          <div class="dd-empty">
-            <p style="margin-bottom:8px;color:#b91c1c;font-weight:700;">${NRX_BLOCK_MESSAGE}</p>
-          </div>`;
-        dd.classList.add("open");
-        return;
-      }
-
-      const ql = q.toLowerCase();
-      const rawMatches = MEDICINES.filter(m =>
-        !isBlockedNRx(`${m.name} ${m.comp}`) &&
-        `${m.name} ${m.comp} ${m.barcode || ""}`.toLowerCase().includes(ql)
-      );
-      const matches = prioritizeByQuery(rawMatches, ql).slice(0, 12);
-
-      const alertBarHtml = `
-        <div class="dd-stock-alert-bar">
-          <button type="button" class="stock-alert-btn" style="width:100%;" onclick="openStockAlertModal('${q.replace(/'/g, "\\'")}')">
-            🔔 Can't find a medicine or Out of Stock? Request Stock Alert
-          </button>
-        </div>`;
-
-      if (!matches.length) {
-        dd.innerHTML = `
-          <div class="dd-empty">
-            <p style="margin-bottom:4px;">No matching medicine found for "<strong>${escapeAttr(q)}</strong>".</p>
-          </div>
-          ${buildMedicineRequestCardHtml(q, "ddMedReq")}
-          ${alertBarHtml}`;
-      } else {
-        dd.innerHTML = matches.map(m => {
-          const rate = getDiscountRate(m.type);
-          const net = getNetPrice(m);
-          const oos = m.stock <= 0;
-          return `
-            <div class="dd-item">
-              <div class="dd-info">
-                <h4>${m.name}</h4>
-                <p>${m.comp || "Genuine Stock"}</p>
-              </div>
-              <div class="dd-price">
-                <div>
-                  <strong style="font-size:13px;">₹${net.toFixed(2)}</strong>
-                  ${rate > 0 ? `<span class="mrp-strike">₹${m.mrp.toFixed(2)}</span>` : ""}
-                </div>
-                ${oos
-                  ? `<button type="button" class="dd-req" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">🔔 Stock Alert</button>`
-                  : `<button type="button" class="dd-add" onclick="addFromDropdown('${String(m.id).replace(/'/g, "\\'")}')">Add</button>`
-                }
-              </div>
-            </div>`;
-        }).join("") + alertBarHtml;
-      }
-      dd.classList.add("open");
-    }
-
     function addFromDropdown(id) {
       addToCart(id);
       const searchInput = document.getElementById("medSearchInput");
@@ -2605,6 +2681,8 @@
       const dd = document.getElementById("searchDropdown");
       dd.classList.remove("open");
       dd.innerHTML = "";
+      const resultsSection = document.getElementById("searchResultsSection");
+      if (resultsSection) resultsSection.innerHTML = "";
       categoryFilterActive = false;
       if (currentCategory === "All") {
         closeCatalogSection();
@@ -2618,16 +2696,6 @@
         document.getElementById("searchDropdown").classList.remove("open");
       }
     });
-
-    function focusAndSearch() {
-      const input = document.getElementById("medSearchInput");
-      input.focus();
-      if (input.value.trim()) {
-        handleSearchInput();
-      } else {
-        showCatalogSection("All");
-      }
-    }
 
     function showCatalogSection(cat) {
       currentCategory = cat || "All";
@@ -2666,6 +2734,12 @@
       const sec = document.getElementById("medicines");
       sec.classList.add("visible");
       renderMedicines();
+      if (cat !== "All") {
+        handleMedicineSearch();
+      } else {
+        const resultsSection = document.getElementById("searchResultsSection");
+        if (resultsSection) resultsSection.innerHTML = "";
+      }
       sec.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
@@ -2723,33 +2797,7 @@
       }
       if (reqHost) reqHost.innerHTML = "";
 
-      grid.innerHTML = capped.map(m => {
-        const rate = getDiscountRate(m.type);
-        const net = getNetPrice(m);
-        const badgeClass = m.type === "Insulin" ? "insulin" : (m.type === "OTC" ? "otc" : "rx");
-        const discHtml = rate > 0 ? `<span class="disc-tag">${Math.round(rate * 100)}% OFF</span>` : "";
-        const oos = m.stock <= 0;
-        return `
-          <div class="med-card">
-            <div>
-              <span class="med-cat-badge ${badgeClass}">${m.type}</span>
-              ${oos ? `<div class="oos-tag">Out of stock</div>` : ""}
-              <h3>${m.name}</h3>
-              <p class="med-comp">${m.comp || "Genuine Pharmacy Stock"}</p>
-            </div>
-            <div>
-              <div class="price-row">
-                <span class="final-price">₹${net.toFixed(2)}</span>
-                ${rate > 0 ? `<span class="mrp-strike">₹${m.mrp.toFixed(2)}</span>` : ""}
-                ${discHtml}
-              </div>
-              ${oos
-                ? `<button type="button" class="stock-alert-btn" style="width:100%;font-size:11px;padding:7px 8px;" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">🔔 Request Stock Alert</button>`
-                : `<button type="button" class="add-btn" onclick="addToCart('${String(m.id).replace(/'/g, "\\'")}')">+ Add to Cart</button>`
-              }
-            </div>
-          </div>`;
-      }).join("");
+      grid.innerHTML = capped.map(renderMedCardHtml).join("");
     }
 
     // ---------- CART & CHECKOUT MODAL ----------
@@ -3159,7 +3207,7 @@
       } else {
         closeModal("checkoutModal");
         document.getElementById("medSearchInput").value = code;
-        handleSearchInput();
+        handleMedicineSearch();
       }
     }
 
