@@ -4732,5 +4732,88 @@
   });
 })();
 </script>
+  <!-- COMPACT LEFT-ONLY SEARCH DROPDOWN + 2-SEC AUTO CLOSE -->
+<style>
+  /* Keep search dropdown strictly within the left search bar width (never covering Your Cart) */
+  input[placeholder*="Search for Medicines"],
+  #medicineSearchInput,
+  #searchInput {
+    position: relative !important;
+  }
+
+  #searchResults,
+  #searchDropdown,
+  .search-results,
+  .search-dropdown,
+  [id*="searchResult"],
+  [class*="search-result"] {
+    width: calc(62% - 24px) !important;
+    max-width: 720px !important;
+    max-height: 270px !important;
+    overflow-y: auto !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14) !important;
+    z-index: 9999 !important;
+  }
+
+  @media (max-width: 768px) {
+    #searchResults,
+    #searchDropdown,
+    .search-results,
+    .search-dropdown,
+    [id*="searchResult"],
+    [class*="search-result"] {
+      width: calc(100% - 24px) !important;
+      max-width: 100% !important;
+    }
+  }
+</style>
+
+<script>
+(function() {
+  let autoClearSearchTimer = null;
+
+  function hideSearchNow() {
+    const searchInput = document.querySelector('input[placeholder*="Search for Medicines"], #medicineSearchInput, #searchInput');
+    document.querySelectorAll('#searchResults, #searchDropdown, .search-results, .search-dropdown, [id*="searchResult"], [class*="search-result"]').forEach(el => {
+      el.style.display = 'none';
+      el.innerHTML = '';
+    });
+    if (searchInput) {
+      searchInput.value = '';
+      searchInput.focus();
+    }
+  }
+
+  function scheduleSearchAutoReset() {
+    clearTimeout(autoClearSearchTimer);
+    autoClearSearchTimer = setTimeout(hideSearchNow, 2000);
+  }
+
+  // Re-enable dropdown display whenever user types again
+  document.addEventListener('input', function(e) {
+    if (e.target && (e.target.matches('input[placeholder*="Search for Medicines"], #medicineSearchInput, #searchInput'))) {
+      clearTimeout(autoClearSearchTimer);
+      document.querySelectorAll('#searchResults, #searchDropdown, .search-results, .search-dropdown, [id*="searchResult"], [class*="search-result"]').forEach(el => {
+        if (e.target.value.trim().length > 0) {
+          el.style.display = 'block';
+        }
+      });
+    }
+  }, true);
+
+  // Trigger 2-second auto-close on Add, +, or - click
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const txt = (btn.textContent || '').trim();
+    if (txt === 'Add' || txt === '+' || txt === '-' || txt === '−') {
+      scheduleSearchAutoReset();
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
