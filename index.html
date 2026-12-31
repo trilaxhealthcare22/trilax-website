@@ -312,6 +312,37 @@
       white-space: nowrap;
     }
 
+    /* ---------- PACK SIZE BADGE & SELECTOR ---------- */
+    .pack-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #0f3d3e;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 4px;
+      padding: 1px 6px;
+      margin-left: 4px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .pack-select {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f3d3e;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .pack-select-card {
+      width: 100%;
+      margin-bottom: 8px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+    }
+
     /* ---------- CAN'T FIND MEDICINE INLINE REQUEST CARD ---------- */
     .med-request-card {
       background: #f0fdf4;
@@ -675,6 +706,13 @@
       justify-content: space-between;
       box-shadow: var(--shadow);
     }
+    .med-badges-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
     .med-cat-badge {
       font-size: 10px;
       font-weight: 700;
@@ -684,7 +722,6 @@
       background: #f1f5f9;
       color: #475569;
       width: fit-content;
-      margin-bottom: 6px;
     }
     .med-cat-badge.rx { background: #e0f2fe; color: #0369a1; }
     .med-cat-badge.insulin { background: #fef3c7; color: #b45309; }
@@ -1738,6 +1775,7 @@
 
       <div class="checkout-panel">
         <h4>Bill Summary</h4>
+        <div id="billItemsBreakdown" style="font-size:12px;color:#334155;margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed var(--border);"></div>
         <div class="summary-line"><span>Item Total (MRP)</span><span id="sumMrp">₹0.00</span></div>
         <div class="summary-line" style="color:var(--green);"><span>Discount</span><span id="sumDisc">-₹0.00</span></div>
         <div class="summary-line" id="firstOrderRow" style="color:var(--primary);"><span>1st Online Order Bonus (Extra 1%)</span><span id="sumExtra">-₹0.00</span></div>
@@ -2016,6 +2054,7 @@
     const SHEET_SYNC_URL = "https://script.google.com/macros/s/AKfycbyacl5J2LhWVygx2bvc-1w_MsxkmYO32MPQ-P1jbW3sNAaksBOVKQXxSBXGAMb88l7SXg/exec";
     const STORE_PHONE = "7381987345";
     const MED_REQUEST_STORAGE_KEY = "trilax_medicine_requests";
+    const PACK_SIZE_OPTIONS = ["10 Strip", "15 Strip", "1 Bottle", "1 Drop"];
 
     const NRX_ALLOW_REGEX = /\b(PREGABALIN|PREGALIN|MAXGALIN|GABAPENTIN|GABANTIN)\b/i;
     const NRX_BLOCK_REGEX = /\b(NRX|ALPRAX|ALPRAZOLAM|ALZOLAM|RESTYL|TRIKA|CLONOTRIL|CLONAZEPAM|PETRIL|LONAZEP|ATIVAN|LORAZEPAM|DIAZEPAM|VALIUM|CALMPOSE|NITREST|ZOLFRESH|ZOLPIDEM|NITRAZEPAM|NITRAVET|ETIZOLAM|ETIZOLA|SOLOPOSE|TRAMADOL|ULTRACET|CODEINE|COREX|PHENSEDYL|TOSSEX|MORPHINE|FENTANYL|BUPRENORPHINE|PENTAZOCINE|FORTWIN|MIDAZOLAM|CHLORDIAZEPOXIDE|LIBRIUM|PHENOBARBITONE|GARDENAL|METHYLPHENIDATE|MODAFINIL)\b/i;
@@ -2066,11 +2105,52 @@
       { id: "12", name: "PAMPERS ACTIVE BABY SMALL", comp: "Baby Care Diapers", mrp: 399, type: "OTC", stock: 12, barcode: "" }
     ];
 
+    // ---------- PACK SIZE DETECTION & SELECTION ----------
+    function detectDefaultPackSize(item) {
+      if (item && typeof item === "object") {
+        const explicit = String(item.packSize || item.packing || "").trim();
+        if (explicit) return explicit;
+      }
+      const name = String((item && item.name) || "").toUpperCase();
+      if (/\b(DROP|DROPS)\b/.test(name)) return "1 Drop";
+      if (/\b(SYP|SYRUP|SUSP|LIQ|BOTTLE|TONIC|SOL)\b/.test(name)) return "1 Bottle";
+      if (/\b15('S|T)?\b/.test(name)) return "15 Strip";
+      return "10 Strip";
+    }
+
+    let selectedPackById = {};
+
+    function getSelectedPackSize(itemOrId) {
+      const id = typeof itemOrId === "object" && itemOrId ? String(itemOrId.id) : String(itemOrId || "");
+      if (typeof itemOrId === "object" && itemOrId && itemOrId.selectedPackSize) {
+        return itemOrId.selectedPackSize;
+      }
+      if (selectedPackById[id]) return selectedPackById[id];
+      const med = typeof itemOrId === "object" && itemOrId ? itemOrId : MEDICINES.find(m => String(m.id) === id);
+      return detectDefaultPackSize(med);
+    }
+
+    function setCardPackSize(id, packVal) {
+      selectedPackById[String(id)] = packVal;
+    }
+
+    function renderPackOptionsHtml(selectedVal) {
+      const opts = [...PACK_SIZE_OPTIONS];
+      if (selectedVal && !opts.includes(selectedVal)) opts.unshift(selectedVal);
+      return opts.map(p => `<option value="${escapeAttr(p)}"${p === selectedVal ? " selected" : ""}>${escapeAttr(p)}</option>`).join("");
+    }
+
     let MEDICINES = [...FALLBACK_MEDICINES];
     let currentCategory = "All";
     let categoryFilterActive = false;
     let catalogVisible = false;
-    let cart = JSON.parse(localStorage.getItem("trilax_cart") || "[]").filter(item => !isBlockedNRx(`${item.name || ""} ${item.comp || ""}`));
+    let cart = JSON.parse(localStorage.getItem("trilax_cart") || "[]")
+      .filter(item => !isBlockedNRx(`${item.name || ""} ${item.comp || ""}`))
+      .map(item => ({
+        ...item,
+        packSize: detectDefaultPackSize(item),
+        selectedPackSize: item.selectedPackSize || detectDefaultPackSize(item)
+      }));
     let orderHistory = JSON.parse(localStorage.getItem("trilax_orders") || "[]");
     let loyaltyPoints = parseInt(localStorage.getItem("trilax_points") || "0", 10);
     let lastReceiptData = null;
@@ -2203,14 +2283,18 @@
       const mrp = Number.isFinite(rawMrp) && rawMrp > 0 ? rawMrp : 0;
       const stockVal = row.stock !== undefined && row.stock !== "" ? parseInt(row.stock, 10) : 10;
       const stock = Number.isFinite(stockVal) ? stockVal : 10;
+      const rawPack = String(row.packSize || row.packing || "").trim();
+      const id = String(row.id || row.sku || row.code || `med_${idx}`);
+      const packSize = rawPack || detectDefaultPackSize({ name });
       return {
-        id: String(row.id || row.sku || row.code || `med_${idx}`),
+        id,
         name,
         comp,
         mrp,
         type: classifyProductType(name, rawType),
         stock,
-        barcode: String(row.barcode || row.code || row.ean || "").trim()
+        barcode: String(row.barcode || row.code || row.ean || "").trim(),
+        packSize
       };
     }
 
@@ -2462,10 +2546,15 @@
       const badgeClass = m.type === "Insulin" ? "insulin" : (m.type === "OTC" ? "otc" : "rx");
       const discHtml = rate > 0 ? `<span class="disc-tag">${Math.round(rate * 100)}% OFF</span>` : "";
       const oos = m.stock <= 0;
+      const packSize = getSelectedPackSize(m);
+      const safeId = String(m.id).replace(/'/g, "\\'");
       return `
         <div class="med-card">
           <div>
-            <span class="med-cat-badge ${badgeClass}">${m.type}</span>
+            <div class="med-badges-row">
+              <span class="med-cat-badge ${badgeClass}">${m.type}</span>
+              <span class="pack-badge">${escapeAttr(packSize)}</span>
+            </div>
             ${oos ? `<div class="oos-tag">Out of stock</div>` : ""}
             <h3>${m.name}</h3>
             <p class="med-comp">${m.comp || "Genuine Pharmacy Stock"}</p>
@@ -2476,9 +2565,12 @@
               ${rate > 0 ? `<span class="mrp-strike">₹${m.mrp.toFixed(2)}</span>` : ""}
               ${discHtml}
             </div>
+            <select class="pack-select pack-select-card" aria-label="Select pack size for ${escapeAttr(m.name)}" onchange="setCardPackSize('${safeId}', this.value)">
+              ${renderPackOptionsHtml(packSize)}
+            </select>
             ${oos
               ? `<button type="button" class="stock-alert-btn" style="width:100%;font-size:11px;padding:7px 8px;" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">Can't find a medicine? Request Here</button>`
-              : `<button type="button" class="add-btn" onclick="addToCart('${String(m.id).replace(/'/g, "\\'")}')">Add to Cart</button>`
+              : `<button type="button" class="add-btn" onclick="addToCart('${safeId}')">Add to Cart</button>`
             }
           </div>
         </div>`;
@@ -2610,10 +2702,12 @@
             const rate = getDiscountRate(m.type);
             const net = getNetPrice(m);
             const oos = m.stock <= 0;
+            const packSize = getSelectedPackSize(m);
+            const safeId = String(m.id).replace(/'/g, "\\'");
             return `
               <div class="dd-item">
                 <div class="dd-info">
-                  <h4>${m.name}</h4>
+                  <h4>${m.name} <span class="pack-badge">${escapeAttr(packSize)}</span></h4>
                   <p>${m.comp || "Genuine Stock"}</p>
                 </div>
                 <div class="dd-price">
@@ -2623,7 +2717,7 @@
                   </div>
                   ${oos
                     ? `<button type="button" class="dd-req" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">Request Here</button>`
-                    : `<button type="button" class="dd-add" onclick="addFromDropdown('${String(m.id).replace(/'/g, "\\'")}')">Add</button>`
+                    : `<button type="button" class="dd-add" onclick="addFromDropdown('${safeId}')">Add</button>`
                   }
                 </div>
               </div>`;
@@ -2782,20 +2876,40 @@
         alert(NRX_BLOCK_MESSAGE);
         return;
       }
-      const existing = cart.find(c => String(c.id) === String(id));
-      if (existing) existing.qty += 1;
-      else cart.push({ ...med, qty: 1 });
+      const packSize = getSelectedPackSize(med);
+      const existing = cart.find(c => String(c.id) === String(id) && getSelectedPackSize(c) === packSize);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...med, packSize, selectedPackSize: packSize, qty: 1 });
+      }
       saveCart();
       updateCartBadge();
       renderHomeCartCard();
       renderCart();
     }
 
-    function changeQty(id, delta) {
-      const item = cart.find(c => String(c.id) === String(id));
+    function changeCartItemPackSize(idx, newPack) {
+      const item = cart[idx];
+      if (!item) return;
+      item.selectedPackSize = newPack;
+      item.packSize = newPack;
+      saveCart();
+      renderHomeCartCard();
+      renderCart();
+    }
+
+    function changeQty(id, delta, packSize) {
+      const item = packSize
+        ? cart.find(c => String(c.id) === String(id) && getSelectedPackSize(c) === packSize)
+        : cart.find(c => String(c.id) === String(id));
       if (!item) return;
       item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(c => String(c.id) !== String(id));
+      if (item.qty <= 0) {
+        cart = packSize
+          ? cart.filter(c => !(String(c.id) === String(id) && getSelectedPackSize(c) === packSize))
+          : cart.filter(c => String(c.id) !== String(id));
+      }
       saveCart();
       renderCart();
       renderHomeCartCard();
@@ -2831,18 +2945,26 @@
         document.getElementById("homeCartPayable").textContent = "₹0.00";
         return;
       }
-      document.getElementById("homeCartItems").innerHTML = cart.map(item => `
-        <div class="home-cart-item">
-          <div>
-            <strong>${item.name}</strong><br />
-            <small style="color:#64748b;">₹${(getNetPrice(item) * item.qty).toFixed(2)} (₹${getNetPrice(item).toFixed(2)} each)</small>
-          </div>
-          <div style="display:flex;align-items:center;gap:5px;">
-            <button type="button" class="qty-btn" onclick="changeQty('${String(item.id).replace(/'/g, "\\'")}', -1)">-</button>
-            <span>${item.qty}</span>
-            <button type="button" class="qty-btn" onclick="changeQty('${String(item.id).replace(/'/g, "\\'")}', 1)">+</button>
-          </div>
-        </div>`).join("");
+      document.getElementById("homeCartItems").innerHTML = cart.map((item, idx) => {
+        const pack = getSelectedPackSize(item);
+        const safeId = String(item.id).replace(/'/g, "\\'");
+        const safePack = String(pack).replace(/'/g, "\\'");
+        return `
+          <div class="home-cart-item">
+            <div>
+              <strong>${item.name}</strong> <span class="pack-badge">${escapeAttr(pack)}</span><br />
+              <small style="color:#64748b;">₹${(getNetPrice(item) * item.qty).toFixed(2)} (₹${getNetPrice(item).toFixed(2)} each)</small>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <select class="pack-select" aria-label="Pack size for ${escapeAttr(item.name)}" onchange="changeCartItemPackSize(${idx}, this.value)">
+                ${renderPackOptionsHtml(pack)}
+              </select>
+              <button type="button" class="qty-btn" onclick="changeQty('${safeId}', -1, '${safePack}')">-</button>
+              <span>${item.qty}</span>
+              <button type="button" class="qty-btn" onclick="changeQty('${safeId}', 1, '${safePack}')">+</button>
+            </div>
+          </div>`;
+      }).join("");
       const t = calculateTotals();
       document.getElementById("homeCartPayable").textContent = `₹${t.payable.toFixed(2)}`;
     }
@@ -2878,23 +3000,37 @@
 
     function renderCart() {
       const list = document.getElementById("cartItemsList");
+      const billBreakdown = document.getElementById("billItemsBreakdown");
       if (list) {
         if (!cart.length) {
           list.innerHTML = `<p style="color:#64748b;font-size:13px;padding:10px 0;">Your cart is empty.</p>`;
         } else {
-          list.innerHTML = cart.map(item => `
-            <div class="cart-item">
-              <div>
-                <strong>${item.name}</strong><br />
-                <small style="color:#64748b;">₹${getNetPrice(item).toFixed(2)} × ${item.qty}</small>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px;">
-                <button type="button" class="qty-btn" onclick="changeQty('${String(item.id).replace(/'/g, "\\'")}', -1)">-</button>
-                <span>${item.qty}</span>
-                <button type="button" class="qty-btn" onclick="changeQty('${String(item.id).replace(/'/g, "\\'")}', 1)">+</button>
-              </div>
-            </div>`).join("");
+          list.innerHTML = cart.map((item, idx) => {
+            const pack = getSelectedPackSize(item);
+            const safeId = String(item.id).replace(/'/g, "\\'");
+            const safePack = String(pack).replace(/'/g, "\\'");
+            return `
+              <div class="cart-item">
+                <div>
+                  <strong>${item.name}</strong> <span class="pack-badge">${escapeAttr(pack)}</span><br />
+                  <small style="color:#64748b;">₹${getNetPrice(item).toFixed(2)} × ${item.qty}</small>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <select class="pack-select" aria-label="Pack size for ${escapeAttr(item.name)}" onchange="changeCartItemPackSize(${idx}, this.value)">
+                    ${renderPackOptionsHtml(pack)}
+                  </select>
+                  <button type="button" class="qty-btn" onclick="changeQty('${safeId}', -1, '${safePack}')">-</button>
+                  <span>${item.qty}</span>
+                  <button type="button" class="qty-btn" onclick="changeQty('${safeId}', 1, '${safePack}')">+</button>
+                </div>
+              </div>`;
+          }).join("");
         }
+      }
+      if (billBreakdown) {
+        billBreakdown.innerHTML = cart.length
+          ? cart.map(item => `<div class="summary-line"><span>${escapeAttr(item.name)} (${escapeAttr(getSelectedPackSize(item))}) × ${item.qty}</span><span>₹${(getNetPrice(item) * item.qty).toFixed(2)}</span></div>`).join("")
+          : "";
       }
       const t = calculateTotals();
       document.getElementById("sumMrp").textContent = `₹${t.mrpTotal.toFixed(2)}`;
@@ -2928,6 +3064,7 @@
       const totals = calculateTotals();
       const payMode = getSelectedPayMode();
       const orderId = "TH-" + Date.now().toString().slice(-6);
+      const formattedItems = cart.map(i => `${i.name} [${getSelectedPackSize(i)}] x${i.qty}`).join(", ");
       const payload = {
         orderId,
         timestamp: new Date().toISOString(),
@@ -2937,7 +3074,7 @@
         address,
         deliverySlot: totals.slot,
         paymentMode: payMode,
-        items: cart.map(i => `${i.name} x${i.qty}`).join(", "),
+        items: formattedItems,
         mrpTotal: totals.mrpTotal,
         categoryDiscount: totals.catDisc,
         extraDiscount: totals.extra1,
@@ -2961,7 +3098,7 @@
       loyaltyPoints += totals.earnedPoints;
       localStorage.setItem("trilax_points", String(loyaltyPoints));
 
-      const orderRecord = { ...payload, cartSnapshot: cart.map(i => ({ ...i })) };
+      const orderRecord = { ...payload, cartSnapshot: cart.map(i => ({ ...i, packSize: getSelectedPackSize(i), selectedPackSize: getSelectedPackSize(i) })) };
       orderHistory.unshift(orderRecord);
       localStorage.setItem("trilax_orders", JSON.stringify(orderHistory.slice(0, 15)));
       lastReceiptData = orderRecord;
@@ -2976,7 +3113,7 @@
       `;
       document.getElementById("receiptRows").innerHTML = cart.map(i => `
         <tr>
-          <td>${i.name}</td>
+          <td>${i.name} <small>(${escapeAttr(getSelectedPackSize(i))})</small></td>
           <td class="right">${i.qty}</td>
           <td class="right">${(getNetPrice(i) * i.qty).toFixed(2)}</td>
         </tr>`).join("");
@@ -3106,9 +3243,10 @@
         return;
       }
       order.cartSnapshot.forEach(item => {
-        const existing = cart.find(c => String(c.id) === String(item.id));
+        const pack = detectDefaultPackSize(item);
+        const existing = cart.find(c => String(c.id) === String(item.id) && getSelectedPackSize(c) === pack);
         if (existing) existing.qty += item.qty;
-        else cart.push({ ...item });
+        else cart.push({ ...item, packSize: pack, selectedPackSize: pack });
       });
       saveCart();
       updateCartBadge();
@@ -3306,9 +3444,10 @@
             const net = getNetPrice(m);
             const rate = getDiscountRate(m.type);
             const oos = m.stock <= 0;
+            const pack = getSelectedPackSize(m);
             return `
               <div class="chat-med-card">
-                <strong>${m.name}</strong><br/>
+                <strong>${m.name}</strong> <span class="pack-badge">${escapeAttr(pack)}</span><br/>
                 <span style="font-size:11px;color:#475569;">MRP: ₹${m.mrp.toFixed(2)} • Price: <strong>₹${net.toFixed(2)}</strong>${rate > 0 ? ` (${Math.round(rate * 100)}% OFF)` : ""}</span><br/>
                 <span style="font-size:11px;font-weight:700;color:${oos ? "#b91c1c" : "#15803d"};">${oos ? "Out of Stock" : "In Stock"}</span><br/>
                 ${oos
