@@ -63,6 +63,7 @@
       gap: 8px;
       flex-wrap: wrap;
       margin-bottom: 14px;
+      align-items: center;
     }
     .tab-btn {
       border: 1px solid var(--line);
@@ -78,6 +79,40 @@
       background: var(--teal);
       color: #FFFFFF;
       border-color: var(--teal);
+    }
+
+    @keyframes blinkRedGreen {
+      0%, 49% {
+        background-color: #DC2626;
+        color: #FFFFFF;
+        border-color: #991B1B;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.35);
+      }
+      50%, 100% {
+        background-color: #16A34A;
+        color: #FFFFFF;
+        border-color: #166534;
+        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.35);
+      }
+    }
+
+    .blink-red-green {
+      animation: blinkRedGreen 0.9s infinite;
+    }
+
+    .top-alert-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .top-alert-badge.active {
+      display: inline-flex;
     }
 
     .stats-grid {
@@ -216,6 +251,25 @@
     .paid-badge.unpaid { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
     .actions-col { display: flex; flex-direction: column; gap: 6px; min-width: 138px; }
 
+    .req-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .req-badge.pending {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+    }
+    .req-badge.available {
+      background: #ECFDF5;
+      color: #047857;
+      border: 1px solid #A7F3D0;
+    }
+
     /* Delivery Boy & Collection Cell */
     .rider-cell {
       display: flex;
@@ -236,7 +290,7 @@
     .collection-select.upi { background: #EFF6FF; border-color: #93C5FD; color: #1E40AF; font-weight: 700; }
     .collection-select.pending { background: #FFF7ED; border-color: #FDBA74; color: #9A3412; font-weight: 700; }
 
-    /* Clinic Appointments Panel */
+    /* Clinic Appointments & Medicine Requests Panel */
     .clinic-card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -291,6 +345,9 @@
       </div>
     </div>
     <div class="top-actions">
+      <button type="button" class="top-alert-badge blink-red-green" id="topMedicineAlertBadge" title="Click to review pending medicine requests">
+        💊 Pending Medicine Request Alert (<span id="topPendingCount">0</span>)
+      </button>
       <button type="button" class="btn btn-light" id="soundToggleBtn">🔔 New Order Sound Alert: ON</button>
       <button type="button" class="btn btn-coral" id="shareLaunchBtn">📣 Copy / Share New Year Launch Message</button>
       <button type="button" class="btn btn-light" id="exportCsvBtn">📥 Export Daily Report (CSV)</button>
@@ -302,6 +359,7 @@
     <div class="view-tabs" role="tablist">
       <button type="button" class="tab-btn active" id="tabOrdersBtn" role="tab" aria-selected="true">💊 Medicine Orders</button>
       <button type="button" class="tab-btn" id="tabClinicBtn" role="tab" aria-selected="false">🩺 Dr. Soumya Ranjan Das Clinic Appointments (<span id="clinicCountBadge">0</span>)</button>
+      <button type="button" class="tab-btn" id="tabRequestsBtn" role="tab" aria-selected="false">💊 Medicine Requests (<span id="requestsPendingBadge">0</span>)</button>
     </div>
 
     <section id="ordersSection">
@@ -419,6 +477,37 @@
         </div>
       </div>
     </section>
+
+    <section id="requestsSection" style="display:none;">
+      <div class="clinic-card">
+        <div class="clinic-header">
+          <div>
+            <h2>💊 Customer Medicine Requests</h2>
+            <p class="clinic-sub">Live sync from <code>trilax_medicine_requests</code> • Pending requests blink Red/Green until marked Available</p>
+          </div>
+          <div class="sync-meta" id="requestsSyncMeta">Watching localStorage every 1s</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date &amp; Time</th>
+                <th>Patient Name</th>
+                <th>Mobile Number</th>
+                <th>Medicine Name</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="requestsBody">
+              <tr><td colspan="7" style="text-align:center;padding:24px;color:#64748B;">No medicine requests found.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -433,10 +522,15 @@
     const RIDER_MAP_KEY = "trilax_admin_rider_v1";
     const DELETED_IDS_KEY = "trilax_admin_deleted_v1";
     const CLINIC_APPT_KEY = "trilax_clinic_appointments_v1";
+    const MEDICINE_REQUESTS_KEY = "trilax_medicine_requests";
 
     let orders = [];
     let appointments = [];
+    let medicineRequests = [];
     let knownOrderIds = new Set();
+    let knownPendingRequestIds = new Set();
+    let lastRequestsSnapshot = "";
+    let lastRemotePollAt = 0;
     let soundEnabled = true;
 
     function esc(v) {
@@ -471,6 +565,110 @@
 
     function saveArray(key, arr) {
       try { localStorage.setItem(key, JSON.stringify(arr)); } catch (_) {}
+    }
+
+    function getRequestKey(req, idx) {
+      const id = String(req?.id ?? req?.requestId ?? req?.token ?? "").trim();
+      if (id) return id;
+      return [
+        req?.dateTime ?? req?.datetime ?? req?.date ?? req?.timestamp ?? "",
+        req?.phone ?? req?.mobile ?? "",
+        req?.medicine ?? req?.medicineName ?? "",
+        idx
+      ].join("|");
+    }
+
+    function normalizeMedicineRequest(req, idx) {
+      const obj = req && typeof req === "object" ? req : {};
+      const statusRaw = String(obj.status ?? "Pending").trim();
+      const status = /^available$/i.test(statusRaw) ? "Available" : "Pending";
+      return {
+        _key: getRequestKey(obj, idx),
+        id: obj.id ?? obj.requestId ?? "",
+        dateTime: String(obj.dateTime ?? obj.datetime ?? obj.timestamp ?? obj.date ?? "").trim(),
+        patientName: String(obj.patientName ?? obj.name ?? obj.patient ?? "").trim(),
+        mobile: String(obj.mobile ?? obj.phone ?? "").replace(/\D/g, "").slice(-10),
+        medicineName: String(obj.medicineName ?? obj.medicine ?? obj.medicines ?? "").trim(),
+        quantity: String(obj.quantity ?? obj.qty ?? "1").trim() || "1",
+        status
+      };
+    }
+
+    function updateMedicineRequestAlerts(isInitial = false) {
+      const pendingCount = medicineRequests.filter((r) => r.status !== "Available").length;
+      const tabRequestsBtn = document.getElementById("tabRequestsBtn");
+      const topAlertBadge = document.getElementById("topMedicineAlertBadge");
+
+      document.getElementById("requestsPendingBadge").textContent = String(pendingCount);
+      document.getElementById("topPendingCount").textContent = String(pendingCount);
+
+      if (pendingCount > 0) {
+        tabRequestsBtn.classList.add("blink-red-green");
+        topAlertBadge.classList.add("active");
+      } else {
+        tabRequestsBtn.classList.remove("blink-red-green");
+        topAlertBadge.classList.remove("active");
+      }
+
+      const currentPendingKeys = new Set(
+        medicineRequests.filter((r) => r.status !== "Available").map((r) => r._key)
+      );
+      if (!isInitial && knownPendingRequestIds.size >= 0) {
+        const hasBrandNewPending = [...currentPendingKeys].some((k) => !knownPendingRequestIds.has(k));
+        if (hasBrandNewPending) {
+          playAlertBeep();
+        }
+      }
+      knownPendingRequestIds = currentPendingKeys;
+    }
+
+    function renderMedicineRequestsTable() {
+      const tbody = document.getElementById("requestsBody");
+      if (!medicineRequests.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:#64748B;">No medicine requests found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = medicineRequests.map((r, idx) => {
+        const isAvailable = r.status === "Available";
+        const badgeClass = isAvailable ? "req-badge available" : "req-badge pending";
+        const phoneDigits = String(r.mobile || "").replace(/\D/g, "").slice(-10);
+        const msg = `Hello ${r.patientName || "Customer"}, good news from TRILAX HEALTHCARE! Your requested medicine '${r.medicineName}' (Qty: ${r.quantity}) is now available in stock. Visit our store or order online at trilaxhealthcare.com now!`;
+        const waHref = phoneDigits.length === 10
+          ? `https://wa.me/91${phoneDigits}?text=${encodeURIComponent(msg)}`
+          : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+        return `
+          <tr>
+            <td><strong>${esc(r.dateTime || "-")}</strong></td>
+            <td>${esc(r.patientName || "-")}</td>
+            <td>${esc(phoneDigits || "-")}</td>
+            <td><strong>${esc(r.medicineName || "-")}</strong></td>
+            <td>${esc(r.quantity || "1")}</td>
+            <td><span class="${badgeClass}">${esc(r.status)}</span></td>
+            <td>
+              <div class="actions-col">
+                <button type="button" class="btn btn-mint btn-sm" data-req-avail-idx="${idx}" data-req-wa="${esc(waHref)}">✅ Mark Available &amp; Send WhatsApp</button>
+                <button type="button" class="btn btn-red btn-sm" data-req-del-idx="${idx}">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function syncMedicineRequestsFromStorage(isInitial = false) {
+      const rawJson = localStorage.getItem(MEDICINE_REQUESTS_KEY) || "[]";
+      if (!isInitial && rawJson === lastRequestsSnapshot) {
+        return;
+      }
+      lastRequestsSnapshot = rawJson;
+      const parsed = loadArray(MEDICINE_REQUESTS_KEY).map(normalizeMedicineRequest);
+      medicineRequests = parsed;
+      renderMedicineRequestsTable();
+      updateMedicineRequestAlerts(isInitial);
+      const nowStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      document.getElementById("requestsSyncMeta").textContent = `Live localStorage sync: ${nowStr} (${medicineRequests.length} total)`;
     }
 
     function parseOrderTotal(totalRaw, itemsText = "") {
@@ -1257,24 +1455,79 @@
       renderClinicTable();
     });
 
+    const requestsBodyEl = document.getElementById("requestsBody");
+    requestsBodyEl.addEventListener("click", (e) => {
+      const availBtn = e.target.closest("[data-req-avail-idx]");
+      if (availBtn) {
+        const idx = Number(availBtn.dataset.reqAvailIdx);
+        const req = medicineRequests[idx];
+        if (!req) return;
+        req.status = "Available";
+
+        const rawList = loadArray(MEDICINE_REQUESTS_KEY);
+        if (rawList[idx] && typeof rawList[idx] === "object") {
+          rawList[idx].status = "Available";
+        } else if (req.id) {
+          const match = rawList.find((item) => item && String(item.id ?? item.requestId ?? "") === String(req.id));
+          if (match) match.status = "Available";
+        }
+        saveArray(MEDICINE_REQUESTS_KEY, rawList);
+        lastRequestsSnapshot = JSON.stringify(rawList);
+
+        renderMedicineRequestsTable();
+        updateMedicineRequestAlerts(false);
+
+        const waHref = availBtn.dataset.reqWa || "https://wa.me/";
+        window.open(waHref, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-req-del-idx]");
+      if (delBtn) {
+        const idx = Number(delBtn.dataset.reqDelIdx);
+        const req = medicineRequests[idx];
+        if (!req) return;
+        if (!confirm(`Delete medicine request for ${req.medicineName || "this item"}?`)) return;
+
+        const rawList = loadArray(MEDICINE_REQUESTS_KEY);
+        if (idx >= 0 && idx < rawList.length) {
+          rawList.splice(idx, 1);
+        }
+        saveArray(MEDICINE_REQUESTS_KEY, rawList);
+        lastRequestsSnapshot = JSON.stringify(rawList);
+
+        medicineRequests.splice(idx, 1);
+        renderMedicineRequestsTable();
+        updateMedicineRequestAlerts(false);
+      }
+    });
+
     const tabOrdersBtn = document.getElementById("tabOrdersBtn");
     const tabClinicBtn = document.getElementById("tabClinicBtn");
-    tabOrdersBtn.addEventListener("click", () => {
-      tabOrdersBtn.classList.add("active");
-      tabOrdersBtn.setAttribute("aria-selected", "true");
-      tabClinicBtn.classList.remove("active");
-      tabClinicBtn.setAttribute("aria-selected", "false");
-      document.getElementById("ordersSection").style.display = "";
-      document.getElementById("clinicSection").style.display = "none";
-    });
-    tabClinicBtn.addEventListener("click", () => {
-      tabClinicBtn.classList.add("active");
-      tabClinicBtn.setAttribute("aria-selected", "true");
-      tabOrdersBtn.classList.remove("active");
-      tabOrdersBtn.setAttribute("aria-selected", "false");
-      document.getElementById("ordersSection").style.display = "none";
-      document.getElementById("clinicSection").style.display = "";
-    });
+    const tabRequestsBtn = document.getElementById("tabRequestsBtn");
+
+    function activateTab(tabName) {
+      const isOrders = tabName === "orders";
+      const isClinic = tabName === "clinic";
+      const isRequests = tabName === "requests";
+
+      tabOrdersBtn.classList.toggle("active", isOrders);
+      tabClinicBtn.classList.toggle("active", isClinic);
+      tabRequestsBtn.classList.toggle("active", isRequests);
+
+      tabOrdersBtn.setAttribute("aria-selected", String(isOrders));
+      tabClinicBtn.setAttribute("aria-selected", String(isClinic));
+      tabRequestsBtn.setAttribute("aria-selected", String(isRequests));
+
+      document.getElementById("ordersSection").style.display = isOrders ? "" : "none";
+      document.getElementById("clinicSection").style.display = isClinic ? "" : "none";
+      document.getElementById("requestsSection").style.display = isRequests ? "" : "none";
+    }
+
+    tabOrdersBtn.addEventListener("click", () => activateTab("orders"));
+    tabClinicBtn.addEventListener("click", () => activateTab("clinic"));
+    tabRequestsBtn.addEventListener("click", () => activateTab("requests"));
+    document.getElementById("topMedicineAlertBadge").addEventListener("click", () => activateTab("requests"));
 
     document.getElementById("dateFilter").addEventListener("change", (e) => {
       const customInp = document.getElementById("customDateInput");
@@ -1289,8 +1542,10 @@
     document.getElementById("statusFilter").addEventListener("change", renderStatsAndTable);
     document.getElementById("exportCsvBtn").addEventListener("click", exportDailyCsv);
     document.getElementById("refreshBtn").addEventListener("click", () => {
+      syncMedicineRequestsFromStorage(false);
       fetchOrders(false);
       fetchAppointments();
+      lastRemotePollAt = Date.now();
     });
 
     document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
@@ -1308,13 +1563,27 @@
       }
     });
 
+    window.addEventListener("storage", (e) => {
+      if (e.key === MEDICINE_REQUESTS_KEY || e.key === null) {
+        syncMedicineRequestsFromStorage(false);
+      }
+    });
+
     document.getElementById("apptDate").value = toIsoDateKey(0);
+    syncMedicineRequestsFromStorage(true);
     fetchOrders(false);
     fetchAppointments();
+    lastRemotePollAt = Date.now();
+
     setInterval(() => {
-      fetchOrders(true);
-      fetchAppointments();
-    }, 30000);
+      syncMedicineRequestsFromStorage(false);
+      const now = Date.now();
+      if (now - lastRemotePollAt >= 30000) {
+        lastRemotePollAt = now;
+        fetchOrders(true);
+        fetchAppointments();
+      }
+    }, 1000);
   </script>
 </body>
 </html>
