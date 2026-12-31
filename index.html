@@ -312,7 +312,7 @@
       white-space: nowrap;
     }
 
-    /* ---------- PACK SIZE BADGE & SELECTOR ---------- */
+    /* ---------- PACK SIZE BADGE (NON-EDITABLE) ---------- */
     .pack-badge {
       display: inline-block;
       font-size: 10px;
@@ -325,22 +325,6 @@
       margin-left: 4px;
       vertical-align: middle;
       white-space: nowrap;
-    }
-    .pack-select {
-      font-size: 11px;
-      font-weight: 700;
-      color: #0f3d3e;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 5px;
-      padding: 2px 6px;
-      cursor: pointer;
-    }
-    .pack-select-card {
-      width: 100%;
-      margin-bottom: 8px;
-      padding: 5px 8px;
-      font-size: 11.5px;
     }
 
     /* ---------- CAN'T FIND MEDICINE INLINE REQUEST CARD ---------- */
@@ -1742,7 +1726,7 @@
         <button class="install-app-btn" onclick="installAppPrompt()">📲 Install Trilax App</button>
         <a
           class="map-link-btn"
-          href="https://www.google.com/maps/search/?api=1&query=Trilax+Healthcare+Rajendra+Nagar+Madhupatna+Cuttack+Odisha+753010"
+          href="https://www.google.com/maps/search/?api=1&query=Rajendra+Nagar+Madhupatna+Cuttack+Odisha"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -2087,7 +2071,6 @@
     const SHEET_SYNC_URL = "https://script.google.com/macros/s/AKfycbyacl5J2LhWVygx2bvc-1w_MsxkmYO32MPQ-P1jbW3sNAaksBOVKQXxSBXGAMb88l7SXg/exec";
     const STORE_PHONE = "7381987345";
     const MED_REQUEST_STORAGE_KEY = "trilax_medicine_requests";
-    const PACK_SIZE_OPTIONS = ["10 Strip", "15 Strip", "1 Bottle", "1 Drop"];
 
     const NRX_ALLOW_REGEX = /\b(PREGABALIN|PREGALIN|MAXGALIN|GABAPENTIN|GABANTIN)\b/i;
     const NRX_BLOCK_REGEX = /\b(NRX|ALPRAX|ALPRAZOLAM|ALZOLAM|RESTYL|TRIKA|CLONOTRIL|CLONAZEPAM|PETRIL|LONAZEP|ATIVAN|LORAZEPAM|DIAZEPAM|VALIUM|CALMPOSE|NITREST|ZOLFRESH|ZOLPIDEM|NITRAZEPAM|NITRAVET|ETIZOLAM|ETIZOLA|SOLOPOSE|TRAMADOL|ULTRACET|CODEINE|COREX|PHENSEDYL|TOSSEX|MORPHINE|FENTANYL|BUPRENORPHINE|PENTAZOCINE|FORTWIN|MIDAZOLAM|CHLORDIAZEPOXIDE|LIBRIUM|PHENOBARBITONE|GARDENAL|METHYLPHENIDATE|MODAFINIL)\b/i;
@@ -2138,39 +2121,40 @@
       { id: "12", name: "PAMPERS ACTIVE BABY SMALL", comp: "Baby Care Diapers", mrp: 399, type: "OTC", stock: 12, barcode: "" }
     ];
 
-    // ---------- PACK SIZE DETECTION & SELECTION ----------
-    function detectDefaultPackSize(item) {
-      if (item && typeof item === "object") {
-        const explicit = String(item.packSize || item.packing || "").trim();
-        if (explicit) return explicit;
+    // ---------- SMART PACKING SIZE LABELS (NO "1 Drop", NO <select>) ----------
+    function formatPackingSizeLabel(item) {
+      const name = String((item && item.name) || "").trim();
+      const upper = name.toUpperCase();
+      const explicit = String((item && (item.packSize || item.packing)) || "").trim();
+
+      if (/\b(DROP|DROPS)\b/.test(upper)) {
+        const mlMatch = upper.match(/\b(\d+(?:\.\d+)?)\s*ML\b/);
+        if (mlMatch) return `${mlMatch[1]} ml`;
+        if (/\b10\s*ML\b/.test(explicit.toUpperCase())) return "10 ml";
+        return "5 ml";
       }
-      const name = String((item && item.name) || "").toUpperCase();
-      if (/\b(DROP|DROPS)\b/.test(name)) return "1 Drop";
-      if (/\b(SYP|SYRUP|SUSP|LIQ|BOTTLE|TONIC|SOL)\b/.test(name)) return "1 Bottle";
-      if (/\b15('S|T)?\b/.test(name)) return "15 Strip";
+
+      if (/\b(SYP|SYRUP|SUSP|SUSPENSION|LIQ|LIQUID|TONIC|SOL|SOLUTION)\b/.test(upper)) {
+        const mlMatch = upper.match(/\b(\d+(?:\.\d+)?)\s*ML\b/);
+        if (mlMatch) return `${mlMatch[1]} ml`;
+        const expMl = explicit.toUpperCase().match(/\b(\d+(?:\.\d+)?)\s*ML\b/);
+        if (expMl) return `${expMl[1]} ml`;
+        return "100 ml";
+      }
+
+      if (/\b(TAB|TABLET|CAP|CAPSULE)\b/.test(upper)) {
+        if (/\b15\b/.test(upper) || /\b15\b/.test(explicit)) return "15 Strip";
+        return "10 Strip";
+      }
+
+      if (explicit && !/1\s*DROP/i.test(explicit)) {
+        return explicit;
+      }
+
+      const mlMatch = upper.match(/\b(\d+(?:\.\d+)?)\s*ML\b/);
+      if (mlMatch) return `${mlMatch[1]} ml`;
+      if (/\b15\b/.test(upper)) return "15 Strip";
       return "10 Strip";
-    }
-
-    let selectedPackById = {};
-
-    function getSelectedPackSize(itemOrId) {
-      const id = typeof itemOrId === "object" && itemOrId ? String(itemOrId.id) : String(itemOrId || "");
-      if (typeof itemOrId === "object" && itemOrId && itemOrId.selectedPackSize) {
-        return itemOrId.selectedPackSize;
-      }
-      if (selectedPackById[id]) return selectedPackById[id];
-      const med = typeof itemOrId === "object" && itemOrId ? itemOrId : MEDICINES.find(m => String(m.id) === id);
-      return detectDefaultPackSize(med);
-    }
-
-    function setCardPackSize(id, packVal) {
-      selectedPackById[String(id)] = packVal;
-    }
-
-    function renderPackOptionsHtml(selectedVal) {
-      const opts = [...PACK_SIZE_OPTIONS];
-      if (selectedVal && !opts.includes(selectedVal)) opts.unshift(selectedVal);
-      return opts.map(p => `<option value="${escapeAttr(p)}"${p === selectedVal ? " selected" : ""}>${escapeAttr(p)}</option>`).join("");
     }
 
     let MEDICINES = [...FALLBACK_MEDICINES];
@@ -2179,11 +2163,10 @@
     let catalogVisible = false;
     let cart = JSON.parse(localStorage.getItem("trilax_cart") || "[]")
       .filter(item => !isBlockedNRx(`${item.name || ""} ${item.comp || ""}`))
-      .map(item => ({
-        ...item,
-        packSize: detectDefaultPackSize(item),
-        selectedPackSize: item.selectedPackSize || detectDefaultPackSize(item)
-      }));
+      .map(item => {
+        const packLabel = formatPackingSizeLabel(item);
+        return { ...item, packSize: packLabel, selectedPackSize: packLabel };
+      });
     let orderHistory = JSON.parse(localStorage.getItem("trilax_orders") || "[]");
     let loyaltyPoints = parseInt(localStorage.getItem("trilax_points") || "0", 10);
     let lastReceiptData = null;
@@ -2318,7 +2301,7 @@
       const stock = Number.isFinite(stockVal) ? stockVal : 10;
       const rawPack = String(row.packSize || row.packing || "").trim();
       const id = String(row.id || row.sku || row.code || `med_${idx}`);
-      const packSize = rawPack || detectDefaultPackSize({ name });
+      const packSize = formatPackingSizeLabel({ name, packSize: rawPack });
       return {
         id,
         name,
@@ -2579,7 +2562,7 @@
       const badgeClass = m.type === "Insulin" ? "insulin" : (m.type === "OTC" ? "otc" : "rx");
       const discHtml = rate > 0 ? `<span class="disc-tag">${Math.round(rate * 100)}% OFF</span>` : "";
       const oos = m.stock <= 0;
-      const packSize = getSelectedPackSize(m);
+      const packSize = formatPackingSizeLabel(m);
       const safeId = String(m.id).replace(/'/g, "\\'");
       return `
         <div class="med-card">
@@ -2598,9 +2581,6 @@
               ${rate > 0 ? `<span class="mrp-strike">₹${m.mrp.toFixed(2)}</span>` : ""}
               ${discHtml}
             </div>
-            <select class="pack-select pack-select-card" aria-label="Select pack size for ${escapeAttr(m.name)}" onchange="setCardPackSize('${safeId}', this.value)">
-              ${renderPackOptionsHtml(packSize)}
-            </select>
             ${oos
               ? `<button type="button" class="stock-alert-btn" style="width:100%;font-size:11px;padding:7px 8px;" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">Can't find a medicine? Request Here</button>`
               : `<button type="button" class="add-btn" onclick="addToCart('${safeId}')">Add to Cart</button>`
@@ -2735,7 +2715,7 @@
             const rate = getDiscountRate(m.type);
             const net = getNetPrice(m);
             const oos = m.stock <= 0;
-            const packSize = getSelectedPackSize(m);
+            const packSize = formatPackingSizeLabel(m);
             const safeId = String(m.id).replace(/'/g, "\\'");
             return `
               <div class="dd-item">
@@ -2909,8 +2889,8 @@
         alert(NRX_BLOCK_MESSAGE);
         return;
       }
-      const packSize = getSelectedPackSize(med);
-      const existing = cart.find(c => String(c.id) === String(id) && getSelectedPackSize(c) === packSize);
+      const packSize = formatPackingSizeLabel(med);
+      const existing = cart.find(c => String(c.id) === String(id) && formatPackingSizeLabel(c) === packSize);
       if (existing) {
         existing.qty += 1;
       } else {
@@ -2922,25 +2902,15 @@
       renderCart();
     }
 
-    function changeCartItemPackSize(idx, newPack) {
-      const item = cart[idx];
-      if (!item) return;
-      item.selectedPackSize = newPack;
-      item.packSize = newPack;
-      saveCart();
-      renderHomeCartCard();
-      renderCart();
-    }
-
     function changeQty(id, delta, packSize) {
       const item = packSize
-        ? cart.find(c => String(c.id) === String(id) && getSelectedPackSize(c) === packSize)
+        ? cart.find(c => String(c.id) === String(id) && formatPackingSizeLabel(c) === packSize)
         : cart.find(c => String(c.id) === String(id));
       if (!item) return;
       item.qty += delta;
       if (item.qty <= 0) {
         cart = packSize
-          ? cart.filter(c => !(String(c.id) === String(id) && getSelectedPackSize(c) === packSize))
+          ? cart.filter(c => !(String(c.id) === String(id) && formatPackingSizeLabel(c) === packSize))
           : cart.filter(c => String(c.id) !== String(id));
       }
       saveCart();
@@ -2976,8 +2946,8 @@
       if (!cart.length) {
         document.getElementById("homeCartItems").innerHTML = "";
       } else {
-        document.getElementById("homeCartItems").innerHTML = cart.map((item, idx) => {
-          const pack = getSelectedPackSize(item);
+        document.getElementById("homeCartItems").innerHTML = cart.map(item => {
+          const pack = formatPackingSizeLabel(item);
           const safeId = String(item.id).replace(/'/g, "\\'");
           const safePack = String(pack).replace(/'/g, "\\'");
           const rate = getDiscountRate(item.type);
@@ -2994,9 +2964,6 @@
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:5px;">
-                <select class="pack-select" aria-label="Pack size for ${escapeAttr(item.name)}" onchange="changeCartItemPackSize(${idx}, this.value)">
-                  ${renderPackOptionsHtml(pack)}
-                </select>
                 <button type="button" class="qty-btn" onclick="changeQty('${safeId}', -1, '${safePack}')">-</button>
                 <span>${item.qty}</span>
                 <button type="button" class="qty-btn" onclick="changeQty('${safeId}', 1, '${safePack}')">+</button>
@@ -3050,8 +3017,8 @@
         if (!cart.length) {
           list.innerHTML = `<p style="color:#64748b;font-size:13px;padding:10px 0;">Your cart is empty.</p>`;
         } else {
-          list.innerHTML = cart.map((item, idx) => {
-            const pack = getSelectedPackSize(item);
+          list.innerHTML = cart.map(item => {
+            const pack = formatPackingSizeLabel(item);
             const safeId = String(item.id).replace(/'/g, "\\'");
             const safePack = String(pack).replace(/'/g, "\\'");
             const rate = getDiscountRate(item.type);
@@ -3068,9 +3035,6 @@
                   </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;">
-                  <select class="pack-select" aria-label="Pack size for ${escapeAttr(item.name)}" onchange="changeCartItemPackSize(${idx}, this.value)">
-                    ${renderPackOptionsHtml(pack)}
-                  </select>
                   <button type="button" class="qty-btn" onclick="changeQty('${safeId}', -1, '${safePack}')">-</button>
                   <span>${item.qty}</span>
                   <button type="button" class="qty-btn" onclick="changeQty('${safeId}', 1, '${safePack}')">+</button>
@@ -3081,7 +3045,7 @@
       }
       if (billBreakdown) {
         billBreakdown.innerHTML = cart.length
-          ? cart.map(item => `<div class="summary-line"><span>${escapeAttr(item.name)} (${escapeAttr(getSelectedPackSize(item))}) × ${item.qty}</span><span>₹${(getNetPrice(item) * item.qty).toFixed(2)}</span></div>`).join("")
+          ? cart.map(item => `<div class="summary-line"><span>${escapeAttr(item.name)} (${escapeAttr(formatPackingSizeLabel(item))}) × ${item.qty}</span><span>₹${(getNetPrice(item) * item.qty).toFixed(2)}</span></div>`).join("")
           : "";
       }
       const t = calculateTotals();
@@ -3116,7 +3080,7 @@
       const totals = calculateTotals();
       const payMode = getSelectedPayMode();
       const orderId = "TH-" + Date.now().toString().slice(-6);
-      const formattedItems = cart.map(i => `${i.name} [${getSelectedPackSize(i)}] x${i.qty}`).join(", ");
+      const formattedItems = cart.map(i => `${i.name} [${formatPackingSizeLabel(i)}] x${i.qty}`).join(", ");
       const payload = {
         orderId,
         timestamp: new Date().toISOString(),
@@ -3150,7 +3114,13 @@
       loyaltyPoints += totals.earnedPoints;
       localStorage.setItem("trilax_points", String(loyaltyPoints));
 
-      const orderRecord = { ...payload, cartSnapshot: cart.map(i => ({ ...i, packSize: getSelectedPackSize(i), selectedPackSize: getSelectedPackSize(i) })) };
+      const orderRecord = {
+        ...payload,
+        cartSnapshot: cart.map(i => {
+          const packLabel = formatPackingSizeLabel(i);
+          return { ...i, packSize: packLabel, selectedPackSize: packLabel };
+        })
+      };
       orderHistory.unshift(orderRecord);
       localStorage.setItem("trilax_orders", JSON.stringify(orderHistory.slice(0, 15)));
       lastReceiptData = orderRecord;
@@ -3165,7 +3135,7 @@
       `;
       document.getElementById("receiptRows").innerHTML = cart.map(i => `
         <tr>
-          <td>${i.name} <small>(${escapeAttr(getSelectedPackSize(i))})</small></td>
+          <td>${i.name} <small>(${escapeAttr(formatPackingSizeLabel(i))})</small></td>
           <td class="right">${i.qty}</td>
           <td class="right">${(getNetPrice(i) * i.qty).toFixed(2)}</td>
         </tr>`).join("");
@@ -3295,8 +3265,8 @@
         return;
       }
       order.cartSnapshot.forEach(item => {
-        const pack = detectDefaultPackSize(item);
-        const existing = cart.find(c => String(c.id) === String(item.id) && getSelectedPackSize(c) === pack);
+        const pack = formatPackingSizeLabel(item);
+        const existing = cart.find(c => String(c.id) === String(item.id) && formatPackingSizeLabel(c) === pack);
         if (existing) existing.qty += item.qty;
         else cart.push({ ...item, packSize: pack, selectedPackSize: pack });
       });
@@ -3496,7 +3466,7 @@
             const net = getNetPrice(m);
             const rate = getDiscountRate(m.type);
             const oos = m.stock <= 0;
-            const pack = getSelectedPackSize(m);
+            const pack = formatPackingSizeLabel(m);
             return `
               <div class="chat-med-card">
                 <strong>${m.name}</strong> <span class="pack-badge">${escapeAttr(pack)}</span><br/>
