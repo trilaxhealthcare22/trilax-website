@@ -1627,7 +1627,7 @@
       <div id="catalogRequestFormHost"></div>
       <div class="catalog-stock-alert-wrap">
         <button type="button" class="stock-alert-btn" onclick="openStockAlertModal()">
-          🔔 Can't find a medicine or Out of Stock? Request Stock Alert
+          Can't find a medicine? Request Here
         </button>
       </div>
     </section>
@@ -1813,29 +1813,35 @@
     </div>
   </div>
 
-  <!-- ========== REQUEST STOCK ALERT POP-UP MODAL ========== -->
+  <!-- ========== REQUEST MEDICINE POP-UP MODAL ========== -->
   <div class="modal-overlay" id="stockAlertModal">
     <div class="modal-box">
       <div class="modal-header">
-        <h3>🔔 Request Stock Alert</h3>
+        <h3>Request Medicine</h3>
         <button type="button" onclick="closeModal('stockAlertModal')" style="border:none;background:none;font-size:20px;">×</button>
       </div>
       <div id="stockAlertFormWrap">
         <div class="form-field">
-          <label>Medicine Name *</label>
-          <input type="text" id="stockAlertMedName" placeholder="Enter medicine name" />
+          <label>Patient Name *</label>
+          <input type="text" id="stockAlertPatientName" placeholder="Enter patient name" required />
         </div>
         <div class="form-field">
           <label>Customer Mobile Number *</label>
-          <input type="tel" id="stockAlertPhone" maxlength="10" placeholder="10-digit mobile number" />
+          <input type="tel" id="stockAlertPhone" maxlength="10" placeholder="10-digit mobile number" required />
+        </div>
+        <div class="form-field">
+          <label>Medicine Name *</label>
+          <input type="text" id="stockAlertMedName" placeholder="Enter medicine name" required />
+        </div>
+        <div class="form-field">
+          <label>Quantity *</label>
+          <input type="number" id="stockAlertQty" min="1" value="1" required />
         </div>
         <button type="button" class="btn-whatsapp" style="width:100%;" onclick="submitStockAlertRequest()">
-          📲 Submit Request &amp; Send WhatsApp Alert
+          Submit Request
         </button>
       </div>
-      <div id="stockAlertConfirmation" style="display:none;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:14px;font-size:13px;font-weight:700;line-height:1.5;">
-        ✅ Request Saved! We will send a direct WhatsApp message to your number as soon as this medicine arrives in stock at TRILAX HEALTHCARE.
-      </div>
+      <div id="stockAlertConfirmation" style="display:none;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:14px;font-size:13px;font-weight:700;line-height:1.5;"></div>
     </div>
   </div>
 
@@ -2433,12 +2439,34 @@
             </div>
             <div class="full-span">
               <button type="button" class="btn-whatsapp" style="width:100%;" onclick="submitMedicineRequest('${prefix}')">
-                Send Medicine Request
+                Submit Request
               </button>
             </div>
           </div>
           <div id="${prefix}_msg"></div>
         </div>`;
+    }
+
+    function saveMedicineRequestToStorage(patientName, mobile, medicineName, quantity) {
+      const requestEntry = {
+        id: Date.now(),
+        patientName,
+        mobile,
+        medicineName,
+        quantity,
+        date: new Date().toLocaleString(),
+        status: "Pending"
+      };
+      let existing = [];
+      try {
+        existing = JSON.parse(localStorage.getItem(MED_REQUEST_STORAGE_KEY) || "[]");
+        if (!Array.isArray(existing)) existing = [];
+      } catch (_) {
+        existing = [];
+      }
+      existing.unshift(requestEntry);
+      localStorage.setItem(MED_REQUEST_STORAGE_KEY, JSON.stringify(existing));
+      return requestEntry;
     }
 
     function submitMedicineRequest(prefix) {
@@ -2467,29 +2495,11 @@
         return;
       }
 
-      const requestEntry = {
-        id: Date.now(),
-        patientName,
-        mobile,
-        medicineName,
-        quantity,
-        date: new Date().toLocaleString(),
-        status: "Pending"
-      };
-
-      let existing = [];
-      try {
-        existing = JSON.parse(localStorage.getItem(MED_REQUEST_STORAGE_KEY) || "[]");
-        if (!Array.isArray(existing)) existing = [];
-      } catch (_) {
-        existing = [];
-      }
-      existing.unshift(requestEntry);
-      localStorage.setItem(MED_REQUEST_STORAGE_KEY, JSON.stringify(existing));
+      saveMedicineRequestToStorage(patientName, mobile, medicineName, quantity);
 
       if (formEl) formEl.style.display = "none";
       if (msgEl) {
-        msgEl.innerHTML = `<div class="med-request-success">✅ Request Sent! We have received your request for ${escapeAttr(medicineName)}. We will notify you on ${escapeAttr(mobile)} as soon as it arrives in stock.</div>`;
+        msgEl.innerHTML = `<div class="med-request-success">✅ Request Received! We have saved your request for ${escapeAttr(medicineName)}. You will receive a direct message on ${escapeAttr(mobile)} as soon as it becomes available in stock.</div>`;
       }
     }
 
@@ -2514,11 +2524,54 @@
               ${discHtml}
             </div>
             ${oos
-              ? `<button type="button" class="stock-alert-btn" style="width:100%;font-size:11px;padding:7px 8px;" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">🔔 Request Stock Alert</button>`
+              ? `<button type="button" class="stock-alert-btn" style="width:100%;font-size:11px;padding:7px 8px;" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">Can't find a medicine? Request Here</button>`
               : `<button type="button" class="add-btn" onclick="addToCart('${String(m.id).replace(/'/g, "\\'")}')">Add to Cart</button>`
             }
           </div>
         </div>`;
+    }
+
+    // ---------- REQUEST MEDICINE MODAL ----------
+    function openStockAlertModal(prefillName) {
+      const inputVal = typeof prefillName === "string"
+        ? prefillName.trim()
+        : (document.getElementById("medSearchInput").value || "").trim();
+      document.getElementById("stockAlertPatientName").value = "";
+      document.getElementById("stockAlertPhone").value = "";
+      document.getElementById("stockAlertMedName").value = inputVal;
+      document.getElementById("stockAlertQty").value = "1";
+      document.getElementById("stockAlertFormWrap").style.display = "block";
+      const conf = document.getElementById("stockAlertConfirmation");
+      conf.style.display = "none";
+      conf.textContent = "";
+      openModal("stockAlertModal");
+    }
+
+    function submitStockAlertRequest() {
+      const patientName = document.getElementById("stockAlertPatientName").value.trim();
+      const phone = document.getElementById("stockAlertPhone").value.trim();
+      const medName = document.getElementById("stockAlertMedName").value.trim();
+      const qty = Math.max(1, parseInt(document.getElementById("stockAlertQty").value, 10) || 1);
+
+      if (!patientName) {
+        alert("Please enter the patient name.");
+        return;
+      }
+      if (!/^\d{10}$/.test(phone)) {
+        alert("Please enter a valid 10-digit customer mobile number.");
+        return;
+      }
+      if (!medName) {
+        alert("Please enter the medicine name.");
+        return;
+      }
+
+      saveMedicineRequestToStorage(patientName, phone, medName, qty);
+
+      document.getElementById("stockAlertFormWrap").style.display = "none";
+      const conf = document.getElementById("stockAlertConfirmation");
+      conf.textContent = `✅ Request Received! We have saved your request for ${medName}. You will receive a direct message on ${phone} as soon as it becomes available in stock.`;
+      conf.style.display = "block";
     }
 
     // ---------- DEDICATED UNIFIED MEDICINE SEARCH HANDLER ----------
@@ -2588,7 +2641,7 @@
         const alertBarHtml = `
           <div class="dd-stock-alert-bar">
             <button type="button" class="stock-alert-btn" style="width:100%;" onclick="openStockAlertModal('${q.replace(/'/g, "\\'")}')">
-              🔔 Can't find a medicine or Out of Stock? Request Stock Alert
+              Can't find a medicine? Request Here
             </button>
           </div>`;
 
@@ -2616,7 +2669,7 @@
                     ${rate > 0 ? `<span class="mrp-strike">₹${m.mrp.toFixed(2)}</span>` : ""}
                   </div>
                   ${oos
-                    ? `<button type="button" class="dd-req" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">🔔 Stock Alert</button>`
+                    ? `<button type="button" class="dd-req" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">Request Here</button>`
                     : `<button type="button" class="dd-add" onclick="addFromDropdown('${String(m.id).replace(/'/g, "\\'")}')">Add</button>`
                   }
                 </div>
@@ -2631,47 +2684,6 @@
       const inputEl = document.getElementById("medSearchInput");
       if (inputEl) inputEl.value = "";
       handleMedicineSearch();
-    }
-
-    // ---------- REQUEST STOCK ALERT MODAL ----------
-    function openStockAlertModal(prefillName) {
-      const inputVal = typeof prefillName === "string"
-        ? prefillName.trim()
-        : (document.getElementById("medSearchInput").value || "").trim();
-      document.getElementById("stockAlertMedName").value = inputVal;
-      document.getElementById("stockAlertPhone").value = "";
-      document.getElementById("stockAlertFormWrap").style.display = "block";
-      document.getElementById("stockAlertConfirmation").style.display = "none";
-      openModal("stockAlertModal");
-    }
-
-    function submitStockAlertRequest() {
-      const medName = document.getElementById("stockAlertMedName").value.trim();
-      const phone = document.getElementById("stockAlertPhone").value.trim();
-      if (!medName || !/^\d{10}$/.test(phone)) {
-        alert("Please enter the medicine name and a valid 10-digit customer mobile number.");
-        return;
-      }
-
-      const requests = JSON.parse(localStorage.getItem("trilax_stock_alerts") || "[]");
-      const entry = { medicine: medName, phone, timestamp: new Date().toISOString() };
-      requests.unshift(entry);
-      localStorage.setItem("trilax_stock_alerts", JSON.stringify(requests.slice(0, 100)));
-
-      try {
-        fetch(SHEET_SYNC_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ action: "stock_alert", ...entry })
-        });
-      } catch (_) {}
-
-      const msg = `Stock Alert Request — Medicine: ${medName}, Customer Mobile: ${phone} (TRILAX HEALTHCARE)`;
-      window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-
-      document.getElementById("stockAlertFormWrap").style.display = "none";
-      document.getElementById("stockAlertConfirmation").style.display = "block";
     }
 
     function addFromDropdown(id) {
@@ -3348,14 +3360,14 @@
                 <span style="font-size:11px;color:#4b5563;">MRP: ₹${m.mrp.toFixed(2)} • Price: <strong>₹${net.toFixed(2)}</strong>${rate > 0 ? ` (${Math.round(rate * 100)}% OFF)` : ""}</span><br/>
                 <span style="font-size:11px;font-weight:700;color:${oos ? "#dc2626" : "#16a34a"};">${oos ? "Out of Stock" : "In Stock"}</span><br/>
                 ${oos
-                  ? `<button type="button" class="chat-wa-btn" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">🔔 Request Stock Alert</button>`
+                  ? `<button type="button" class="chat-wa-btn" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">Request Here</button>`
                   : `<button type="button" class="chat-mini-btn" onclick="addToCart('${String(m.id).replace(/'/g, "\\'")}')">+ Add to Cart</button>`
                 }
               </div>`;
           }).join("");
         } else {
-          replyHtml = `I couldn't find an exact match for "<strong>${text}</strong>". You can request a stock alert or ask our pharmacist directly!<br/>
-            <button type="button" class="chat-wa-btn" onclick="openStockAlertModal('${text.replace(/'/g, "\\'")}')">🔔 Request Stock Alert</button>`;
+          replyHtml = `I couldn't find an exact match for "<strong>${text}</strong>". You can request this medicine here or ask our pharmacist directly!<br/>
+            <button type="button" class="chat-wa-btn" onclick="openStockAlertModal('${text.replace(/'/g, "\\'")}')">Request Here</button>`;
         }
       }
 
