@@ -996,26 +996,6 @@
       margin-bottom: 14px;
       gap: 10px;
     }
-    .auth-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .auth-tab {
-      flex: 1;
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      color: #334155;
-      font-size: 13px;
-      font-weight: 800;
-    }
-    .auth-tab.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
     .auth-error {
       background: #fef2f2;
       color: #b91c1c;
@@ -1664,7 +1644,7 @@
 
   <!-- ========== HEADER (CLEAN 2-ROW LAYOUT) ========== -->
   <header class="site-header">
-    <!-- Row 1: Brand on Left, Language + Customer Login/Profile + Cart on Right -->
+    <!-- Row 1: Brand on Left, Language + Login/Profile + Cart on Right -->
     <div class="nav-row-1">
       <a href="#top" class="brand">
         <img src="logo.png" alt="Trilax Healthcare Logo" decoding="async" onerror="this.style.display='none'" />
@@ -1676,7 +1656,7 @@
 
       <div class="nav-badges">
         <button class="badge-btn" onclick="toggleLanguage()" id="langToggleBtn">ଓଡ଼ିଆ / English</button>
-        <button class="badge-btn badge-auth" id="customerAuthBtn" onclick="handleCustomerAuthBtnClick()">👤 Customer Login</button>
+        <button class="badge-btn badge-auth" id="customerAuthBtn" onclick="handleCustomerAuthBtnClick()">👤 Login</button>
         <button class="badge-btn badge-logout" id="customerLogoutBtn" onclick="logoutCustomer()" style="display:none;" title="Logout">Logout</button>
         <button class="badge-btn badge-cart" onclick="openCheckoutModal()">🛒 Cart (<span id="cartCount">0</span>)</button>
       </div>
@@ -1958,55 +1938,26 @@
     </div>
   </div>
 
-  <!-- ========== CUSTOMER LOGIN & REGISTRATION MODAL ========== -->
+  <!-- ========== CLEAN LOGIN MODAL (LOGIN ONLY) ========== -->
   <div class="modal-overlay" id="customerAuthModal">
     <div class="modal-box">
       <div class="modal-header">
-        <h3>👤 Customer Account</h3>
+        <h3>Login</h3>
         <button type="button" onclick="closeModal('customerAuthModal')" style="border:none;background:none;font-size:20px;">×</button>
-      </div>
-
-      <div class="auth-tabs">
-        <button type="button" class="auth-tab active" id="authTabLogin" onclick="switchAuthTab('login')">Login</button>
-        <button type="button" class="auth-tab" id="authTabRegister" onclick="switchAuthTab('register')">New Account (Register)</button>
       </div>
 
       <div class="auth-error" id="authErrorMsg"></div>
 
       <form id="customerLoginForm" onsubmit="submitCustomerLogin(event)">
         <div class="form-field">
-          <label>10-Digit Mobile Number *</label>
-          <input type="tel" id="loginPhone" maxlength="10" placeholder="e.g. 9876543210" required />
+          <label>Mobile Number</label>
+          <input type="tel" id="loginPhone" maxlength="10" placeholder="10-digit mobile number" required />
         </div>
         <div class="form-field">
-          <label>Password / 4-Digit PIN *</label>
-          <input type="password" id="loginPassword" placeholder="Enter password or PIN" required />
+          <label>Password / PIN</label>
+          <input type="password" id="loginPassword" placeholder="Enter Password / PIN" required />
         </div>
-        <button type="submit" class="btn-primary" style="width:100%;">Login to My Bills &amp; History</button>
-      </form>
-
-      <form id="customerRegisterForm" onsubmit="submitCustomerRegister(event)" style="display:none;">
-        <div class="form-field">
-          <label>Customer Name *</label>
-          <input type="text" id="regName" placeholder="Full Name" required />
-        </div>
-        <div class="form-field">
-          <label>10-Digit Mobile Number *</label>
-          <input type="tel" id="regPhone" maxlength="10" placeholder="10-digit mobile number" required />
-        </div>
-        <div class="form-field">
-          <label>Password / 4-Digit PIN *</label>
-          <input type="password" id="regPassword" minlength="4" placeholder="At least 4 characters or 4-digit PIN" required />
-        </div>
-        <div class="form-field">
-          <label>Area (Cuttack, Optional)</label>
-          <input type="text" id="regArea" placeholder="e.g. Rajendra Nagar / Madhupatna" />
-        </div>
-        <div class="form-field">
-          <label>Saved Address (Optional)</label>
-          <textarea id="regAddress" rows="2" placeholder="House no., lane, landmark"></textarea>
-        </div>
-        <button type="submit" class="btn-teal" style="width:100%;">Create Account</button>
+        <button type="submit" class="btn-primary" style="width:100%;">Login</button>
       </form>
     </div>
   </div>
@@ -2016,7 +1967,7 @@
     <div class="modal-box wide">
       <div class="modal-header">
         <div>
-          <h3 id="customerHistoryTitle">📋 My Bills &amp; Order History</h3>
+          <h3 id="customerHistoryTitle">📋 My Bills &amp; History</h3>
           <p id="customerHistorySub" style="font-size:12px;color:var(--muted);margin-top:2px;"></p>
         </div>
         <button type="button" onclick="closeModal('customerHistoryModal')" style="border:none;background:none;font-size:20px;">×</button>
@@ -2602,7 +2553,7 @@
       }, 650);
     }
 
-    // ---------- CUSTOMER LOGIN & 30-DAY BILL HISTORY HELPERS ----------
+    // ---------- LOGIN & 30-DAY BILL HISTORY HELPERS ----------
     function getOrderTimestampMs(order) {
       if (!order) return 0;
       if (typeof order.orderTimestamp === "number" && Number.isFinite(order.orderTimestamp)) {
@@ -2660,12 +2611,12 @@
       if (!authBtn || !logoutBtn) return;
 
       if (cust) {
-        authBtn.textContent = `👤 ${cust.name} (My Bills)`;
-        authBtn.title = "Open My Bills & 30-Day Order History";
+        authBtn.textContent = "👤 My Bills & History";
+        authBtn.title = "Open My Bills & History";
         logoutBtn.style.display = "inline-flex";
       } else {
-        authBtn.textContent = "👤 Customer Login";
-        authBtn.title = "Login or Register";
+        authBtn.textContent = "👤 Login";
+        authBtn.title = "Login";
         logoutBtn.style.display = "none";
       }
     }
@@ -2676,21 +2627,10 @@
       if (cust) {
         openCustomerHistoryModal();
       } else {
-        switchAuthTab("login");
         const err = document.getElementById("authErrorMsg");
         if (err) { err.style.display = "none"; err.textContent = ""; }
         openModal("customerAuthModal");
       }
-    }
-
-    function switchAuthTab(tab) {
-      const isLogin = tab === "login";
-      document.getElementById("authTabLogin").classList.toggle("active", isLogin);
-      document.getElementById("authTabRegister").classList.toggle("active", !isLogin);
-      document.getElementById("customerLoginForm").style.display = isLogin ? "block" : "none";
-      document.getElementById("customerRegisterForm").style.display = isLogin ? "none" : "block";
-      const err = document.getElementById("authErrorMsg");
-      if (err) { err.style.display = "none"; err.textContent = ""; }
     }
 
     function showAuthError(msg) {
@@ -2700,50 +2640,29 @@
       err.style.display = "block";
     }
 
-    function submitCustomerRegister(e) {
-      if (e) e.preventDefault();
-      const name = document.getElementById("regName").value.trim();
-      const phone = document.getElementById("regPhone").value.trim();
-      const password = document.getElementById("regPassword").value;
-      const area = document.getElementById("regArea").value.trim();
-      const address = document.getElementById("regAddress").value.trim();
-
-      if (!name) { showAuthError("Please enter your name."); return; }
-      if (!/^\d{10}$/.test(phone)) { showAuthError("Please enter a valid 10-digit mobile number."); return; }
-      if (!password || password.length < 4) { showAuthError("Password / PIN must be at least 4 characters."); return; }
-
-      const customers = loadCustomers();
-      if (customers[phone]) {
-        showAuthError("An account with this mobile number already exists. Please use the Login tab.");
-        return;
-      }
-
-      customers[phone] = {
-        name,
-        phone,
-        password,
-        area,
-        address,
-        orders: []
-      };
-      saveCustomers(customers);
-      sessionStorage.setItem(SESSION_PHONE_KEY, phone);
-      localStorage.setItem(SESSION_PHONE_KEY, phone);
-      updateCustomerHeaderUI();
-      closeModal("customerAuthModal");
-      alert(`Welcome, ${name}! Your account is ready.`);
-    }
-
     function submitCustomerLogin(e) {
       if (e) e.preventDefault();
       const phone = document.getElementById("loginPhone").value.trim();
       const password = document.getElementById("loginPassword").value;
 
       if (!/^\d{10}$/.test(phone)) { showAuthError("Please enter a valid 10-digit mobile number."); return; }
+      if (!password || password.length < 4) { showAuthError("Please enter your Password / PIN."); return; }
+
       const customers = loadCustomers();
-      const cust = customers[phone];
-      if (!cust || cust.password !== password) {
-        showAuthError("Invalid mobile number or password/PIN.");
+      let cust = customers[phone];
+      if (!cust) {
+        cust = {
+          name: `Customer ${phone.slice(-4)}`,
+          phone,
+          password,
+          area: "",
+          address: "",
+          orders: []
+        };
+        customers[phone] = cust;
+        saveCustomers(customers);
+      } else if (cust.password !== password) {
+        showAuthError("Invalid mobile number or Password / PIN.");
         return;
       }
 
@@ -2786,8 +2705,8 @@
         return;
       }
 
-      document.getElementById("customerHistoryTitle").textContent = `📋 ${cust.name} — My Bills & Order History`;
-      document.getElementById("customerHistorySub").textContent = `Mobile: ${cust.phone}${cust.area ? " • " + cust.area : ""}`;
+      document.getElementById("customerHistoryTitle").textContent = "📋 My Bills & History";
+      document.getElementById("customerHistorySub").textContent = `${cust.name} • ${cust.phone}${cust.area ? " • " + cust.area : ""}`;
 
       const orders = (Array.isArray(cust.orders) ? cust.orders : []).filter(o => isWithin30Days(o));
       const container = document.getElementById("customerHistoryList");
