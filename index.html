@@ -1134,6 +1134,15 @@
       margin: 7px 0 10px;
       text-align: center;
     }
+    .loyalty-redeem-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 6px 0 8px;
+      font-size: 12px;
+      color: var(--emerald);
+    }
 
     /* ---------- 80MM THERMAL POS RECEIPT (NO QR CODE) ---------- */
     .thermal-receipt {
@@ -2115,8 +2124,17 @@
           <div class="summary-line" style="color:var(--green);"><span>Medicine Discount</span><span id="sumDisc">-₹0.00</span></div>
           <div class="summary-line" id="firstOrderRow" style="color:var(--primary);"><span>1st Online Order Extra 1% OFF</span><span id="sumExtra">-₹0.00</span></div>
           <div class="summary-line"><span>Delivery Charge</span><span id="sumDelivery">₹0.00</span></div>
+          <div class="summary-line" id="loyaltyRedeemRow" style="display:none;color:var(--green);"><span>Loyalty Points Redemption</span><span id="sumLoyaltyDisc">-₹0.00</span></div>
           <div class="summary-total"><span>Total Payable</span><span id="sumTotal">₹0.00</span></div>
-          <div class="loyalty-banner" id="loyaltyBanner">⭐ Earn +1 Loyalty Point per ₹300 spent (1 pt = ₹1 on future orders)</div>
+
+          <div class="loyalty-redeem-box" id="loyaltyRedeemBox" style="display:none;">
+            <label style="display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;">
+              <input type="checkbox" id="redeemLoyaltyCheckbox" onchange="renderCart(); renderHomeCartCard();" />
+              <span id="loyaltyRedeemLabel">Redeem Loyalty Points (up to 50 pts)</span>
+            </label>
+          </div>
+
+          <div class="loyalty-banner" id="loyaltyBanner">⭐ You will earn +0 Loyalty Point(s) on this order!</div>
 
           <div class="form-field">
             <label>Customer Name *</label>
@@ -2381,7 +2399,7 @@
       <p style="font-size:14px;margin-bottom:10px;">
         Current Balance: <strong style="color:var(--emerald);font-size:20px;"><span id="modalPointsVal">0</span> Points</strong>
       </p>
-      <p style="font-size:13px;color:var(--muted);">Earn <strong>1 Loyalty Point per ₹300 spent</strong> (1 point = ₹1 discount on future orders) at Trilax Healthcare.</p>
+      <p style="font-size:13px;color:var(--muted);">Earn <strong>1 Loyalty Point per ₹300 spent</strong> and redeem up to <strong>50 Loyalty Points</strong> per order at Trilax Healthcare.</p>
     </div>
   </div>
 
@@ -2397,6 +2415,10 @@
     const FIRST_ORDER_PHONES_KEY = "trilax_ordered_phones";
     const LAUNCH_TARGET_IST_MS = Date.parse("2027-01-01T08:00:00+05:30");
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+    // Loyalty Points Redemption Rules (₹0.30 per point, max 50 points = max ₹15.00 per order)
+    const LOYALTY_POINT_VALUE = 0.30;
+    const MAX_LOYALTY_REDEEM_POINTS = 50;
 
     const NRX_ALLOW_REGEX = /\b(PREGABALIN|PREGALIN|MAXGALIN|GABAPENTIN|GABANTIN)\b/i;
     const NRX_BLOCK_REGEX = /\b(NRX|ALPRAX|ALPRAZOLAM|ALZOLAM|RESTYL|TRIKA|CLONOTRIL|CLONAZEPAM|PETRIL|LONAZEP|ATIVAN|LORAZEPAM|DIAZEPAM|VALIUM|CALMPOSE|NITREST|ZOLFRESH|ZOLPIDEM|NITRAZEPAM|NITRAVET|ETIZOLAM|ETIZOLA|SOLOPOSE|TRAMADOL|ULTRACET|CODEINE|COREX|PHENSEDYL|TOSSEX|MORPHINE|FENTANYL|BUPRENORPHINE|PENTAZOCINE|FORTWIN|MIDAZOLAM|CHLORDIAZEPOXIDE|LIBRIUM|PHENOBARBITONE|GARDENAL|METHYLPHENIDATE|MODAFINIL)\b/i;
@@ -2504,7 +2526,7 @@
         return { ...item, type, packSize: pack, selectedPackSize: pack };
       });
     let orderHistory = JSON.parse(localStorage.getItem("trilax_orders") || "[]");
-    let loyaltyPoints = parseInt(localStorage.getItem("trilax_points") || "0", 10);
+    let loyaltyPoints = parseInt(localStorage.getItem("trilax_points") || "0", 10) || 0;
     let lastReceiptData = null;
     let lastAptData = null;
     let receiptAutoCloseTimer = null;
@@ -2925,6 +2947,7 @@
       const snapshotCart = Array.isArray(order.cartSnapshot) ? order.cartSnapshot : [];
       const mrpTotal = Number(order.mrpTotal) || snapshotCart.reduce((s, i) => s + (Number(i.mrp) || 0) * (Number(i.qty) || 1), 0);
       const discTotal = (Number(order.categoryDiscount) || 0) + (Number(order.extraDiscount) || 0);
+      const loyaltyDisc = Number(order.loyaltyDiscount) || 0;
       const deliveryFee = Number(order.deliveryFee) || 0;
       const finalTotal = Number(order.total ?? order.totalAmount ?? order.grandTotal ?? order.payable ?? order.payableTotal ?? 0);
 
@@ -2954,6 +2977,7 @@
       document.getElementById("receiptTotals").innerHTML = `
         <div>Item Total (MRP): <span style="float:right;">₹${mrpTotal.toFixed(2)}</span></div>
         <div>Discount: <span style="float:right;">-₹${discTotal.toFixed(2)}</span></div>
+        ${loyaltyDisc > 0 ? `<div>Loyalty Discount: <span style="float:right;">-₹${loyaltyDisc.toFixed(2)}</span></div>` : ""}
         <div>Delivery: <span style="float:right;">${deliveryFee === 0 ? "FREE" : "₹" + deliveryFee.toFixed(2)}</span></div>
         <div><strong>To be paid: <span style="float:right;">₹${finalTotal.toFixed(2)}</span></strong></div>
       `;
@@ -3901,7 +3925,7 @@
       return checked ? checked.value : "Cash on Delivery";
     }
 
-    function calculateTotals(phone = "") {
+    function calculateTotals(phone = "", wantsRedeem = null) {
       let mrpTotal = 0;
       let netAfterCat = 0;
       cart.forEach(item => {
@@ -3916,9 +3940,35 @@
       const slot = getSelectedSlot();
       const isPickup = slot.toLowerCase().includes("pickup");
       const deliveryFee = cart.length === 0 || isPickup || afterDisc >= 500 ? 0 : 25;
-      const payable = +(afterDisc + deliveryFee).toFixed(2);
+      const subtotalBeforeLoyalty = +(afterDisc + deliveryFee).toFixed(2);
+
+      const cb = document.getElementById("redeemLoyaltyCheckbox");
+      const redeemEnabled = typeof wantsRedeem === "boolean" ? wantsRedeem : Boolean(cb && cb.checked);
+
+      const safePoints = Math.max(0, Math.floor(Number(loyaltyPoints) || 0));
+      const maxPointsByCap = Math.min(safePoints, MAX_LOYALTY_REDEEM_POINTS);
+      const maxPointsByBill = Math.floor(subtotalBeforeLoyalty / LOYALTY_POINT_VALUE);
+      const redeemablePoints = Math.min(maxPointsByCap, maxPointsByBill);
+
+      const redeemedPoints = redeemEnabled ? redeemablePoints : 0;
+      const loyaltyDiscount = +(redeemedPoints * LOYALTY_POINT_VALUE).toFixed(2);
+      const payable = +Math.max(0, subtotalBeforeLoyalty - loyaltyDiscount).toFixed(2);
       const earnedPoints = Math.floor(payable / 300);
-      return { mrpTotal, catDisc, extra1, bonusEligible, deliveryFee, payable, earnedPoints, slot };
+
+      return {
+        mrpTotal,
+        catDisc,
+        extra1,
+        bonusEligible,
+        deliveryFee,
+        subtotalBeforeLoyalty,
+        redeemablePoints,
+        redeemedPoints,
+        loyaltyDiscount,
+        payable,
+        earnedPoints,
+        slot
+      };
     }
 
     function renderCart() {
@@ -3973,11 +4023,35 @@
       document.getElementById("firstOrderRow").style.display = t.bonusEligible ? "flex" : "none";
       document.getElementById("sumExtra").textContent = `-₹${t.extra1.toFixed(2)}`;
       document.getElementById("sumDelivery").textContent = t.deliveryFee === 0 ? "FREE" : `₹${t.deliveryFee.toFixed(2)}`;
+
+      const redeemBox = document.getElementById("loyaltyRedeemBox");
+      const redeemLabel = document.getElementById("loyaltyRedeemLabel");
+      const redeemRow = document.getElementById("loyaltyRedeemRow");
+      const sumLoyaltyDisc = document.getElementById("sumLoyaltyDisc");
+
+      if (redeemBox && redeemLabel) {
+        if (t.redeemablePoints > 0 && cart.length > 0) {
+          redeemBox.style.display = "block";
+          redeemLabel.textContent = `Redeem ${t.redeemablePoints} Loyalty Point${t.redeemablePoints === 1 ? "" : "s"} on this order (max 50 pts)`;
+        } else {
+          redeemBox.style.display = "none";
+          const cb = document.getElementById("redeemLoyaltyCheckbox");
+          if (cb) cb.checked = false;
+        }
+      }
+
+      if (redeemRow && sumLoyaltyDisc) {
+        if (t.redeemedPoints > 0 && t.loyaltyDiscount > 0) {
+          redeemRow.style.display = "flex";
+          sumLoyaltyDisc.textContent = `-₹${t.loyaltyDiscount.toFixed(2)}`;
+        } else {
+          redeemRow.style.display = "none";
+        }
+      }
+
       document.getElementById("sumTotal").textContent = `₹${t.payable.toFixed(2)}`;
       document.getElementById("loyaltyBanner").textContent =
-        t.earnedPoints > 0
-          ? `⭐ You will earn +${t.earnedPoints} Loyalty Point${t.earnedPoints > 1 ? "s" : ""} (worth ₹${t.earnedPoints} on future orders)`
-          : `⭐ Add ₹${Math.max(0, 300 - Math.floor(t.payable))} more to earn +1 Loyalty Point (1 pt = ₹1 on future orders)`;
+        `⭐ You will earn +${t.earnedPoints} Loyalty Point(s) on this order!`;
     }
 
     // ---------- SINGLE ORDER SUBMISSION HANDLER (5s GUARD + CLEAR-BEFORE-SAVE + ALL TOTAL FIELDS) ----------
@@ -4040,8 +4114,12 @@
         const extra1 = bonusEligible ? +(discountedItemsSum * 0.01).toFixed(2) : 0;
         const afterDisc = +(discountedItemsSum - extra1).toFixed(2);
         const deliveryFee = isPickup || afterDisc >= 500 ? 0 : 25;
-        const computedFinalTotal = +(afterDisc + deliveryFee).toFixed(2);
-        const finalTotal = computedFinalTotal > 0 ? computedFinalTotal : (Number(totals.payable) || 0);
+        const subtotalBeforeLoyalty = +(afterDisc + deliveryFee).toFixed(2);
+
+        const redeemedPoints = totals.redeemedPoints;
+        const loyaltyDiscount = +(redeemedPoints * LOYALTY_POINT_VALUE).toFixed(2);
+        const computedFinalTotal = +Math.max(0, subtotalBeforeLoyalty - loyaltyDiscount).toFixed(2);
+        const finalTotal = computedFinalTotal;
         const earnedPoints = Math.floor(finalTotal / 300);
 
         const orderId = "TH-" + Date.now().toString().slice(-6);
@@ -4065,6 +4143,8 @@
           categoryDiscount: catDisc,
           extraDiscount: extra1,
           deliveryFee,
+          redeemedPoints,
+          loyaltyDiscount,
           payableTotal: finalTotal,
           total: finalTotal,
           totalAmount: finalTotal,
@@ -4079,6 +4159,8 @@
         // Immediately clear cart and close checkout modal BEFORE writing to localStorage / backend
         cart = [];
         saveCart();
+        const redeemCb = document.getElementById("redeemLoyaltyCheckbox");
+        if (redeemCb) redeemCb.checked = false;
         closeModal("checkoutModal");
 
         // Save ONCE to localStorage
@@ -4100,7 +4182,9 @@
 
         recordCompletedPhoneOrder(phone);
         syncPromoOfferText(phone);
-        loyaltyPoints += earnedPoints;
+
+        // Deduct only redeemed points (capped at 50), then add newly earned points
+        loyaltyPoints = Math.max(0, loyaltyPoints - redeemedPoints) + earnedPoints;
         localStorage.setItem("trilax_points", String(loyaltyPoints));
         syncAllCartViews();
         lastReceiptData = orderRecord;
@@ -4142,9 +4226,10 @@
         document.getElementById("receiptTotals").innerHTML = `
           <div>Item Total (MRP): <span style="float:right;">₹${rawItemsSum.toFixed(2)}</span></div>
           <div>Discount: <span style="float:right;">-₹${(catDisc + extra1).toFixed(2)}</span></div>
+          ${redeemedPoints > 0 ? `<div>Loyalty Redeemed (${redeemedPoints} pts): <span style="float:right;">-₹${loyaltyDiscount.toFixed(2)}</span></div>` : ""}
           <div>Delivery: <span style="float:right;">${deliveryFee === 0 ? "FREE" : "₹" + deliveryFee.toFixed(2)}</span></div>
           <div><strong>To be paid: <span style="float:right;">₹${finalTotal.toFixed(2)}</span></strong></div>
-          <div>Loyalty Points Earned: <span style="float:right;">+${earnedPoints} pts (₹${earnedPoints})</span></div>
+          <div>Loyalty Points Earned: <span style="float:right;">+${earnedPoints} pts</span></div>
         `;
 
         openModal("receiptModal");
@@ -4437,7 +4522,7 @@
           ? "⚡ <strong>Discounts:</strong> 15% OFF on Medicines, 10% OFF on Insulin, plus an extra 1% OFF on your 1st online order!"
           : "⚡ <strong>Discounts:</strong> Flat 15% OFF on Medicines and 10% OFF on Insulin!";
       } else if (/(point|loyalty|reward|ପଏଣ୍ଟ)/i.test(ql)) {
-        replyHtml = `⭐ <strong>Loyalty Points:</strong> Earn 1 point per ₹300 spent (1 point = ₹1 discount on future orders). Your current balance: <strong>${loyaltyPoints} points</strong>.`;
+        replyHtml = `⭐ <strong>Loyalty Points:</strong> Earn 1 point per ₹300 spent and redeem up to 50 points per order. Your current balance: <strong>${loyaltyPoints} points</strong>.`;
       } else if (/(dr|das|doctor|ent|clinic|ଡାକ୍ତର|ସମୟ)/i.test(ql)) {
         replyHtml = "🩺 <strong>Dr. Soumya Ranjan Das (ENT Specialist, Prof &amp; HOD, IMS &amp; SUM Hospital)</strong><br/>Everyday: 7:30–8:30 PM | Sunday: 8:30–11:30 AM.<br/>Free Sunday BP &amp; Sugar Checkup at store!";
       } else if (/(store|timing|open|close|time|location|address|where|phone|call|whatsapp|ଖୋଲା|ଠିକଣା|नंबर|दुकान)/i.test(ql)) {
