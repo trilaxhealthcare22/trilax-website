@@ -1661,7 +1661,7 @@
       <p style="font-size:13px;opacity:0.92;margin-top:4px;">Rajendra Nagar, Madhupatna, Cuttack • Your Family Medical Shop</p>
 
       <div class="launch-offer-box" style="margin-top:14px;">
-        ⚡ Launch Offer Preview: <strong>15% OFF on Medicines</strong> • <strong>10% OFF on Insulin</strong> • <strong>Extra 1% OFF on 1st Online Order</strong>
+        ⚡ Launch Offer Preview: 15% OFF on Medicines + Extra 1% OFF on 1st Online Order
       </div>
 
       <!-- Before 8:00 AM IST Countdown View -->
@@ -2101,7 +2101,7 @@
           <div class="summary-line" id="firstOrderRow" style="color:var(--primary);"><span>1st Online Order Extra 1% OFF</span><span id="sumExtra">-₹0.00</span></div>
           <div class="summary-line"><span>Delivery Charge</span><span id="sumDelivery">₹0.00</span></div>
           <div class="summary-total"><span>Total Payable</span><span id="sumTotal">₹0.00</span></div>
-          <div class="loyalty-banner" id="loyaltyBanner">⭐ Earn +1 Loyalty Point on orders of ₹300+</div>
+          <div class="loyalty-banner" id="loyaltyBanner">⭐ Earn +1 Loyalty Point per ₹300 spent (1 pt = ₹1 on future orders)</div>
 
           <div class="form-field">
             <label>Customer Name *</label>
@@ -2109,7 +2109,7 @@
           </div>
           <div class="form-field">
             <label>Mobile Number *</label>
-            <input type="tel" id="custPhone" maxlength="10" placeholder="10-digit mobile number" />
+            <input type="tel" id="custPhone" maxlength="10" placeholder="10-digit mobile number" oninput="renderCart(); renderHomeCartCard();" onblur="renderCart(); renderHomeCartCard();" />
           </div>
           <div class="form-field">
             <label>Area (Cuttack)</label>
@@ -2366,7 +2366,7 @@
       <p style="font-size:14px;margin-bottom:10px;">
         Current Balance: <strong style="color:var(--emerald);font-size:20px;"><span id="modalPointsVal">0</span> Points</strong>
       </p>
-      <p style="font-size:13px;color:var(--muted);">Earn <strong>1 Loyalty Point on every ₹300+ purchase</strong> at Trilax Healthcare.</p>
+      <p style="font-size:13px;color:var(--muted);">Earn <strong>1 Loyalty Point per ₹300 spent</strong> (1 point = ₹1 discount on future orders) at Trilax Healthcare.</p>
     </div>
   </div>
 
@@ -2379,6 +2379,7 @@
     const CUSTOMERS_STORAGE_KEY = "trilax_customers";
     const SESSION_PHONE_KEY = "trilax_logged_in_phone";
     const RIBBON_CUT_KEY = "trilax_ribbon_cut_2027";
+    const FIRST_ORDER_PHONES_KEY = "trilax_ordered_phones";
     const LAUNCH_TARGET_IST_MS = Date.parse("2027-01-01T08:00:00+05:30");
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -2521,7 +2522,7 @@
     function pad2(n) { return String(Math.max(0, n)).padStart(2, "0"); }
 
     function shareLaunchOnWhatsApp() {
-      const msg = `🎉 TRILAX HEALTHCARE Grand Launching — Jan 1, 2027 at 8:00 AM IST!\nFlat 15% OFF on Medicines + 10% OFF on Insulin + Extra 1% OFF on 1st Online Order.\nRajendra Nagar, Madhupatna, Cuttack • Ph: 7381987345\n${window.location.href}`;
+      const msg = `🎉 TRILAX HEALTHCARE Grand Launching — Jan 1, 2027 at 8:00 AM IST!\n⚡ Launch Offer Preview: 15% OFF on Medicines + Extra 1% OFF on 1st Online Order\nRajendra Nagar, Madhupatna, Cuttack • Ph: 7381987345\n${window.location.href}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
 
@@ -3236,8 +3237,48 @@
       return +(mrp * (1 - getDiscountRate(resolvedType))).toFixed(2);
     }
 
-    function isFirstOnlineOrder() {
-      return !localStorage.getItem("trilax_first_order_completed");
+    function normalizePhone10(rawPhone) {
+      const digits = String(rawPhone || "").replace(/\D/g, "").slice(-10);
+      return /^\d{10}$/.test(digits) ? digits : "";
+    }
+
+    function loadOrderedPhones() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(FIRST_ORDER_PHONES_KEY) || "[]");
+        return Array.isArray(raw) ? raw.map(normalizePhone10).filter(Boolean) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function recordCompletedPhoneOrder(phone) {
+      const digits = normalizePhone10(phone);
+      localStorage.setItem("trilax_first_order_completed", "true");
+      if (!digits) return;
+      const phones = loadOrderedPhones();
+      if (!phones.includes(digits)) {
+        phones.push(digits);
+        localStorage.setItem(FIRST_ORDER_PHONES_KEY, JSON.stringify(phones));
+      }
+    }
+
+    function isFirstOnlineOrder(phone) {
+      const localFlag = localStorage.getItem("trilax_first_order_completed") === "true";
+      const digits = normalizePhone10(phone);
+      const orderedPhones = loadOrderedPhones();
+
+      const hasHistoryForPhone = digits
+        ? (
+            orderedPhones.includes(digits) ||
+            (Array.isArray(orderHistory) && orderHistory.some(o => o && normalizePhone10(o.phone) === digits)) ||
+            Boolean(loadCustomers()[digits] && Array.isArray(loadCustomers()[digits].orders) && loadCustomers()[digits].orders.length > 0)
+          )
+        : false;
+
+      if (digits) {
+        return !hasHistoryForPhone && !localFlag;
+      }
+      return !localFlag && orderedPhones.length === 0;
     }
 
     // ---------- HERO SLIDER ----------
@@ -3753,7 +3794,9 @@
             </div>`;
         }).join("");
       }
-      const t = calculateTotals();
+      const phoneInput = document.getElementById("custPhone");
+      const phoneVal = phoneInput ? phoneInput.value : "";
+      const t = calculateTotals(phoneVal);
       document.getElementById("homeSumMrp").textContent = `₹${t.mrpTotal.toFixed(2)}`;
       document.getElementById("homeSumDisc").textContent = `- ₹${t.catDisc.toFixed(2)}`;
       const homeExtraRow = document.getElementById("homeFirstOrderRow");
@@ -3773,7 +3816,7 @@
       return checked ? checked.value : "Cash on Delivery";
     }
 
-    function calculateTotals() {
+    function calculateTotals(phone = "") {
       let mrpTotal = 0;
       let netAfterCat = 0;
       cart.forEach(item => {
@@ -3782,7 +3825,7 @@
         netAfterCat += getNetPrice(item) * item.qty;
       });
       const catDisc = +(mrpTotal - netAfterCat).toFixed(2);
-      const bonusEligible = isFirstOnlineOrder();
+      const bonusEligible = isFirstOnlineOrder(phone);
       const extra1 = bonusEligible ? +(netAfterCat * 0.01).toFixed(2) : 0;
       const afterDisc = +(netAfterCat - extra1).toFixed(2);
       const slot = getSelectedSlot();
@@ -3836,7 +3879,9 @@
             }).join("")
           : "";
       }
-      const t = calculateTotals();
+      const phoneInput = document.getElementById("custPhone");
+      const phoneVal = phoneInput ? phoneInput.value : "";
+      const t = calculateTotals(phoneVal);
       document.getElementById("sumMrp").textContent = `₹${t.mrpTotal.toFixed(2)}`;
       document.getElementById("sumDisc").textContent = `-₹${t.catDisc.toFixed(2)}`;
       document.getElementById("firstOrderRow").style.display = t.bonusEligible ? "flex" : "none";
@@ -3845,8 +3890,8 @@
       document.getElementById("sumTotal").textContent = `₹${t.payable.toFixed(2)}`;
       document.getElementById("loyaltyBanner").textContent =
         t.earnedPoints > 0
-          ? `⭐ You will earn +${t.earnedPoints} Loyalty Point${t.earnedPoints > 1 ? "s" : ""} on this order!`
-          : `⭐ Add ₹${Math.max(0, 300 - Math.floor(t.payable))} more to earn +1 Loyalty Point`;
+          ? `⭐ You will earn +${t.earnedPoints} Loyalty Point${t.earnedPoints > 1 ? "s" : ""} (worth ₹${t.earnedPoints} on future orders)`
+          : `⭐ Add ₹${Math.max(0, 300 - Math.floor(t.payable))} more to earn +1 Loyalty Point (1 pt = ₹1 on future orders)`;
     }
 
     // ---------- SINGLE ORDER SUBMISSION HANDLER (5s GUARD + CLEAR-BEFORE-SAVE + ALL TOTAL FIELDS) ----------
@@ -3887,7 +3932,7 @@
       }
 
       try {
-        const totals = calculateTotals();
+        const totals = calculateTotals(phone);
         const payMode = getSelectedPayMode();
         const slot = totals.slot;
         const isPickup = slot.toLowerCase().includes("pickup");
@@ -3905,7 +3950,7 @@
         });
 
         const catDisc = +(rawItemsSum - discountedItemsSum).toFixed(2);
-        const bonusEligible = isFirstOnlineOrder();
+        const bonusEligible = isFirstOnlineOrder(phone);
         const extra1 = bonusEligible ? +(discountedItemsSum * 0.01).toFixed(2) : 0;
         const afterDisc = +(discountedItemsSum - extra1).toFixed(2);
         const deliveryFee = isPickup || afterDisc >= 500 ? 0 : 25;
@@ -3970,9 +4015,10 @@
         // Also save to logged-in customer's 30-day bill history (optional)
         saveOrderToCustomerHistory(orderRecord);
 
-        if (bonusEligible) localStorage.setItem("trilax_first_order_completed", "true");
+        recordCompletedPhoneOrder(phone);
         loyaltyPoints += earnedPoints;
         localStorage.setItem("trilax_points", String(loyaltyPoints));
+        updateCartBadge();
         lastReceiptData = orderRecord;
 
         // Send ONCE to Google Sheet backend (non-blocking beacon/fetch with timeout)
@@ -3991,7 +4037,7 @@
         }
 
         document.getElementById("confirmHeading").textContent = "🎉 Order Confirmed";
-        document.getElementById("confirmBanner").textContent = `🎉 Thank You, ${name}! Your Order #${orderId} is Successfully Placed!`;
+        document.getElementById("confirmBanner").textContent = `🎉 Thank You, ${name}! Your Order #${orderId} is Successfully Placed! Earned +${earnedPoints} Loyalty Point${earnedPoints === 1 ? "" : "s"}.`;
         document.getElementById("receiptMeta").innerHTML = `
           Order ID: #${orderId}<br />
           Date: ${new Date(now).toLocaleString()}<br />
@@ -4014,6 +4060,7 @@
           <div>Discount: <span style="float:right;">-₹${(catDisc + extra1).toFixed(2)}</span></div>
           <div>Delivery: <span style="float:right;">${deliveryFee === 0 ? "FREE" : "₹" + deliveryFee.toFixed(2)}</span></div>
           <div><strong>To be paid: <span style="float:right;">₹${finalTotal.toFixed(2)}</span></strong></div>
+          <div>Loyalty Points Earned: <span style="float:right;">+${earnedPoints} pts (₹${earnedPoints})</span></div>
         `;
 
         openModal("receiptModal");
@@ -4306,7 +4353,7 @@
       if (/(discount|offer|off|ଛାଡ଼|छूट|price off)/i.test(ql)) {
         replyHtml = "⚡ <strong>Discounts:</strong> 15% OFF on Medicines, 10% OFF on Insulin, plus an extra 1% OFF on your 1st online order!";
       } else if (/(point|loyalty|reward|ପଏଣ୍ଟ)/i.test(ql)) {
-        replyHtml = `⭐ <strong>Loyalty Points:</strong> Earn 1 point per ₹300+ purchase. Your current balance: <strong>${loyaltyPoints} points</strong>.`;
+        replyHtml = `⭐ <strong>Loyalty Points:</strong> Earn 1 point per ₹300 spent (1 point = ₹1 discount on future orders). Your current balance: <strong>${loyaltyPoints} points</strong>.`;
       } else if (/(dr|das|doctor|ent|clinic|ଡାକ୍ତର|ସମୟ)/i.test(ql)) {
         replyHtml = "🩺 <strong>Dr. Soumya Ranjan Das (ENT Specialist, Prof &amp; HOD, IMS &amp; SUM Hospital)</strong><br/>Everyday: 7:30–8:30 PM | Sunday: 8:30–11:30 AM.<br/>Free Sunday BP &amp; Sugar Checkup at store!";
       } else if (/(store|timing|open|close|time|location|address|where|phone|call|whatsapp|ଖୋଲା|ଠିକଣା|नंबर|दुकान)/i.test(ql)) {
