@@ -2082,14 +2082,35 @@
       return NRX_BLOCK_REGEX.test(value);
     }
 
+    // ---------- STRICT SEPARATION: MEDICINES vs OTC BABY & SKIN CARE ----------
+    const MEDICINE_FORM_REGEX = /\b(SYP|SYRUP|SUSP|SUSPENSION|DROP|DROPS|TAB|TABLET|CAP|CAPSULE|INJ|INJECTION|OINT|OINTMENT|GEL|CREAM|LOTION|POWDER|GRANULES|SPRAY|INHALER)\b/i;
+    const PEDIATRIC_MED_REGEX = /\b(AZITHRAL|AZITHROMYCIN|PARACETAMOL|DOLO|CROCIN|CALPOL|AMOXICILLIN|AUGMENTIN|CEFIXIME|TAXIM|OFLOX|IBUPROFEN|MEFTAL|MONTELUKAST|LEVOCETIRIZINE|CETIRIZINE|ONDA|DOMPERIDONE|PANTOPRAZOLE|OMEPRAZOLE|RANITIDINE|SUCRALFATE|PEDIATRIC|PAEDIATRIC|KID|KIDS|JUNIOR|XL\s*\d+|DS\b|FORTE)\b/i;
+    const RX_SKIN_EXCL_REGEX = /\b(BETAMETHASONE|CLOBETASOL|HYDROCORTISONE|MOMETASONE|FUSIDIC|MUPIROCIN|GENTAMICIN|NEOMYCIN|TERBINAFINE|CLOTRIMAZOLE|KETOCONAZOLE|ACYCLOVIR|RETINOID|TRETINOIN|ADAPALENE|BENZOYL|PEROXIDE|STEROID|ANTIBIOTIC)\b/i;
+
+    const OTC_BABY_SKIN_REGEX = /\b(HIMALAYA|JOHNSON|JHONSON|MAMYPOKO|PAMPERS|HUGGIES|CERELAC|LACTOGEN|NAN\s*PRO|DEXOLAC|SIMILAC|APTAMIL|PEDIASURE|BABY\s*LOTION|BABY\s*SOAP|BABY\s*POWDER|BABY\s*OIL|BABY\s*WASH|WIPES|DIAPER|DIAPERS|PANTS|FEEDING\s*BOTTLE|NIPPLE|RASH\s*CREAM|SUNSCREEN|MOISTURIZER|FACE\s*WASH|BODY\s*LOTION|CLEANSER|LIP\s*BALM)\b/i;
+
+    function isGenuineOtcBabyOrSkin(name, comp = "", rawType = "") {
+      const combined = `${name || ""} ${comp || ""}`.trim();
+      const typeStr = String(rawType || "").trim();
+      if (!combined) return false;
+      if (PEDIATRIC_MED_REGEX.test(combined)) return false;
+      if (RX_SKIN_EXCL_REGEX.test(combined)) return false;
+      if (MEDICINE_FORM_REGEX.test(combined) && !OTC_BABY_SKIN_REGEX.test(combined)) return false;
+      if (OTC_BABY_SKIN_REGEX.test(combined)) return true;
+      if (/^(otc|baby\s*care|skin\s*care)$/i.test(typeStr) && !MEDICINE_FORM_REGEX.test(combined) && !PEDIATRIC_MED_REGEX.test(combined)) {
+        return true;
+      }
+      return false;
+    }
+
     const CATEGORY_REGEX = {
       Acidity: /(^|\s)(PAN(\s|-|TO)|OMEZ|RANTAC|GELUSIL|DIGENE|ACILOC|DOMSTAL)/i,
       Diabetes: /(insulin|huminsulin|mixtard|lantus|novomix|apidra|tresiba|metformin|glimepiride|glycomet|sugar|diabet)/i,
       Cardiac: /(telma|amlodipine|atorvastatin|rosuvastatin|ecosprin|cardiac|heart|losartan|metoprolol|BP)/i,
       Pain: /(paracetamol|dolo|crocin|combiflam|ibuprofen|diclofenac|zerodol|pain|fever|volini)/i,
-      ENT: /(cetirizine|montair|azithromycin|cough|cold|nasal|otrivin|allegra|sinus|ent|ear|throat)/i,
+      ENT: /(cetirizine|montair|azithromycin|azithral|cough|cold|nasal|otrivin|allegra|sinus|ent|ear|throat)/i,
       Vitamins: /(vitamin|bcomplex|becosules|shelcal|calcium|zinc|omega|revital|neurobion|immunity)/i,
-      Baby: /(baby|diaper|pampers|cerelac|johnson|gripe|skin|hair|lactogen|infant)/i
+      Baby: OTC_BABY_SKIN_REGEX
     };
 
     const CATEGORY_LABELS = {
@@ -2104,12 +2125,11 @@
     };
 
     const INSULIN_REGEX = /(INSULIN|HUMINSULIN|MIXTARD|LANTUS|NOVOMIX|APIDRA|TRESIBA|NOVORAPID|HUMALOG|RYZODEG)/i;
-    const MEDICINE_FORM_REGEX = /\b(TAB|TABLET|CAP|CAPSULE|SYP|SYRUP|SUSP|SUSPENSION|INJ|INJECTION|DROP|DROPS)\b/i;
 
     const FALLBACK_MEDICINES = [
       { id: "1", name: "PAN-D CAP", comp: "Pantoprazole 40mg + Domperidone 30mg", mrp: 215, type: "Medicine", stock: 25, barcode: "" },
       { id: "2", name: "PAN 40 TAB", comp: "Pantoprazole 40mg", mrp: 165, type: "Medicine", stock: 30, barcode: "" },
-      { id: "3", name: "GELUSIL MPS SYP 200ML", comp: "Antacid & Anti-Gas", mrp: 145, type: "OTC", stock: 18, barcode: "" },
+      { id: "3", name: "GELUSIL MPS SYP 200ML", comp: "Antacid & Anti-Gas", mrp: 145, type: "Medicine", stock: 18, barcode: "" },
       { id: "4", name: "DOLO 650 TAB", comp: "Paracetamol 650mg", mrp: 34, type: "Medicine", stock: 50, barcode: "" },
       { id: "5", name: "LANTUS SOLOSTAR INJ", comp: "Insulin Glargine 100 IU/ml", mrp: 685, type: "Insulin", stock: 10, barcode: "" },
       { id: "6", name: "GLYCOMET-GP 1 TAB", comp: "Glimepiride 1mg + Metformin 500mg", mrp: 140, type: "Medicine", stock: 22, barcode: "" },
@@ -2118,7 +2138,9 @@
       { id: "9", name: "SHELCAL 500 TAB", comp: "Calcium + Vitamin D3", mrp: 138, type: "Medicine", stock: 40, barcode: "" },
       { id: "10", name: "MONTAIR LC TAB", comp: "Montelukast + Levocetirizine", mrp: 212, type: "Medicine", stock: 14, barcode: "" },
       { id: "11", name: "BECOSULES CAP", comp: "B-Complex + Vitamin C", mrp: 58, type: "Medicine", stock: 35, barcode: "" },
-      { id: "12", name: "PAMPERS ACTIVE BABY SMALL", comp: "Baby Care Diapers", mrp: 399, type: "OTC", stock: 12, barcode: "" }
+      { id: "12", name: "PAMPERS ACTIVE BABY SMALL", comp: "Baby Care Diapers", mrp: 399, type: "OTC", stock: 12, barcode: "" },
+      { id: "13", name: "AZITHRAL XL 100 SYP", comp: "Azithromycin Oral Suspension IP 100mg/5ml", mrp: 120, type: "Medicine", stock: 25, barcode: "" },
+      { id: "14", name: "AZITHRAL XL 200 SYP", comp: "Azithromycin Oral Suspension IP 200mg/5ml", mrp: 165, type: "Medicine", stock: 25, barcode: "" }
     ];
 
     // ---------- REAL DATABASE PACKING DATA (NO GUESSING, OMIT IF MISSING) ----------
@@ -2152,7 +2174,8 @@
       .filter(item => !isBlockedNRx(`${item.name || ""} ${item.comp || ""}`))
       .map(item => {
         const pack = extractDbPacking(item);
-        return { ...item, packSize: pack, selectedPackSize: pack };
+        const type = classifyProductType(item.name || "", item.type || "", item.comp || "");
+        return { ...item, type, packSize: pack, selectedPackSize: pack };
       });
     let orderHistory = JSON.parse(localStorage.getItem("trilax_orders") || "[]");
     let loyaltyPoints = parseInt(localStorage.getItem("trilax_points") || "0", 10);
@@ -2267,11 +2290,13 @@
     }
 
     // ---------- NORMALIZE & FETCH LIVE MEDICINES ----------
-    function classifyProductType(name, rawType) {
-      if (INSULIN_REGEX.test(name) || /insulin/i.test(rawType)) return "Insulin";
-      if (/otc|baby|skin|hair|soap|shampoo|diaper|lotion|cream/i.test(rawType)) return "OTC";
-      if (MEDICINE_FORM_REGEX.test(name) || /med|rx|tab|cap|syp|susp|inj|drop/i.test(rawType)) return "Medicine";
-      return "OTC";
+    function classifyProductType(name, rawType, comp = "") {
+      const combined = `${name || ""} ${comp || ""}`;
+      if (INSULIN_REGEX.test(combined) || /insulin/i.test(rawType)) return "Insulin";
+      if (PEDIATRIC_MED_REGEX.test(combined) || MEDICINE_FORM_REGEX.test(combined)) return "Medicine";
+      if (isGenuineOtcBabyOrSkin(name, comp, rawType)) return "OTC";
+      if (/^otc$/i.test(String(rawType || "").trim())) return "OTC";
+      return "Medicine";
     }
 
     function normalizeProduct(row, idx) {
@@ -2293,7 +2318,7 @@
         name,
         comp,
         mrp,
-        type: classifyProductType(name, rawType),
+        type: classifyProductType(name, rawType, comp),
         stock,
         barcode: String(row.barcode || row.code || row.ean || "").trim(),
         pack,
@@ -2387,7 +2412,9 @@
       try {
         const cached = JSON.parse(sessionStorage.getItem("trilax_live_catalog_v2") || "null");
         if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
-          MEDICINES = cached.items.filter(m => !isBlockedNRx(`${m.name || ""} ${m.comp || ""}`));
+          MEDICINES = cached.items
+            .filter(m => !isBlockedNRx(`${m.name || ""} ${m.comp || ""}`))
+            .map(m => ({ ...m, type: classifyProductType(m.name || "", m.type || "", m.comp || "") }));
           if (badge) { badge.textContent = `CACHED ${MEDICINES.length.toLocaleString()}`; badge.className = "sync-status live"; }
           renderMedicines();
           populateDoseSuggestions();
@@ -2409,7 +2436,7 @@
       populateDoseSuggestions();
     }
 
-    // ---------- DISCOUNT RULES (ORIGINAL AUTO-DISCOUNT LOGIC KEPT 100% INTACT) ----------
+    // ---------- DISCOUNT RULES (MEDICINES 15% OFF, INSULIN 10% OFF, OTC 0% OFF) ----------
     function getDiscountRate(type) {
       if (type === "Insulin") return 0.10;
       if (type === "Medicine") return 0.15;
@@ -2417,10 +2444,10 @@
     }
 
     function resolveItemType(item) {
-      if (item && item.type) return item.type;
       const name = String((item && item.name) || "");
       const comp = String((item && item.comp) || "");
-      return classifyProductType(`${name} ${comp}`, "");
+      const rawType = String((item && item.type) || "");
+      return classifyProductType(name, rawType, comp);
     }
 
     function getNetPrice(item) {
@@ -2558,9 +2585,11 @@
     }
 
     function renderMedCardHtml(m) {
-      const rate = getDiscountRate(m.type);
+      const resolvedType = resolveItemType(m);
+      const rate = getDiscountRate(resolvedType);
       const net = getNetPrice(m);
-      const badgeClass = m.type === "Insulin" ? "insulin" : (m.type === "OTC" ? "otc" : "rx");
+      const badgeClass = resolvedType === "Insulin" ? "insulin" : (resolvedType === "OTC" ? "otc" : "rx");
+      const badgeLabel = resolvedType === "OTC" ? "OTC" : resolvedType;
       const discHtml = rate > 0 ? `<span class="disc-tag">${Math.round(rate * 100)}% OFF</span>` : "";
       const oos = m.stock <= 0;
       const packBadge = renderPackBadgeHtml(m);
@@ -2569,7 +2598,7 @@
         <div class="med-card">
           <div>
             <div class="med-badges-row">
-              <span class="med-cat-badge ${badgeClass}">${m.type}</span>
+              <span class="med-cat-badge ${badgeClass}">${badgeLabel}</span>
               ${packBadge}
             </div>
             ${oos ? `<div class="oos-tag">Out of stock</div>` : ""}
@@ -2713,7 +2742,8 @@
             ${alertBarHtml}`;
         } else {
           dd.innerHTML = matches.slice(0, 12).map(m => {
-            const rate = getDiscountRate(m.type);
+            const resolvedType = resolveItemType(m);
+            const rate = getDiscountRate(resolvedType);
             const net = getNetPrice(m);
             const oos = m.stock <= 0;
             const packBadge = renderPackBadgeHtml(m);
@@ -2838,6 +2868,9 @@
         if (isBlockedNRx(text)) return false;
 
         if (categoryFilterActive && currentCategory !== "All") {
+          if (currentCategory === "Baby") {
+            return isGenuineOtcBabyOrSkin(m.name, m.comp, m.type);
+          }
           if (currentCategory === "Acidity") {
             return CATEGORY_REGEX.Acidity.test(m.name) || CATEGORY_REGEX.Acidity.test(m.comp);
           }
@@ -2891,11 +2924,13 @@
         return;
       }
       const pack = extractDbPacking(med);
+      const resolvedType = resolveItemType(med);
       const existing = cart.find(c => String(c.id) === String(id) && extractDbPacking(c) === pack);
       if (existing) {
         existing.qty += 1;
+        existing.type = resolvedType;
       } else {
-        cart.push({ ...med, packSize: pack, selectedPackSize: pack, qty: 1 });
+        cart.push({ ...med, type: resolvedType, packSize: pack, selectedPackSize: pack, qty: 1 });
       }
       saveCart();
       updateCartBadge();
@@ -3278,9 +3313,14 @@
       }
       order.cartSnapshot.forEach(item => {
         const pack = extractDbPacking(item);
+        const resolvedType = resolveItemType(item);
         const existing = cart.find(c => String(c.id) === String(item.id) && extractDbPacking(c) === pack);
-        if (existing) existing.qty += item.qty;
-        else cart.push({ ...item, packSize: pack, selectedPackSize: pack });
+        if (existing) {
+          existing.qty += item.qty;
+          existing.type = resolvedType;
+        } else {
+          cart.push({ ...item, type: resolvedType, packSize: pack, selectedPackSize: pack });
+        }
       });
       saveCart();
       updateCartBadge();
@@ -3475,8 +3515,9 @@
 
         if (medMatches.length > 0) {
           replyHtml = `<strong>Found in our live catalog:</strong>` + medMatches.map(m => {
+            const resolvedType = resolveItemType(m);
             const net = getNetPrice(m);
-            const rate = getDiscountRate(m.type);
+            const rate = getDiscountRate(resolvedType);
             const oos = m.stock <= 0;
             const packBadge = renderPackBadgeHtml(m);
             return `
