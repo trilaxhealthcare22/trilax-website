@@ -36,7 +36,7 @@
     a { color: inherit; text-decoration: none; }
     button { cursor: pointer; font-family: inherit; }
 
-    /* ---------- TATA 1MG CLEAN WHITE HEADER ---------- */
+    /* ---------- TATA 1MG CLEAN WHITE HEADER (2-ROW UPGRADE) ---------- */
     .site-header {
       position: sticky;
       top: 0;
@@ -52,48 +52,43 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+      gap: 12px;
+      flex-wrap: nowrap;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
     .brand img {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 8px;
       object-fit: contain;
       background: #ecfdf5;
       padding: 2px;
+      flex-shrink: 0;
     }
     .brand-text h1 {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       color: var(--emerald);
       letter-spacing: 0.3px;
       line-height: 1.1;
+      white-space: nowrap;
     }
     .brand-text span {
       font-size: 11px;
       color: var(--muted);
       font-weight: 600;
     }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #374151;
-    }
-    .nav-links a:hover, .nav-links a.active { color: var(--primary); }
     .nav-badges {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
     }
     .badge-btn {
       border: 1px solid var(--border);
@@ -112,7 +107,7 @@
     .badge-closed { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
     .badge-cart { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Row 2: GPS Location, Search Bar & Offer Bar */
+    /* Row 2: Sub-Bar (Location, OPEN NOW, My Points) + Search Bar + Offer Bar */
     .nav-row-2 {
       border-top: 1px solid #f1f5f9;
       background: #fff;
@@ -120,7 +115,28 @@
     .nav-row-2-inner {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 9px 16px;
+      padding: 8px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .status-sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .status-sub-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .status-sub-left::-webkit-scrollbar { display: none; }
+    .search-offer-row {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -129,20 +145,21 @@
     .location-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: #f3f4f6;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
+      border-radius: 999px;
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 700;
       color: #1f2937;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .search-container {
       position: relative;
       flex: 1;
-      min-width: 240px;
+      min-width: 220px;
     }
     .search-wrap {
       display: flex;
@@ -263,7 +280,7 @@
       display: grid;
       grid-template-columns: 1.75fr 1fr;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
     .hero-slider {
       position: relative;
@@ -370,6 +387,82 @@
       font-weight: 700;
     }
 
+    /* ---------- HOMEPAGE INLINE CART CARD ---------- */
+    .home-cart-card {
+      display: none;
+      background: var(--surface);
+      border: 1.5px solid #a7f3d0;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+    .home-cart-card.visible { display: block; }
+    .home-cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .home-cart-header h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+    .home-cart-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .home-cart-item {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .home-cart-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .home-cart-total {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .proceed-checkout-btn {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 20px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .proceed-checkout-btn:hover { background: #15803d; }
+    .remove-item-btn {
+      border: none;
+      background: transparent;
+      color: var(--red);
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 4px;
+    }
+
     .btn-primary {
       background: var(--primary);
       color: #fff;
@@ -451,7 +544,9 @@
     .cat-icon { font-size: 24px; display: block; margin-bottom: 6px; }
     .cat-card h4 { font-size: 12px; font-weight: 700; color: #1f2937; }
 
-    /* ---------- LIVE MEDICINE CATALOG ---------- */
+    /* ---------- LIVE MEDICINE CATALOG (HIDDEN BY DEFAULT) ---------- */
+    #medicines { display: none; }
+    #medicines.visible { display: block; }
     .results-header {
       display: flex;
       justify-content: space-between;
@@ -459,6 +554,15 @@
       gap: 10px;
       flex-wrap: wrap;
       margin-bottom: 12px;
+    }
+    .close-cat-btn {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
     }
     .sync-status {
       display: inline-block;
@@ -1162,48 +1266,17 @@
     }
     @media (max-width: 768px) {
       body { padding-bottom: 52px; }
-      .nav-row-1 {
-        padding: 8px 10px;
-        gap: 8px;
-        flex-wrap: nowrap;
-      }
-      .brand img { width: 32px; height: 32px; }
+      .nav-row-1 { padding: 8px 10px; gap: 6px; }
+      .brand img { width: 30px; height: 30px; }
       .brand-text h1 { font-size: 14px; }
       .brand-text span { display: none; }
-      .nav-badges {
-        flex-wrap: nowrap;
-        gap: 4px;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-      }
-      .nav-badges::-webkit-scrollbar { display: none; }
-      .badge-btn {
-        padding: 4px 7px;
-        font-size: 10px;
-        gap: 3px;
-        flex: 0 0 auto;
-      }
-      .callback-strip {
-        padding: 6px 8px;
-      }
-      .callback-inner {
-        gap: 6px;
-        flex-wrap: nowrap;
-        justify-content: space-between;
-        font-size: 11px;
-      }
-      .callback-inner > span {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 115px;
-      }
-      .cb-input-group input {
-        width: 82px;
-        padding: 4px 6px;
-        font-size: 11px;
-      }
+      .badge-btn { padding: 5px 8px; font-size: 11px; gap: 3px; }
+      .nav-row-2-inner { padding: 7px 10px 9px; gap: 6px; }
+      .location-pill { padding: 4px 8px; font-size: 11px; }
+      .callback-strip { padding: 6px 8px; }
+      .callback-inner { gap: 6px; flex-wrap: nowrap; justify-content: space-between; font-size: 11px; }
+      .callback-inner > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 115px; }
+      .cb-input-group input { width: 82px; padding: 4px 6px; font-size: 11px; }
       .cb-prefix { padding: 4px 5px; font-size: 10px; }
       .cb-submit { padding: 5px 8px; font-size: 10px; white-space: nowrap; }
       .cb-close { font-size: 16px; padding: 0 4px; }
@@ -1211,7 +1284,6 @@
       .chat-window { bottom: 96px; }
     }
     @media (max-width: 640px) {
-      .nav-links { display: none; }
       .stats-grid, .rsa-strip { grid-template-columns: 1fr; }
       .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
       .stat-item:last-child { border-bottom: none; }
@@ -1243,9 +1315,9 @@
   <!-- One-time Jan 1st Balloon & Confetti Layer (4s) -->
   <div id="balloon-container"></div>
 
-  <!-- ========== HEADER (TATA 1MG CLEAN WHITE LAYOUT) ========== -->
+  <!-- ========== HEADER (CLEAN 2-ROW LAYOUT) ========== -->
   <header class="site-header">
-    <!-- Row 1: Crisp White Navbar -->
+    <!-- Row 1: Brand on Left, Language + Cart on Right -->
     <div class="nav-row-1">
       <a href="#top" class="brand">
         <img src="logo.png" alt="Trilax Healthcare Logo" onerror="this.style.display='none'" />
@@ -1255,53 +1327,57 @@
         </div>
       </a>
 
-      <nav class="nav-links">
-        <a href="#medicines" class="active">MEDICINES</a>
-        <a href="#doctor" onclick="openModal('appointmentModal'); return false;">CONSULT DOCTOR</a>
-        <a href="#refill" onclick="openModal('refillModal'); return false;">MONTHLY REFILL</a>
-        <a href="#track" onclick="openModal('trackModal'); return false;">TRACK ORDER</a>
-      </nav>
-
       <div class="nav-badges">
-        <span class="badge-btn badge-open" id="storeStatusPill">🟢 OPEN NOW</span>
         <button class="badge-btn" onclick="toggleLanguage()" id="langToggleBtn">ଓଡ଼ିଆ / English</button>
-        <button class="badge-btn" onclick="openModal('pointsModal')">My Points (<span id="pointsDisplay">0</span>)</button>
         <button class="badge-btn badge-cart" onclick="openModal('cartModal')">🛒 Cart (<span id="cartCount">0</span>)</button>
       </div>
     </div>
 
-    <!-- Row 2: GPS Location, Instant Search Dropdown & Offer Bar -->
+    <!-- Row 2: Sub-Bar (Location, OPEN NOW, My Points) + Search Bar + Offer Bar -->
     <div class="nav-row-2">
       <div class="nav-row-2-inner">
-        <button type="button" class="location-pill" id="gpsLocationBtn" onclick="detectLocationGPS()" title="Detect your Cuttack delivery location">
-          📍 <span id="gpsLocationText">Rajendra Nagar, Cuttack</span>
-        </button>
-
-        <div class="search-container" id="searchContainer">
-          <div class="search-wrap">
-            <input
-              type="text"
-              id="medSearchInput"
-              placeholder="Search for Medicines and Health Products..."
-              oninput="handleSearchInput()"
-              onfocus="handleSearchInput()"
-              autocomplete="off"
-              aria-label="Search for Medicines and Health Products"
-            />
-            <button
-              type="button"
-              class="search-lens-btn"
-              onclick="focusAndSearch()"
-              title="Search medicines"
-              aria-label="Search medicines"
-            >
-              🔍
+        <div class="status-sub-bar">
+          <div class="status-sub-left">
+            <button type="button" class="location-pill" id="gpsLocationBtn" onclick="detectLocationGPS()" title="Detect your Cuttack delivery location">
+              📍 <span id="gpsLocationText">Rajendra Nagar, Cuttack</span>
             </button>
+            <span class="badge-btn badge-open" id="storeStatusPill">🟢 OPEN NOW</span>
+            <button class="badge-btn" onclick="openModal('pointsModal')">⭐ My Points (<span id="pointsDisplay">0</span>)</button>
           </div>
-          <div class="search-dropdown" id="searchDropdown"></div>
+          <div style="display:flex;gap:12px;font-size:12px;font-weight:700;color:#374151;">
+            <a href="#doctor" onclick="openModal('appointmentModal'); return false;">CONSULT DOCTOR</a>
+            <a href="#refill" onclick="openModal('refillModal'); return false;">MONTHLY REFILL</a>
+            <a href="#track" onclick="openModal('trackModal'); return false;">TRACK ORDER</a>
+          </div>
         </div>
 
-        <div class="offer-pill">⚡ NEW YEAR LAUNCH: 15% OFF + Extra 1% 1st Order!</div>
+        <div class="search-offer-row">
+          <div class="search-container" id="searchContainer">
+            <div class="search-wrap">
+              <input
+                type="text"
+                id="medSearchInput"
+                placeholder="Search for Medicines and Health Products..."
+                oninput="handleSearchInput()"
+                onfocus="handleSearchInput()"
+                autocomplete="off"
+                aria-label="Search for Medicines and Health Products"
+              />
+              <button
+                type="button"
+                class="search-lens-btn"
+                onclick="focusAndSearch()"
+                title="Search medicines"
+                aria-label="Search medicines"
+              >
+                🔍
+              </button>
+            </div>
+            <div class="search-dropdown" id="searchDropdown"></div>
+          </div>
+
+          <div class="offer-pill">⚡ NEW YEAR LAUNCH: 15% OFF + Extra 1% 1st Order!</div>
+        </div>
       </div>
     </div>
   </header>
@@ -1314,13 +1390,13 @@
           <span class="slide-tag">🎉 New Year Grand Launching Special</span>
           <h2>Flat 15% OFF on Medicines + Extra 1% on 1st Online Order</h2>
           <p>Order from 5,156+ genuine medicines at Trilax Healthcare, Rajendra Nagar, Cuttack. Medicines 15% OFF • Insulin 10% OFF • Extra 1% on 1st Online Order.</p>
-          <a href="#medicines" class="slide-cta">Order Medicines Now →</a>
+          <a href="#medicines" onclick="showCatalogSection('All'); return false;" class="slide-cta">Order Medicines Now →</a>
         </div>
         <div class="slide slide-2">
           <span class="slide-tag">⚡ Express Delivery in Cuttack</span>
           <h2>45-Min Express Delivery Till 11 PM</h2>
           <p>Fast doorstep delivery across Rajendra Nagar, Madhupatna, and nearby Cuttack areas from 8:00 AM to 11:00 PM.</p>
-          <a href="#medicines" class="slide-cta">Shop Now →</a>
+          <a href="#medicines" onclick="showCatalogSection('All'); return false;" class="slide-cta">Shop Now →</a>
         </div>
         <div class="slide slide-3">
           <span class="slide-tag">💊 Monthly Chronic Care Refill Club</span>
@@ -1354,6 +1430,19 @@
       </aside>
     </section>
 
+    <!-- Inline Homepage Cart Card (Shown Only When cart.length > 0) -->
+    <section class="home-cart-card" id="homeCartCard">
+      <div class="home-cart-header">
+        <h3>🛒 Your Cart / Added Medicines (<span id="homeCartItemCount">0</span>)</h3>
+        <button type="button" class="btn-outline" onclick="openModal('cartModal')">Edit Options</button>
+      </div>
+      <div class="home-cart-items" id="homeCartItems"></div>
+      <div class="home-cart-footer">
+        <div class="home-cart-total">Total Payable: <span id="homeCartPayable">₹0.00</span></div>
+        <button type="button" class="proceed-checkout-btn" onclick="openModal('cartModal')">Proceed to Checkout →</button>
+      </div>
+    </section>
+
     <!-- 8-Card Shop by Health Concern -->
     <section>
       <div class="section-title">
@@ -1361,7 +1450,7 @@
         <span>Click a category to filter live stock</span>
       </div>
       <div class="category-grid" id="categoryGrid">
-        <div class="cat-card active" data-cat="All" onclick="selectCategory('All', this)">
+        <div class="cat-card" data-cat="All" onclick="selectCategory('All', this)">
           <span class="cat-icon">💊</span>
           <h4>All Medicines</h4>
         </div>
@@ -1396,14 +1485,17 @@
       </div>
     </section>
 
-    <!-- Live Medicine Search Results -->
+    <!-- Live Medicine Search Results (Hidden by Default) -->
     <section id="medicines">
       <div class="results-header">
         <h2 style="font-size:18px;font-weight:800;">
           Live Medicine Catalog (<span id="resultCount">0</span> shown)
           <span id="syncBadge" class="sync-status">Syncing...</span>
         </h2>
-        <span style="font-size:12px;color:var(--muted);">Medicines 15% OFF • Insulin 10% OFF • Extra 1% on 1st Online Order</span>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--muted);">Medicines 15% OFF • Insulin 10% OFF • Extra 1% on 1st Online Order</span>
+          <button type="button" class="close-cat-btn" onclick="closeCatalogSection()">✕ Close Category</button>
+        </div>
       </div>
       <div class="medicine-grid" id="medicineGrid"></div>
       <div class="catalog-stock-alert-wrap">
@@ -1488,7 +1580,7 @@
       <div class="footer-col">
         <h4>Our Services</h4>
         <ul>
-          <li><a href="#medicines">Order Medicines Online</a></li>
+          <li><a href="#medicines" onclick="showCatalogSection('All'); return false;">Order Medicines Online</a></li>
           <li><a href="#doctor" onclick="openModal('appointmentModal'); return false;">Dr. Soumya Ranjan Das ENT Clinic</a></li>
           <li><a href="#refill" onclick="openModal('refillModal'); return false;">Monthly Refill Reminder</a></li>
           <li>Free Sunday BP &amp; Sugar Checkup</li>
@@ -1882,6 +1974,7 @@
 
     let MEDICINES = [...FALLBACK_MEDICINES];
     let currentCategory = "All";
+    let catalogVisible = false;
     let cart = JSON.parse(localStorage.getItem("trilax_cart") || "[]").filter(item => !isBlockedNRx(`${item.name || ""} ${item.comp || ""}`));
     let orderHistory = JSON.parse(localStorage.getItem("trilax_orders") || "[]");
     let loyaltyPoints = parseInt(localStorage.getItem("trilax_points") || "0", 10);
@@ -1944,7 +2037,7 @@
       );
     }
 
-    // ---------- NORMALIZE & FETCH LIVE 5,156 MEDICINES ----------
+    // ---------- NORMALIZE & FETCH LIVE MEDICINES ----------
     function classifyProductType(name, rawType) {
       if (INSULIN_REGEX.test(name) || /insulin/i.test(rawType)) return "Insulin";
       if (/otc|baby|skin|hair|soap|shampoo|diaper|lotion|cream/i.test(rawType)) return "OTC";
@@ -2156,20 +2249,24 @@
       document.getElementById("stockAlertConfirmation").style.display = "block";
     }
 
-    function requestMedicineWhatsApp(medName) {
-      openStockAlertModal(medName);
-    }
-
     // ---------- SEARCH & INSTANT FLOATING DROPDOWN ----------
     function handleSearchInput() {
       const q = (document.getElementById("medSearchInput").value || "").trim();
-      renderMedicines();
       const dd = document.getElementById("searchDropdown");
       if (!q) {
         dd.classList.remove("open");
         dd.innerHTML = "";
+        if (currentCategory === "All" && !catalogVisible) {
+          closeCatalogSection();
+        } else {
+          renderMedicines();
+        }
         return;
       }
+
+      catalogVisible = true;
+      document.getElementById("medicines").classList.add("visible");
+      renderMedicines();
 
       if (isBlockedNRx(q)) {
         dd.innerHTML = `
@@ -2218,13 +2315,27 @@
                 </div>
                 ${oos
                   ? `<button type="button" class="dd-req" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">🔔 Stock Alert</button>`
-                  : `<button type="button" class="dd-add" onclick="addToCart('${String(m.id).replace(/'/g, "\\'")}')">Add</button>`
+                  : `<button type="button" class="dd-add" onclick="addFromDropdown('${String(m.id).replace(/'/g, "\\'")}')">Add</button>`
                 }
               </div>
             </div>`;
         }).join("") + alertBarHtml;
       }
       dd.classList.add("open");
+    }
+
+    function addFromDropdown(id) {
+      addToCart(id);
+      const searchInput = document.getElementById("medSearchInput");
+      searchInput.value = "";
+      const dd = document.getElementById("searchDropdown");
+      dd.classList.remove("open");
+      dd.innerHTML = "";
+      if (currentCategory === "All") {
+        closeCatalogSection();
+      } else {
+        renderMedicines();
+      }
     }
 
     document.addEventListener("click", (e) => {
@@ -2236,18 +2347,45 @@
     function focusAndSearch() {
       const input = document.getElementById("medSearchInput");
       input.focus();
-      handleSearchInput();
-      document.getElementById("medicines").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (input.value.trim()) {
+        handleSearchInput();
+      } else {
+        showCatalogSection("All");
+      }
+    }
+
+    function showCatalogSection(cat) {
+      currentCategory = cat || "All";
+      catalogVisible = true;
+      document.querySelectorAll(".cat-card").forEach(c => {
+        c.classList.toggle("active", c.dataset.cat === currentCategory);
+      });
+      const sec = document.getElementById("medicines");
+      sec.classList.add("visible");
+      renderMedicines();
+      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function closeCatalogSection() {
+      catalogVisible = false;
+      currentCategory = "All";
+      document.querySelectorAll(".cat-card").forEach(c => c.classList.remove("active"));
+      document.getElementById("medicines").classList.remove("visible");
     }
 
     function selectCategory(cat, el) {
       currentCategory = cat;
+      catalogVisible = true;
       document.querySelectorAll(".cat-card").forEach(c => c.classList.remove("active"));
       el.classList.add("active");
+      const sec = document.getElementById("medicines");
+      sec.classList.add("visible");
       renderMedicines();
+      sec.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function renderMedicines() {
+      if (!catalogVisible) return;
       const q = (document.getElementById("medSearchInput").value || "").trim();
       const ql = q.toLowerCase();
       const grid = document.getElementById("medicineGrid");
@@ -2330,6 +2468,7 @@
       else cart.push({ ...med, qty: 1 });
       saveCart();
       updateCartBadge();
+      renderHomeCartCard();
     }
 
     function changeQty(id, delta) {
@@ -2339,6 +2478,15 @@
       if (item.qty <= 0) cart = cart.filter(c => String(c.id) !== String(id));
       saveCart();
       renderCart();
+      renderHomeCartCard();
+      updateCartBadge();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(c => String(c.id) !== String(id));
+      saveCart();
+      renderCart();
+      renderHomeCartCard();
       updateCartBadge();
     }
 
@@ -2351,6 +2499,33 @@
       document.getElementById("cartCount").textContent = totalQty;
       document.getElementById("pointsDisplay").textContent = loyaltyPoints;
       document.getElementById("modalPointsVal").textContent = loyaltyPoints;
+    }
+
+    function renderHomeCartCard() {
+      const card = document.getElementById("homeCartCard");
+      if (!card) return;
+      if (!cart.length) {
+        card.classList.remove("visible");
+        return;
+      }
+      card.classList.add("visible");
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("homeCartItemCount").textContent = totalQty;
+      document.getElementById("homeCartItems").innerHTML = cart.map(item => `
+        <div class="home-cart-item">
+          <div>
+            <strong>${item.name}</strong><br />
+            <small style="color:#6b7280;">₹${(getNetPrice(item) * item.qty).toFixed(2)} (₹${getNetPrice(item).toFixed(2)} each)</small>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <button type="button" class="qty-btn" onclick="changeQty('${String(item.id).replace(/'/g, "\\'")}', -1)">-</button>
+            <span>${item.qty}</span>
+            <button type="button" class="qty-btn" onclick="changeQty('${String(item.id).replace(/'/g, "\\'")}', 1)">+</button>
+            <button type="button" class="remove-item-btn" onclick="removeFromCart('${String(item.id).replace(/'/g, "\\'")}')" title="Remove">✕</button>
+          </div>
+        </div>`).join("");
+      const t = calculateTotals();
+      document.getElementById("homeCartPayable").textContent = `₹${t.payable.toFixed(2)}`;
     }
 
     function getSelectedSlot() {
@@ -2397,6 +2572,7 @@
               <button type="button" class="qty-btn" onclick="changeQty('${String(item.id).replace(/'/g, "\\'")}', -1)">-</button>
               <span>${item.qty}</span>
               <button type="button" class="qty-btn" onclick="changeQty('${String(item.id).replace(/'/g, "\\'")}', 1)">+</button>
+              <button type="button" class="remove-item-btn" onclick="removeFromCart('${String(item.id).replace(/'/g, "\\'")}')" title="Remove">✕</button>
             </div>
           </div>`).join("");
       }
@@ -2494,6 +2670,7 @@
       cart = [];
       saveCart();
       updateCartBadge();
+      renderHomeCartCard();
       closeModal("cartModal");
       openModal("receiptModal");
 
@@ -2614,6 +2791,7 @@
       });
       saveCart();
       updateCartBadge();
+      renderHomeCartCard();
       closeModal("trackModal");
       openModal("cartModal");
     }
@@ -2902,7 +3080,7 @@
     updateStoreStatus();
     setInterval(updateStoreStatus, 60000);
     updateCartBadge();
-    renderMedicines();
+    renderHomeCartCard();
     populateDoseSuggestions();
     loadLiveMedicines();
   </script>
