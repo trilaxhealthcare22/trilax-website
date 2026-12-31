@@ -312,7 +312,7 @@
       white-space: nowrap;
     }
 
-    /* ---------- PACK SIZE BADGE (NON-EDITABLE) ---------- */
+    /* ---------- PACK SIZE BADGE (NON-EDITABLE, REAL DB DATA ONLY) ---------- */
     .pack-badge {
       display: inline-block;
       font-size: 10px;
@@ -2121,41 +2121,27 @@
       { id: "12", name: "PAMPERS ACTIVE BABY SMALL", comp: "Baby Care Diapers", mrp: 399, type: "OTC", stock: 12, barcode: "" }
     ];
 
-    // ---------- SMART PACKING SIZE LABELS (5 ml / 10 ml / 10 Strip / 15 Strip / 100 ml) ----------
-    function formatPackingSizeLabel(item) {
-      const name = String((item && item.name) || "").trim();
-      const upper = name.toUpperCase();
-      const explicit = String((item && (item.packSize || item.packing)) || "").trim();
-      const explicitUpper = explicit.toUpperCase();
+    // ---------- REAL DATABASE PACKING DATA (NO GUESSING, OMIT IF MISSING) ----------
+    const PACK_FIELDS = ["pack", "packing", "packSize", "unit", "stripSize", "size", "qtyPerPack"];
 
-      if (/\b(DROP|DROPS)\b/.test(upper)) {
-        const mlMatch = upper.match(/\b(\d+(?:\.\d+)?)\s*ML\b/);
-        if (mlMatch) return `${mlMatch[1]} ml`;
-        if (/\b10\s*ML\b/.test(explicitUpper)) return "10 ml";
-        return "5 ml";
+    function extractDbPacking(item) {
+      if (!item || typeof item !== "object") return "";
+      for (const field of PACK_FIELDS) {
+        const val = item[field];
+        if (val !== undefined && val !== null) {
+          const str = String(val).trim();
+          if (str && !/^(null|undefined|na|n\/a|-)$/i.test(str)) {
+            return str;
+          }
+        }
       }
+      return "";
+    }
 
-      if (/\b(SYP|SYRUP|SUSP|SUSPENSION|LIQ|LIQUID|TONIC|SOL|SOLUTION)\b/.test(upper)) {
-        const mlMatch = upper.match(/\b(\d+(?:\.\d+)?)\s*ML\b/);
-        if (mlMatch) return `${mlMatch[1]} ml`;
-        const expMl = explicitUpper.match(/\b(\d+(?:\.\d+)?)\s*ML\b/);
-        if (expMl) return `${expMl[1]} ml`;
-        return "100 ml";
-      }
-
-      if (/\b(TAB|TABLET|CAP|CAPSULE)\b/.test(upper)) {
-        if (/\b15\b/.test(upper) || /\b15\b/.test(explicitUpper)) return "15 Strip";
-        return "10 Strip";
-      }
-
-      if (explicit && !/1\s*DROP/i.test(explicit)) {
-        return explicit;
-      }
-
-      const mlMatch = upper.match(/\b(\d+(?:\.\d+)?)\s*ML\b/);
-      if (mlMatch) return `${mlMatch[1]} ml`;
-      if (/\b15\b/.test(upper)) return "15 Strip";
-      return "10 Strip";
+    function renderPackBadgeHtml(item) {
+      const pack = extractDbPacking(item);
+      if (!pack) return "";
+      return `<span class="pack-badge">${escapeAttr(pack)}</span>`;
     }
 
     let MEDICINES = [...FALLBACK_MEDICINES];
@@ -2165,8 +2151,8 @@
     let cart = JSON.parse(localStorage.getItem("trilax_cart") || "[]")
       .filter(item => !isBlockedNRx(`${item.name || ""} ${item.comp || ""}`))
       .map(item => {
-        const packLabel = formatPackingSizeLabel(item);
-        return { ...item, packSize: packLabel, selectedPackSize: packLabel };
+        const pack = extractDbPacking(item);
+        return { ...item, packSize: pack, selectedPackSize: pack };
       });
     let orderHistory = JSON.parse(localStorage.getItem("trilax_orders") || "[]");
     let loyaltyPoints = parseInt(localStorage.getItem("trilax_points") || "0", 10);
@@ -2300,9 +2286,8 @@
       const mrp = Number.isFinite(rawMrp) && rawMrp > 0 ? rawMrp : 0;
       const stockVal = row.stock !== undefined && row.stock !== "" ? parseInt(row.stock, 10) : 10;
       const stock = Number.isFinite(stockVal) ? stockVal : 10;
-      const rawPack = String(row.packSize || row.packing || "").trim();
+      const pack = extractDbPacking(row);
       const id = String(row.id || row.sku || row.code || `med_${idx}`);
-      const packSize = formatPackingSizeLabel({ name, packSize: rawPack });
       return {
         id,
         name,
@@ -2311,7 +2296,13 @@
         type: classifyProductType(name, rawType),
         stock,
         barcode: String(row.barcode || row.code || row.ean || "").trim(),
-        packSize
+        pack,
+        packing: pack,
+        packSize: pack,
+        unit: row.unit !== undefined ? row.unit : "",
+        stripSize: row.stripSize !== undefined ? row.stripSize : "",
+        size: row.size !== undefined ? row.size : "",
+        qtyPerPack: row.qtyPerPack !== undefined ? row.qtyPerPack : ""
       };
     }
 
@@ -2572,14 +2563,14 @@
       const badgeClass = m.type === "Insulin" ? "insulin" : (m.type === "OTC" ? "otc" : "rx");
       const discHtml = rate > 0 ? `<span class="disc-tag">${Math.round(rate * 100)}% OFF</span>` : "";
       const oos = m.stock <= 0;
-      const packSize = formatPackingSizeLabel(m);
+      const packBadge = renderPackBadgeHtml(m);
       const safeId = String(m.id).replace(/'/g, "\\'");
       return `
         <div class="med-card">
           <div>
             <div class="med-badges-row">
               <span class="med-cat-badge ${badgeClass}">${m.type}</span>
-              <span class="pack-badge">${escapeAttr(packSize)}</span>
+              ${packBadge}
             </div>
             ${oos ? `<div class="oos-tag">Out of stock</div>` : ""}
             <h3>${m.name}</h3>
@@ -2725,12 +2716,12 @@
             const rate = getDiscountRate(m.type);
             const net = getNetPrice(m);
             const oos = m.stock <= 0;
-            const packSize = formatPackingSizeLabel(m);
+            const packBadge = renderPackBadgeHtml(m);
             const safeId = String(m.id).replace(/'/g, "\\'");
             return `
               <div class="dd-item">
                 <div class="dd-info">
-                  <h4>${m.name} <span class="pack-badge">${escapeAttr(packSize)}</span></h4>
+                  <h4>${m.name} ${packBadge}</h4>
                   <p>${m.comp || "Genuine Stock"}</p>
                 </div>
                 <div class="dd-price">
@@ -2899,12 +2890,12 @@
         alert(NRX_BLOCK_MESSAGE);
         return;
       }
-      const packSize = formatPackingSizeLabel(med);
-      const existing = cart.find(c => String(c.id) === String(id) && formatPackingSizeLabel(c) === packSize);
+      const pack = extractDbPacking(med);
+      const existing = cart.find(c => String(c.id) === String(id) && extractDbPacking(c) === pack);
       if (existing) {
         existing.qty += 1;
       } else {
-        cart.push({ ...med, packSize, selectedPackSize: packSize, qty: 1 });
+        cart.push({ ...med, packSize: pack, selectedPackSize: pack, qty: 1 });
       }
       saveCart();
       updateCartBadge();
@@ -2913,15 +2904,13 @@
     }
 
     function changeQty(id, delta, packSize) {
-      const item = packSize
-        ? cart.find(c => String(c.id) === String(id) && formatPackingSizeLabel(c) === packSize)
-        : cart.find(c => String(c.id) === String(id));
+      const targetPack = packSize || "";
+      const item = cart.find(c => String(c.id) === String(id) && extractDbPacking(c) === targetPack)
+        || cart.find(c => String(c.id) === String(id));
       if (!item) return;
       item.qty += delta;
       if (item.qty <= 0) {
-        cart = packSize
-          ? cart.filter(c => !(String(c.id) === String(id) && formatPackingSizeLabel(c) === packSize))
-          : cart.filter(c => String(c.id) !== String(id));
+        cart = cart.filter(c => !(String(c.id) === String(id) && extractDbPacking(c) === extractDbPacking(item)));
       }
       saveCart();
       renderCart();
@@ -2957,7 +2946,8 @@
         document.getElementById("homeCartItems").innerHTML = "";
       } else {
         document.getElementById("homeCartItems").innerHTML = cart.map(item => {
-          const pack = formatPackingSizeLabel(item);
+          const pack = extractDbPacking(item);
+          const packBadge = pack ? `<span class="pack-badge">${escapeAttr(pack)}</span>` : "";
           const safeId = String(item.id).replace(/'/g, "\\'");
           const safePack = String(pack).replace(/'/g, "\\'");
           const mrpLine = (Number(item.mrp) || 0) * item.qty;
@@ -2966,7 +2956,7 @@
           return `
             <div class="home-cart-item">
               <div>
-                <strong>${item.name}</strong> <span class="pack-badge">${escapeAttr(pack)}</span>
+                <strong>${item.name}</strong> ${packBadge}
                 <div class="home-cart-price-row">
                   <strong style="color:#0f172a;">₹${netLine.toFixed(2)}</strong>
                   ${hasDiscount ? `<span class="mrp-strike">₹${mrpLine.toFixed(2)}</span>` : ""}
@@ -3028,7 +3018,8 @@
           list.innerHTML = `<p style="color:#64748b;font-size:13px;padding:10px 0;">Your cart is empty.</p>`;
         } else {
           list.innerHTML = cart.map(item => {
-            const pack = formatPackingSizeLabel(item);
+            const pack = extractDbPacking(item);
+            const packBadge = pack ? `<span class="pack-badge">${escapeAttr(pack)}</span>` : "";
             const safeId = String(item.id).replace(/'/g, "\\'");
             const safePack = String(pack).replace(/'/g, "\\'");
             const mrpLine = (Number(item.mrp) || 0) * item.qty;
@@ -3037,7 +3028,7 @@
             return `
               <div class="cart-item">
                 <div>
-                  <strong>${item.name}</strong> <span class="pack-badge">${escapeAttr(pack)}</span>
+                  <strong>${item.name}</strong> ${packBadge}
                   <div class="home-cart-price-row">
                     <strong>₹${netLine.toFixed(2)}</strong>
                     ${hasDiscount ? `<span class="mrp-strike">₹${mrpLine.toFixed(2)}</span>` : ""}
@@ -3055,7 +3046,11 @@
       }
       if (billBreakdown) {
         billBreakdown.innerHTML = cart.length
-          ? cart.map(item => `<div class="summary-line"><span>${escapeAttr(item.name)} (${escapeAttr(formatPackingSizeLabel(item))}) × ${item.qty}</span><span>₹${(getNetPrice(item) * item.qty).toFixed(2)}</span></div>`).join("")
+          ? cart.map(item => {
+              const pack = extractDbPacking(item);
+              const packLabel = pack ? ` (${escapeAttr(pack)})` : "";
+              return `<div class="summary-line"><span>${escapeAttr(item.name)}${packLabel} × ${item.qty}</span><span>₹${(getNetPrice(item) * item.qty).toFixed(2)}</span></div>`;
+            }).join("")
           : "";
       }
       const t = calculateTotals();
@@ -3090,7 +3085,10 @@
       const totals = calculateTotals();
       const payMode = getSelectedPayMode();
       const orderId = "TH-" + Date.now().toString().slice(-6);
-      const formattedItems = cart.map(i => `${i.name} [${formatPackingSizeLabel(i)}] x${i.qty}`).join(", ");
+      const formattedItems = cart.map(i => {
+        const pack = extractDbPacking(i);
+        return pack ? `${i.name} [${pack}] x${i.qty}` : `${i.name} x${i.qty}`;
+      }).join(", ");
       const payload = {
         orderId,
         timestamp: new Date().toISOString(),
@@ -3127,8 +3125,8 @@
       const orderRecord = {
         ...payload,
         cartSnapshot: cart.map(i => {
-          const packLabel = formatPackingSizeLabel(i);
-          return { ...i, packSize: packLabel, selectedPackSize: packLabel };
+          const pack = extractDbPacking(i);
+          return { ...i, packSize: pack, selectedPackSize: pack };
         })
       };
       orderHistory.unshift(orderRecord);
@@ -3143,12 +3141,16 @@
         Slot: ${totals.slot}<br />
         Payment: ${payMode}
       `;
-      document.getElementById("receiptRows").innerHTML = cart.map(i => `
-        <tr>
-          <td>${i.name} <small>(${escapeAttr(formatPackingSizeLabel(i))})</small></td>
-          <td class="right">${i.qty}</td>
-          <td class="right">${(getNetPrice(i) * i.qty).toFixed(2)}</td>
-        </tr>`).join("");
+      document.getElementById("receiptRows").innerHTML = cart.map(i => {
+        const pack = extractDbPacking(i);
+        const packSuffix = pack ? ` <small>(${escapeAttr(pack)})</small>` : "";
+        return `
+          <tr>
+            <td>${i.name}${packSuffix}</td>
+            <td class="right">${i.qty}</td>
+            <td class="right">${(getNetPrice(i) * i.qty).toFixed(2)}</td>
+          </tr>`;
+      }).join("");
       document.getElementById("receiptTotals").innerHTML = `
         <div>Item Total (MRP): <span style="float:right;">₹${totals.mrpTotal.toFixed(2)}</span></div>
         <div>Discount: <span style="float:right;">-₹${(totals.catDisc + totals.extra1).toFixed(2)}</span></div>
@@ -3275,8 +3277,8 @@
         return;
       }
       order.cartSnapshot.forEach(item => {
-        const pack = formatPackingSizeLabel(item);
-        const existing = cart.find(c => String(c.id) === String(item.id) && formatPackingSizeLabel(c) === pack);
+        const pack = extractDbPacking(item);
+        const existing = cart.find(c => String(c.id) === String(item.id) && extractDbPacking(c) === pack);
         if (existing) existing.qty += item.qty;
         else cart.push({ ...item, packSize: pack, selectedPackSize: pack });
       });
@@ -3476,10 +3478,10 @@
             const net = getNetPrice(m);
             const rate = getDiscountRate(m.type);
             const oos = m.stock <= 0;
-            const pack = formatPackingSizeLabel(m);
+            const packBadge = renderPackBadgeHtml(m);
             return `
               <div class="chat-med-card">
-                <strong>${m.name}</strong> <span class="pack-badge">${escapeAttr(pack)}</span><br/>
+                <strong>${m.name}</strong> ${packBadge}<br/>
                 <span style="font-size:11px;color:#475569;">MRP: ₹${m.mrp.toFixed(2)} • Price: <strong>₹${net.toFixed(2)}</strong>${rate > 0 ? ` (${Math.round(rate * 100)}% OFF)` : ""}</span><br/>
                 <span style="font-size:11px;font-weight:700;color:${oos ? "#b91c1c" : "#15803d"};">${oos ? "Out of Stock" : "In Stock"}</span><br/>
                 ${oos
