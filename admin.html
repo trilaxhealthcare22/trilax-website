@@ -633,6 +633,87 @@
       try { localStorage.setItem(key, JSON.stringify(arr)); } catch (_) {}
     }
 
+    function parseNumericPrice(val) {
+      if (val === null || val === undefined || val === "") return 0;
+      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+      const cleaned = String(val).replace(/[^0-9.]/g, "");
+      const n = parseFloat(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function sumItemList(listRaw) {
+      let arr = listRaw;
+      if (typeof listRaw === "string") {
+        const trimmed = listRaw.trim();
+        if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+          try { arr = JSON.parse(trimmed); } catch (_) { arr = null; }
+        }
+      }
+      if (!Array.isArray(arr)) return 0;
+      let sum = 0;
+      for (const item of arr) {
+        if (!item || typeof item !== "object") continue;
+        const unitPrice = parseNumericPrice(
+          item.price ?? item.sellingPrice ?? item.rate ?? item.mrp ?? item.amount ?? 0
+        );
+        const qty = parseInt(item.qty ?? item.quantity ?? 1, 10) || 1;
+        sum += unitPrice * qty;
+      }
+      return Number.isFinite(sum) && sum > 0 ? +sum.toFixed(2) : 0;
+    }
+
+    function getOrderTotal(order) {
+      if (!order || typeof order !== "object") return 0;
+
+      const totalFields = [
+        order.total,
+        order.totalAmount,
+        order.grandTotal,
+        order.payable,
+        order.payableAmount,
+        order.finalAmount,
+        order.netAmount,
+        order.billAmount,
+        order.amount,
+        order.Total,
+        order["Total Amount"]
+      ];
+
+      for (const field of totalFields) {
+        const val = parseNumericPrice(field);
+        if (val > 0) return +val.toFixed(2);
+      }
+
+      const lists = [order.items, order.medicines, order.cart, order.rawItems, order.Medicines];
+      for (const list of lists) {
+        const summed = sumItemList(list);
+        if (summed > 0) return summed;
+      }
+
+      const itemsText = String(order.itemsText ?? order.items ?? "");
+      if (itemsText.trim()) {
+        const eqMatches = [...itemsText.matchAll(/=\s*(?:₹|rs\.?|inr)?\s*([0-9,]+(?:\.\d+)?)/gi)];
+        if (eqMatches.length) {
+          const sumEq = eqMatches.reduce((acc, m) => acc + parseNumericPrice(m[1]), 0);
+          if (sumEq > 0) return +sumEq.toFixed(2);
+        }
+
+        const totalLineMatch = itemsText.match(/total[^0-9₹rs]*(?:₹|rs\.?)?\s*([0-9,]+(?:\.\d+)?)/i);
+        if (totalLineMatch) {
+          const t = parseNumericPrice(totalLineMatch[1]);
+          if (t > 0) return +t.toFixed(2);
+        }
+
+        const rupeeMatches = [...itemsText.matchAll(/(?:₹|rs\.?)\s*([0-9,]+(?:\.\d+)?)/gi)];
+        if (rupeeMatches.length) {
+          const sumRupees = rupeeMatches.reduce((acc, m) => acc + parseNumericPrice(m[1]), 0);
+          if (sumRupees > 0) return +sumRupees.toFixed(2);
+        }
+      }
+
+      return 0;
+    }
+
     function updateDesktopAlertsButtonLabel() {
       const btn = document.getElementById("desktopAlertsBtn");
       if (!("Notification" in window)) {
@@ -818,82 +899,6 @@
       document.getElementById("requestsSyncMeta").textContent = `Live localStorage sync: ${nowStr} (${medicineRequests.length} total)`;
     }
 
-    function sumItemsArray(itemsRaw) {
-      let arr = itemsRaw;
-      if (typeof itemsRaw === "string") {
-        const trimmed = itemsRaw.trim();
-        if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
-          try { arr = JSON.parse(trimmed); } catch (_) { arr = null; }
-        }
-      }
-      if (!Array.isArray(arr)) return 0;
-      let sum = 0;
-      for (const item of arr) {
-        if (!item || typeof item !== "object") continue;
-        const priceRaw = item.price ?? item.unitPrice ?? item.rate ?? item.mrp ?? item.amount ?? 0;
-        const qtyRaw = item.qty ?? item.quantity ?? item.count ?? 1;
-        const price = parseFloat(String(priceRaw).replace(/inr|rs\.?|₹|,/gi, ""));
-        const qty = parseFloat(String(qtyRaw).replace(/,/g, ""));
-        if (Number.isFinite(price) && price > 0) {
-          sum += price * (Number.isFinite(qty) && qty > 0 ? qty : 1);
-        }
-      }
-      return Number.isFinite(sum) && sum > 0 ? +sum.toFixed(2) : 0;
-    }
-
-    function parseOrderTotal(totalRaw, itemsText = "", orderObj = null) {
-      const cleanNum = (str) => {
-        if (typeof str === "number") return Number.isFinite(str) ? str : 0;
-        const match = String(str ?? "")
-          .replace(/inr|rs\.?|₹/gi, "")
-          .replace(/,/g, "")
-          .match(/-?\d+(?:\.\d+)?/);
-        const n = match ? parseFloat(match[0]) : 0;
-        return Number.isFinite(n) ? n : 0;
-      };
-
-      const candidateValues = [
-        totalRaw,
-        orderObj?.total,
-        orderObj?.totalAmount,
-        orderObj?.grandTotal,
-        orderObj?.payable,
-        orderObj?.amount,
-        orderObj?.Total,
-        orderObj?.["Total Amount"]
-      ];
-      for (const cand of candidateValues) {
-        const direct = cleanNum(cand);
-        if (direct > 0) return +direct.toFixed(2);
-      }
-
-      const itemsSum = sumItemsArray(orderObj?.items ?? orderObj?.Medicines ?? orderObj?.medicines ?? itemsText);
-      if (itemsSum > 0) return itemsSum;
-
-      const items = String(itemsText ?? "");
-      if (!items.trim()) return 0;
-
-      const eqMatches = [...items.matchAll(/=\s*(?:₹|rs\.?|inr)?\s*([0-9,]+(?:\.\d+)?)/gi)];
-      if (eqMatches.length) {
-        const sumEq = eqMatches.reduce((acc, m) => acc + cleanNum(m[1]), 0);
-        if (sumEq > 0) return +sumEq.toFixed(2);
-      }
-
-      const totalLineMatch = items.match(/total[^0-9₹rs]*(?:₹|rs\.?)?\s*([0-9,]+(?:\.\d+)?)/i);
-      if (totalLineMatch) {
-        const t = cleanNum(totalLineMatch[1]);
-        if (t > 0) return +t.toFixed(2);
-      }
-
-      const rupeeMatches = [...items.matchAll(/(?:₹|rs\.?)\s*([0-9,]+(?:\.\d+)?)/gi)];
-      if (rupeeMatches.length) {
-        const sumRupees = rupeeMatches.reduce((acc, m) => acc + cleanNum(m[1]), 0);
-        if (sumRupees > 0) return +sumRupees.toFixed(2);
-      }
-
-      return 0;
-    }
-
     function formatINR(amount) {
       return "₹" + Number(amount || 0).toLocaleString("en-IN", {
         minimumFractionDigits: 2,
@@ -989,9 +994,9 @@
           if (typeof it === "string") return it;
           if (!it || typeof it !== "object") return "";
           const name = it.name ?? it.title ?? it.medicine ?? "Item";
-          const qty = it.qty ?? it.quantity ?? 1;
-          const price = parseFloat(String(it.price ?? it.unitPrice ?? it.rate ?? 0).replace(/inr|rs\.?|₹|,/gi, ""));
-          const lineTotal = Number.isFinite(price) && price > 0 ? ` = ₹${(price * qty).toFixed(2)}` : "";
+          const qty = parseInt(it.qty ?? it.quantity ?? 1, 10) || 1;
+          const price = parseNumericPrice(it.price ?? it.sellingPrice ?? it.rate ?? it.mrp ?? 0);
+          const lineTotal = price > 0 ? ` = ₹${(price * qty).toFixed(2)}` : "";
           return `${name} x${qty}${lineTotal}`;
         }).filter(Boolean).join("\n");
       }
@@ -1025,16 +1030,14 @@
       const address = String(
         obj.address ?? obj.Address ?? obj["Delivery Address"] ?? obj.area ?? ""
       ).trim();
-      const rawItems = obj.items ?? obj.Medicines ?? obj["Medicine List"] ?? obj.medicines ?? "";
-      const items = formatItemsDisplay(rawItems);
+      const rawItems = obj.items ?? obj.medicines ?? obj.cart ?? obj.Medicines ?? obj["Medicine List"] ?? "";
+      const itemsText = formatItemsDisplay(rawItems);
       const paymentMode = String(
         obj.paymentMode ?? obj.Payment_Mode ?? obj["Payment Mode"] ?? obj.payment ?? "COD"
       ).trim() || "COD";
       const upiTxnId = String(
         obj.upiTxnId ?? obj.UTR ?? obj["UPI Transaction ID"] ?? ""
       ).trim();
-      const totalRaw = obj.total ?? obj.totalAmount ?? obj.grandTotal ?? obj.payable ?? obj.amount ?? obj.Total ?? obj["Total Amount"] ?? "";
-      const parsedTotal = parseOrderTotal(totalRaw, items, obj);
 
       const paidMap = loadMap(PAID_MAP_KEY);
       const statusMap = loadMap(STATUS_MAP_KEY);
@@ -1059,22 +1062,33 @@
         isPaid = sheetPaidBool;
       }
 
-      return {
+      const normalizedOrder = {
         orderId,
         date,
         name,
         phone,
         address,
-        items,
+        items: rawItems,
+        itemsText,
         paymentMode,
         upiTxnId,
-        totalNum: parsedTotal,
+        total: obj.total,
+        totalAmount: obj.totalAmount,
+        grandTotal: obj.grandTotal,
+        payable: obj.payable,
+        payableAmount: obj.payableAmount,
+        finalAmount: obj.finalAmount,
+        netAmount: obj.netAmount,
+        billAmount: obj.billAmount,
+        amount: obj.amount,
         status,
         isPaid,
         riderName: riderMeta.riderName,
         riderPhone: riderMeta.riderPhone,
         collectionMode: riderMeta.collectionMode
       };
+      normalizedOrder.totalNum = getOrderTotal(normalizedOrder);
+      return normalizedOrder;
     }
 
     function deduplicateOrdersById(list) {
@@ -1193,8 +1207,9 @@
       const byRider = new Map();
 
       for (const o of scopedOrders) {
-        if (o.collectionMode === "Cash Collected") totalCash += o.totalNum;
-        if (o.collectionMode === "PhonePe / UPI Collected") totalUpi += o.totalNum;
+        const amt = getOrderTotal(o);
+        if (o.collectionMode === "Cash Collected") totalCash += amt;
+        if (o.collectionMode === "PhonePe / UPI Collected") totalUpi += amt;
 
         const key = o.riderName ? o.riderName.trim() : "";
         if (!key && o.collectionMode === "Pending") continue;
@@ -1211,8 +1226,8 @@
         const entry = byRider.get(label);
         if (!entry.phone && o.riderPhone) entry.phone = o.riderPhone;
         if (o.status === "Delivered" || o.collectionMode !== "Pending" || key) entry.deliveredCount += 1;
-        if (o.collectionMode === "Cash Collected") entry.cashHandover += o.totalNum;
-        if (o.collectionMode === "PhonePe / UPI Collected") entry.upiCollected += o.totalNum;
+        if (o.collectionMode === "Cash Collected") entry.cashHandover += amt;
+        if (o.collectionMode === "PhonePe / UPI Collected") entry.upiCollected += amt;
       }
 
       document.getElementById("riderTotalCash").textContent =
@@ -1243,16 +1258,17 @@
       let unpaid = 0;
 
       for (const o of scoped) {
+        const amt = getOrderTotal(o);
         if (!o.isPaid || o.collectionMode === "Pending") {
-          unpaid += o.totalNum;
+          unpaid += amt;
         } else if (o.collectionMode === "PhonePe / UPI Collected") {
-          upiPaid += o.totalNum;
+          upiPaid += amt;
         } else if (o.collectionMode === "Cash Collected") {
-          cashPaid += o.totalNum;
+          cashPaid += amt;
         } else if (isUpiPayment(o.paymentMode)) {
-          upiPaid += o.totalNum;
+          upiPaid += amt;
         } else {
-          cashPaid += o.totalNum;
+          cashPaid += amt;
         }
       }
 
@@ -1281,9 +1297,10 @@
       }
       const riderWaLink = tbody.querySelector(`[data-rider-wa-idx="${idx}"]`);
       if (riderWaLink) {
+        const amt = getOrderTotal(o);
         const riderPhoneDigits = String(o.riderPhone || "").replace(/\D/g, "").slice(-10);
         const riderMsg = encodeURIComponent(
-          `TRILAX HEALTH CARE Delivery:\nOrder #${o.orderId}\nCustomer: ${o.name} (${o.phone})\nAddress: ${o.address}\nAmount: ${formatINR(o.totalNum)}\nPayment: ${o.paymentMode}`
+          `TRILAX HEALTH CARE Delivery:\nOrder #${o.orderId}\nCustomer: ${o.name} (${o.phone})\nAddress: ${o.address}\nAmount: ${formatINR(amt)}\nPayment: ${o.paymentMode}`
         );
         riderWaLink.href = riderPhoneDigits.length === 10
           ? `https://wa.me/91${riderPhoneDigits}?text=${riderMsg}`
@@ -1301,7 +1318,7 @@
       const filtered = getDateFilteredOrders().filter((o) => {
         if (statusFilter !== "ALL" && o.status !== statusFilter) return false;
         if (!q) return true;
-        const hay = `${o.orderId} ${o.name} ${o.phone} ${o.address} ${o.items} ${o.paymentMode} ${o.riderName} ${o.riderPhone} ${o.collectionMode}`.toLowerCase();
+        const hay = `${o.orderId} ${o.name} ${o.phone} ${o.address} ${o.itemsText} ${o.paymentMode} ${o.riderName} ${o.riderPhone} ${o.collectionMode}`.toLowerCase();
         return hay.includes(q);
       });
 
@@ -1313,10 +1330,11 @@
 
       tbody.innerHTML = filtered.map((o) => {
         const idx = orders.indexOf(o);
+        const orderTotal = getOrderTotal(o);
         const paidBtnClass = o.isPaid ? "paid-badge paid" : "paid-badge unpaid";
         const paidBtnLabel = o.isPaid ? "PAID ✓" : "UNPAID ✕";
         const utrHtml = o.upiTxnId && o.upiTxnId !== "-" ? `<div style="font-size:11px;color:#475569;">UTR: ${esc(o.upiTxnId)}</div>` : "";
-        const amountClean = Number(o.totalNum || 0).toFixed(2);
+        const amountClean = Number(orderTotal || 0).toFixed(2);
         const thankYouMsg = encodeURIComponent(
           `Thank you for ordering from TRILAX HEALTHCARE, Rajendra Nagar, Cuttack! Your Order #${o.orderId} (Total: ₹${amountClean}) is confirmed & being packed. For any help, call 7381987345.`
         );
@@ -1327,7 +1345,7 @@
 
         const riderPhoneDigits = String(o.riderPhone || "").replace(/\D/g, "").slice(-10);
         const riderMsg = encodeURIComponent(
-          `TRILAX HEALTH CARE Delivery:\nOrder #${o.orderId}\nCustomer: ${o.name} (${o.phone})\nAddress: ${o.address}\nAmount: ${formatINR(o.totalNum)}\nPayment: ${o.paymentMode}`
+          `TRILAX HEALTH CARE Delivery:\nOrder #${o.orderId}\nCustomer: ${o.name} (${o.phone})\nAddress: ${o.address}\nAmount: ${formatINR(orderTotal)}\nPayment: ${o.paymentMode}`
         );
         const riderWaHref = riderPhoneDigits.length === 10
           ? `https://wa.me/91${riderPhoneDigits}?text=${riderMsg}`
@@ -1349,8 +1367,8 @@
               <div style="font-size:12px;color:#475569;">${esc(o.phone)}</div>
             </td>
             <td style="max-width:200px;">${esc(o.address)}</td>
-            <td class="meds-cell">${esc(o.items)}</td>
-            <td><strong>${formatINR(o.totalNum)}</strong></td>
+            <td class="meds-cell">${esc(o.itemsText)}</td>
+            <td><strong>${formatINR(orderTotal)}</strong></td>
             <td>
               <div>${esc(o.paymentMode)}</div>
               ${utrHtml}
@@ -1436,9 +1454,10 @@
       let totalUpi = 0;
 
       const bodyRows = scoped.map((o) => {
-        totalAmount += o.totalNum;
-        if (o.collectionMode === "Cash Collected") totalCash += o.totalNum;
-        if (o.collectionMode === "PhonePe / UPI Collected") totalUpi += o.totalNum;
+        const amt = getOrderTotal(o);
+        totalAmount += amt;
+        if (o.collectionMode === "Cash Collected") totalCash += amt;
+        if (o.collectionMode === "PhonePe / UPI Collected") totalUpi += amt;
 
         return `
           <tr>
@@ -1447,8 +1466,8 @@
             <td>${esc(o.name)}</td>
             <td>${esc(o.phone)}</td>
             <td>${esc(o.address)}</td>
-            <td>${esc(o.items).replace(/\n/g, "<br/>")}</td>
-            <td style="text-align:right;">${Number(o.totalNum || 0).toFixed(2)}</td>
+            <td>${esc(o.itemsText).replace(/\n/g, "<br/>")}</td>
+            <td style="text-align:right;">${Number(amt || 0).toFixed(2)}</td>
             <td>${esc(o.paymentMode)}</td>
             <td>${esc(o.collectionMode)}</td>
             <td>${o.isPaid ? "PAID" : "UNPAID"}</td>
@@ -1517,7 +1536,8 @@
     }
 
     function printBill(o) {
-      const amt = Number(o.totalNum || 0).toFixed(2);
+      const orderTotal = getOrderTotal(o);
+      const amt = Number(orderTotal || 0).toFixed(2);
       const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent("TRILAX HEALTH CARE")}&am=${encodeURIComponent(amt)}&cu=INR`;
       const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(upiUrl)}`;
       const win = window.open("", "_blank", "width=820,height=920");
@@ -1578,16 +1598,16 @@
             </thead>
             <tbody>
               <tr>
-                <td style="white-space:pre-line;">${esc(o.items || "-")}</td>
+                <td style="white-space:pre-line;">${esc(o.itemsText || "-")}</td>
                 <td>${o.isPaid ? "PAID" : "UNPAID"}</td>
-                <td style="text-align:right;">${formatINR(o.totalNum)}</td>
+                <td style="text-align:right;">${formatINR(orderTotal)}</td>
               </tr>
             </tbody>
           </table>
 
           <div class="summary">
             <div>
-              <div class="total">Grand Total: ${formatINR(o.totalNum)}</div>
+              <div class="total">Grand Total: ${formatINR(orderTotal)}</div>
               <div>Collection Status: ${esc(o.collectionMode || (o.isPaid ? "Paid" : "Pending"))}</div>
             </div>
             <div class="qr-box">
@@ -1641,7 +1661,7 @@
             for (const ord of newOrders) {
               triggerWindowsDesktopAlert(
                 "🚨 NEW MEDICINE ORDER - TRILAX",
-                `Customer: ${ord.name || "Customer"} | Amount: ${formatINR(ord.totalNum)} | Click to open Admin`,
+                `Customer: ${ord.name || "Customer"} | Amount: ${formatINR(getOrderTotal(ord))} | Click to open Admin`,
                 "orders",
                 `order-${ord.orderId}`
               );
