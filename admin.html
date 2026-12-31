@@ -6,17 +6,17 @@
   <title>TRILAX HEALTH CARE — Admin Dashboard</title>
   <style>
     :root {
-      --teal: #0F766E;
-      --teal-dark: #115E59;
-      --bg: #F8FAFC;
+      --teal: #1E4D4B;
+      --teal-dark: #163A38;
+      --bg: #F4F6F8;
       --card: #FFFFFF;
       --ink: #0F172A;
       --muted: #475569;
       --line: #E2E8F0;
-      --mint: #10B981;
-      --coral: #F97316;
-      --blue: #2563EB;
-      --red: #DC2626;
+      --mint: #0F766E;
+      --coral: #1E40AF;
+      --blue: #0369A1;
+      --red: #991B1B;
     }
 
     * { box-sizing: border-box; }
@@ -28,7 +28,7 @@
     }
 
     .topbar {
-      background: var(--teal);
+      background: #1E3A3A;
       color: #FFFFFF;
       padding: 14px 20px;
       display: flex;
@@ -36,25 +36,62 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      box-shadow: 0 4px 16px rgba(15, 118, 110, 0.2);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand img { height: 44px; width: auto; background: #fff; border-radius: 8px; padding: 3px; }
-    .brand h1 { margin: 0; font-size: 18px; font-weight: 900; }
-    .brand p { margin: 2px 0 0; font-size: 12px; color: #CCFBF1; }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: #CBD5E1; }
     .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn {
-      border: none; border-radius: 10px; padding: 8px 13px;
-      font-size: 13px; font-weight: 800; cursor: pointer;
+      border-radius: 999px; padding: 7px 13px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-    .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
-    .btn-coral { background: var(--coral); color: #fff; }
-    .btn-teal { background: var(--teal); color: #fff; }
-    .btn-mint { background: var(--mint); color: #fff; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-light {
+      background: #FFFFFF;
+      color: #334155;
+      border: 1px solid #CBD5E1;
+    }
+    .btn-light:hover { background: #F8FAFC; }
+    .btn-mint-soft {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+    .btn-sky-soft {
+      background: #EFF6FF;
+      color: #1E40AF;
+      border: 1px solid #BFDBFE;
+    }
+    .btn-coral {
+      background: #EFF6FF;
+      color: #1E40AF;
+      border: 1px solid #BFDBFE;
+    }
+    .btn-teal {
+      background: #F1F5F9;
+      color: #1E3A3A;
+      border: 1px solid #CBD5E1;
+    }
+    .btn-mint {
+      background: #DCFCE7;
+      color: #166534;
+      border: 1px solid #BBF7D0;
+    }
+    .btn-blue {
+      background: #E0F2FE;
+      color: #075985;
+      border: 1px solid #BAE6FD;
+    }
+    .btn-red {
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+    }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
 
     .wrap { max-width: 1360px; margin: 0 auto; padding: 18px; }
 
@@ -72,39 +109,37 @@
       border-radius: 10px;
       padding: 9px 15px;
       font-size: 13px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
     }
     .tab-btn.active {
-      background: var(--teal);
+      background: #1E3A3A;
       color: #FFFFFF;
-      border-color: var(--teal);
+      border-color: #1E3A3A;
     }
 
-    @keyframes blinkRed {
-      0%, 49% {
-        background-color: #DC2626;
-        color: #FFFFFF;
-        border-color: #7F1D1D;
-        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.45);
+    @keyframes pulseSoftRose {
+      0%, 100% {
+        background-color: #FEE2E2;
+        color: #991B1B;
+        border-color: #FCA5A5;
       }
-      50%, 100% {
-        background-color: #991B1B;
-        color: #FFFFFF;
-        border-color: #450A0A;
-        box-shadow: 0 0 0 1px rgba(153, 27, 27, 0.25);
+      50% {
+        background-color: #FECACA;
+        color: #7F1D1D;
+        border-color: #F87171;
       }
     }
 
     .blink-red {
-      animation: blinkRed 0.85s infinite;
+      animation: pulseSoftRose 2.2s ease-in-out infinite;
     }
 
     .tab-btn.req-solid-red,
     .top-alert-badge.req-solid-red {
-      background-color: #DC2626;
-      color: #FFFFFF;
-      border-color: #991B1B;
+      background-color: #FEF2F2;
+      color: #991B1B;
+      border-color: #FECACA;
       box-shadow: none;
     }
 
@@ -112,12 +147,12 @@
       display: none;
       align-items: center;
       gap: 6px;
-      padding: 7px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 900;
+      font-weight: 700;
       cursor: pointer;
-      border: 1px solid transparent;
+      border: 1px solid #FECACA;
     }
     .top-alert-badge.active {
       display: inline-flex;
@@ -132,24 +167,24 @@
     .stat-card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 14px 16px;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    .stat-label { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 22px; font-weight: 900; margin-top: 6px; color: var(--teal-dark); }
-    .stat-val.mint { color: #047857; }
-    .stat-val.coral { color: #C2410C; }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 22px; font-weight: 800; margin-top: 6px; color: #1E3A3A; }
+    .stat-val.mint { color: #0F766E; }
+    .stat-val.coral { color: #9A3412; }
 
     /* Delivery Boy Collection Summary Box */
     .rider-report-card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-left: 5px solid var(--teal);
-      border-radius: 14px;
+      border-left: 4px solid #3B6E6C;
+      border-radius: 12px;
       padding: 14px 16px;
       margin-bottom: 16px;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     .rider-report-head {
       display: flex;
@@ -162,15 +197,15 @@
     .rider-report-head h2 {
       margin: 0;
       font-size: 15px;
-      font-weight: 900;
-      color: var(--teal-dark);
+      font-weight: 800;
+      color: #1E3A3A;
     }
     .rider-totals {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
       font-size: 12.5px;
-      font-weight: 800;
+      font-weight: 700;
     }
     .rider-pill {
       padding: 5px 10px;
@@ -178,8 +213,8 @@
       border: 1px solid var(--line);
       background: #F8FAFC;
     }
-    .rider-pill.cash { background: #ECFDF5; border-color: #A7F3D0; color: #047857; }
-    .rider-pill.upi { background: #EFF6FF; border-color: #BFDBFE; color: #1D4ED8; }
+    .rider-pill.cash { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .rider-pill.upi { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; }
     .rider-breakdown-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -193,7 +228,7 @@
       font-size: 12.5px;
     }
     .rider-chip strong { color: var(--ink); font-size: 13.5px; }
-    .rider-chip .handover { color: #047857; font-weight: 800; margin-top: 4px; }
+    .rider-chip .handover { color: #065F46; font-weight: 700; margin-top: 4px; }
 
     .toolbar {
       display: flex;
@@ -205,11 +240,12 @@
     }
     .filter-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .toolbar input, .toolbar select {
-      padding: 9px 12px;
-      border: 1px solid var(--line);
+      padding: 8px 12px;
+      border: 1px solid #CBD5E1;
       border-radius: 10px;
       background: #fff;
       font-size: 13px;
+      color: var(--ink);
     }
     .toolbar input[type="search"] { min-width: 240px; }
     .sync-meta { font-size: 12px; color: var(--muted); font-weight: 600; }
@@ -217,21 +253,21 @@
     .table-wrap {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 12px;
       overflow-x: auto;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
     }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td {
       padding: 11px 12px;
-      border-bottom: 1px solid #F1F5F9;
+      border-bottom: 1px solid #EDF2F7;
       text-align: left;
       vertical-align: top;
     }
     th {
-      background: #F0FDFA;
-      color: var(--teal-dark);
-      font-weight: 800;
+      background: #F8FAFC;
+      color: #1E3A3A;
+      font-weight: 700;
       position: sticky;
       top: 0;
     }
@@ -239,49 +275,50 @@
     .status-select {
       padding: 6px 8px;
       border-radius: 8px;
-      border: 1px solid var(--line);
+      border: 1px solid #CBD5E1;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       background: #fff;
+      color: var(--ink);
     }
     .paid-badge {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
       padding: 5px 9px;
       border-radius: 8px;
       font-size: 11.5px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
-      border: none;
     }
-    .paid-badge.paid { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
-    .paid-badge.unpaid { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
-    .actions-col { display: flex; flex-direction: column; gap: 6px; min-width: 138px; }
+    .paid-badge.paid { background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0; }
+    .paid-badge.unpaid { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+    .actions-col { display: flex; flex-direction: column; gap: 5px; min-width: 132px; }
 
     .req-badge {
       display: inline-flex;
       align-items: center;
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 11.5px;
-      font-weight: 800;
+      font-weight: 700;
     }
     .req-badge.pending {
-      background: #DC2626;
-      color: #FFFFFF;
-      border: 1px solid #991B1B;
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
     }
     .req-badge.available {
-      background: #16A34A;
-      color: #FFFFFF;
-      border: 1px solid #15803D;
+      background: #DCFCE7;
+      color: #166534;
+      border: 1px solid #BBF7D0;
     }
     tr.req-row-pending {
-      background: #FEF2F2;
+      background: #FFFBFB;
     }
     tr.req-row-available {
-      background: #F0FDF4;
+      background: #F4FDF6;
     }
 
     /* Delivery Boy & Collection Cell */
@@ -294,23 +331,23 @@
     .rider-input, .collection-select {
       width: 100%;
       padding: 6px 8px;
-      border: 1px solid var(--line);
+      border: 1px solid #CBD5E1;
       border-radius: 8px;
       font-size: 12px;
       background: #fff;
       color: var(--ink);
     }
-    .collection-select.cash { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; font-weight: 700; }
-    .collection-select.upi { background: #EFF6FF; border-color: #93C5FD; color: #1E40AF; font-weight: 700; }
-    .collection-select.pending { background: #FFF7ED; border-color: #FDBA74; color: #9A3412; font-weight: 700; }
+    .collection-select.cash { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; font-weight: 700; }
+    .collection-select.upi { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; font-weight: 700; }
+    .collection-select.pending { background: #FEF2F2; border-color: #FECACA; color: #991B1B; font-weight: 700; }
 
     /* Clinic Appointments & Medicine Requests Panel */
     .clinic-card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 16px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
     }
     .clinic-header {
       display: flex;
@@ -320,7 +357,7 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-    .clinic-header h2 { margin: 0; font-size: 17px; color: var(--teal-dark); }
+    .clinic-header h2 { margin: 0; font-size: 17px; color: #1E3A3A; }
     .clinic-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
     .clinic-form {
       display: grid;
@@ -328,13 +365,13 @@
       gap: 8px;
       margin-bottom: 14px;
       padding: 12px;
-      background: #F0FDFA;
-      border: 1px solid #CCFBF1;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
       border-radius: 12px;
     }
     .clinic-form input, .clinic-form select {
       padding: 8px 10px;
-      border: 1px solid var(--line);
+      border: 1px solid #CBD5E1;
       border-radius: 8px;
       font-size: 12.5px;
       background: #fff;
@@ -374,9 +411,9 @@
       <button type="button" class="top-alert-badge blink-red" id="topMedicineAlertBadge" title="Click to review pending medicine requests">
         💊 Pending Medicine Request Alert (<span id="topPendingCount">0</span>)
       </button>
-      <button type="button" class="btn btn-light" id="desktopAlertsBtn">🔔 Enable Windows Desktop Alerts</button>
-      <button type="button" class="btn btn-light" id="soundToggleBtn">🔔 New Order Sound Alert: ON</button>
-      <button type="button" class="btn btn-coral" id="shareLaunchBtn">📣 Copy / Share New Year Launch Message</button>
+      <button type="button" class="btn btn-mint-soft" id="desktopAlertsBtn">🔔 Enable Windows Desktop Alerts</button>
+      <button type="button" class="btn btn-mint-soft" id="soundToggleBtn">🔔 New Order Sound Alert: ON</button>
+      <button type="button" class="btn btn-sky-soft" id="shareLaunchBtn">📣 Copy / Share New Year Launch Message</button>
       <button type="button" class="btn btn-light" id="exportCsvBtn">📊 Export Daily Report (Excel)</button>
       <button type="button" class="btn btn-light" id="refreshBtn">↻ Refresh</button>
     </div>
@@ -510,7 +547,7 @@
         <div class="clinic-header">
           <div>
             <h2>💊 Customer Medicine Requests</h2>
-            <p class="clinic-sub">Live sync from <code>trilax_medicine_requests</code> • Pending requests blink Red until opened, then stay solid Red until Available (Green)</p>
+            <p class="clinic-sub">Live sync from <code>trilax_medicine_requests</code> • Pending requests pulse soft rose until opened, then stay calm rose until Available (sage green)</p>
           </div>
           <div class="sync-meta" id="requestsSyncMeta">Watching localStorage every 1s</div>
         </div>
@@ -1351,8 +1388,8 @@
           <style>
             table { border-collapse: collapse; width: 100%; font-family: Calibri, Arial, sans-serif; }
             th, td { border: 1px solid #CBD5E1; padding: 6px 8px; vertical-align: top; mso-number-format:"\\@"; }
-            th { background: #0F766E; color: #FFFFFF; font-weight: bold; }
-            tr.total-row td { background: #F0FDFA; font-weight: bold; }
+            th { background: #1E3A3A; color: #FFFFFF; font-weight: bold; }
+            tr.total-row td { background: #F1F5F9; font-weight: bold; }
           </style>
         </head>
         <body>
@@ -1410,13 +1447,13 @@
         <style>
           @page { size: A4 portrait; margin: 14mm; }
           body { font-family: Arial, Helvetica, sans-serif; font-size: 12.5px; color: #0F172A; margin: 0; }
-          .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0F766E; padding-bottom: 10px; margin-bottom: 14px; }
-          .header h1 { margin: 0; font-size: 20px; color: #0F766E; }
+          .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1E3A3A; padding-bottom: 10px; margin-bottom: 14px; }
+          .header h1 { margin: 0; font-size: 20px; color: #1E3A3A; }
           .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
           .box { border: 1px solid #CBD5E1; border-radius: 6px; padding: 10px 12px; background: #F8FAFC; }
           table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
           th, td { border: 1px solid #CBD5E1; padding: 8px 10px; text-align: left; vertical-align: top; }
-          th { background: #F0FDFA; color: #115E59; }
+          th { background: #F1F5F9; color: #1E3A3A; }
           .summary { display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #0F172A; padding-top: 12px; }
           .total { font-size: 17px; font-weight: 800; }
           .qr-box { text-align: right; }
