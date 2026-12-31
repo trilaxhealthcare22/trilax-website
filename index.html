@@ -4682,5 +4682,55 @@
   });
 })();
 </script>
+  <script>
+(function() {
+  window.LOYALTY_POINT_VALUE = 0.30;
+  window.MAX_REDEEM_POINTS = 50;
+
+  function applyTrilaxFinalPolish() {
+    // 1. Hide "(worth ₹1 on future orders)"
+    document.querySelectorAll('div, span, p, small, label').forEach(el => {
+      if (el.children.length === 0 && el.textContent.includes('worth ₹1 on future orders')) {
+        el.textContent = el.textContent
+          .replace(/\(worth\s*₹1\s*on\s*future\s*orders\)/gi, 'on this order!')
+          .replace(/\(1\s*pt\s*=\s*₹1\s*on\s*future\s*orders\)/gi, '');
+      }
+    });
+
+    // 2. Keep right-side dashboard cart compact (hide breakdown lines in sidebar cart only)
+    const rightCart = document.querySelector('#cartCard, .cart-card, .cart-sidebar-card');
+    if (rightCart) {
+      rightCart.querySelectorAll('div, p, span').forEach(row => {
+        const txt = (row.textContent || '').trim();
+        if (
+          row.children.length <= 2 &&
+          (txt.startsWith('Item Total (MRP)') ||
+           txt.startsWith('Medicine Discount') ||
+           txt.startsWith('1st Online Order Extra') ||
+           txt.startsWith('Delivery Charge') ||
+           txt.startsWith('Total Payable'))
+        ) {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    // 3. Enforce Max 50 Points (₹15.00) cap on loyalty redemption
+    const redeemInput = document.querySelector('#redeemPointsInput, input[name="redeemPoints"]');
+    if (redeemInput) {
+      redeemInput.max = 50;
+      if (parseInt(redeemInput.value || '0', 10) > 50) {
+        redeemInput.value = 50;
+      }
+    }
+  }
+
+  const observer = new MutationObserver(() => applyTrilaxFinalPolish());
+  window.addEventListener('DOMContentLoaded', () => {
+    applyTrilaxFinalPolish();
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
 </body>
 </html>
