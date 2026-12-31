@@ -4815,5 +4815,41 @@
   }, true);
 })();
 </script>
+  <script>
+(function() {
+  let autoClearSearchTimer = null;
+
+  function clearSearchBoxAndResults() {
+    const searchInput = document.querySelector('input[placeholder*="Search for Medicines"], input[type="search"], #medicineSearchInput, #searchInput');
+    if (searchInput && searchInput.value.trim() !== '') {
+      searchInput.value = '';
+      // Trigger input event so the website's own search function closes the dropdown cleanly
+      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+      searchInput.dispatchEvent(new Event('keyup', { bubbles: true }));
+    }
+    document.querySelectorAll('#searchResults, #searchDropdown, .search-results, .search-dropdown, [id*="searchResult"], [class*="search-result"]').forEach(el => {
+      el.style.display = 'none';
+    });
+  }
+
+  function startTwoSecondClear() {
+    clearTimeout(autoClearSearchTimer);
+    autoClearSearchTimer = setTimeout(clearSearchBoxAndResults, 2000);
+  }
+
+  // Catch Add, +, or - clicks anywhere inside the search dropdown area (before or after DOM re-render)
+  document.addEventListener('pointerdown', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const inDropdown = btn.closest('#searchResults, #searchDropdown, .search-results, .search-dropdown, [id*="searchResult"], [class*="search-result"]');
+    if (inDropdown) {
+      const txt = (btn.textContent || '').trim();
+      if (txt === 'Add' || txt === '+' || txt === '-' || txt === '−') {
+        startTwoSecondClear();
+      }
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
