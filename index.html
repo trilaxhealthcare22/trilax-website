@@ -1608,9 +1608,9 @@
   </div>
 
   <!-- Jan 1, 2027 08:00 IST Grand Opening Countdown & Interactive Ribbon-Cutting Overlay -->
-  <div id="launch-overlay" role="dialog" aria-modal="true" aria-label="Trilax Healthcare Grand Opening">
+  <div id="launch-overlay" role="dialog" aria-modal="true" aria-label="Trilax Healthcare Grand Launching">
     <div class="launch-card">
-      <div class="launch-badge">🎉 NEW YEAR GRAND OPENING • CUTTACK</div>
+      <div class="launch-badge">🎉 NEW YEAR GRAND LAUNCHING • CUTTACK</div>
       <h2 style="font-size:28px;font-weight:900;line-height:1.15;">TRILAX HEALTHCARE</h2>
       <p style="font-size:13px;opacity:0.92;margin-top:4px;">Rajendra Nagar, Madhupatna, Cuttack • Your Family Medical Shop</p>
 
@@ -1932,7 +1932,7 @@
         <button class="install-app-btn" onclick="installAppPrompt()">📲 Install Trilax App</button>
         <a
           class="map-link-btn"
-          href="https://maps.google.com/?q=Rajendra+Nagar+Madhupatna+Cuttack+Odisha"
+          href="https://www.google.com/maps/search/?api=1&query=Trilax+Healthcare+Rajendra+Nagar+Madhupatna+Cuttack"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -2350,6 +2350,7 @@
     // ---------- CONFIG & INTEGRATIONS ----------
     const SHEET_SYNC_URL = "https://script.google.com/macros/s/AKfycbyacl5J2LhWVygx2bvc-1w_MsxkmYO32MPQ-P1jbW3sNAaksBOVKQXxSBXGAMb88l7SXg/exec";
     const STORE_PHONE = "7381987345";
+    const OWNER_PREVIEW_PIN = "7381";
     const MED_REQUEST_STORAGE_KEY = "trilax_medicine_requests";
     const CUSTOMERS_STORAGE_KEY = "trilax_customers";
     const SESSION_PHONE_KEY = "trilax_logged_in_phone";
@@ -2494,11 +2495,19 @@
     function pad2(n) { return String(Math.max(0, n)).padStart(2, "0"); }
 
     function shareLaunchOnWhatsApp() {
-      const msg = `🎉 TRILAX HEALTHCARE Grand Opening — Jan 1, 2027 at 8:00 AM IST!\nFlat 15% OFF on Medicines + 10% OFF on Insulin + Extra 1% OFF on 1st Online Order.\nRajendra Nagar, Madhupatna, Cuttack • Ph: 7381987345\n${window.location.href}`;
+      const msg = `🎉 TRILAX HEALTHCARE Grand Launching — Jan 1, 2027 at 8:00 AM IST!\nFlat 15% OFF on Medicines + 10% OFF on Insulin + Extra 1% OFF on 1st Online Order.\nRajendra Nagar, Madhupatna, Cuttack • Ph: 7381987345\n${window.location.href}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
 
     function enterOwnerPreview() {
+      const enteredPin = window.prompt("Enter Owner PIN to preview TRILAX HEALTHCARE:");
+      if (enteredPin === null) {
+        return;
+      }
+      if (enteredPin.trim() !== OWNER_PREVIEW_PIN) {
+        alert("Incorrect Owner PIN. The Grand Launching Countdown remains locked until Jan 1, 2027 at 8:00 AM IST.");
+        return;
+      }
       ownerPreviewBypass = true;
       const overlay = document.getElementById("launch-overlay");
       if (overlay) {
