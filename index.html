@@ -315,13 +315,18 @@
     .med-request-card {
       background: #f0fdf4;
       border: 1.5px solid #86efac;
-      border-radius: 10px;
-      padding: 14px;
-      margin: 10px 12px 12px;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 12px 0;
       text-align: left;
+      box-shadow: var(--shadow);
+    }
+    .search-dropdown .med-request-card {
+      margin: 10px 12px 12px;
+      box-shadow: none;
     }
     .med-request-card h4 {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 800;
       color: #065f46;
       margin-bottom: 4px;
@@ -358,21 +363,27 @@
       display: grid;
       grid-template-columns: 1.55fr 1fr;
       gap: 16px;
-      margin-bottom: 20px;
-      align-items: stretch;
+      margin-bottom: 22px;
+      align-items: start;
+    }
+    .hero-left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
     }
     .hero-slider {
       position: relative;
       border-radius: var(--radius);
       overflow: hidden;
-      min-height: 280px;
+      min-height: 270px;
       box-shadow: var(--shadow);
     }
     .slide {
       display: none;
       height: 100%;
-      min-height: 280px;
-      padding: 28px;
+      min-height: 270px;
+      padding: 26px;
       color: #fff;
       flex-direction: column;
       justify-content: center;
@@ -390,7 +401,7 @@
       font-weight: 700;
       width: fit-content;
     }
-    .slide h2 { font-size: 26px; font-weight: 800; line-height: 1.2; max-width: 560px; }
+    .slide h2 { font-size: 25px; font-weight: 800; line-height: 1.2; max-width: 560px; }
     .slide p { font-size: 13px; opacity: 0.94; max-width: 540px; line-height: 1.5; }
     .slide-cta {
       margin-top: 4px;
@@ -406,7 +417,7 @@
     .slider-dots {
       position: absolute;
       bottom: 12px;
-      left: 28px;
+      left: 26px;
       display: flex;
       gap: 7px;
     }
@@ -419,6 +430,63 @@
     }
     .slider-dots button.active { width: 22px; border-radius: 999px; background: #fff; }
 
+    /* ---------- DOCTOR CARD (INSIDE LEFT COLUMN UNDER HERO SLIDER) ---------- */
+    .doctor-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .doctor-card-info { flex: 1; min-width: 240px; }
+    .doc-badge {
+      background: var(--teal-light);
+      color: var(--teal);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      width: fit-content;
+      display: inline-block;
+    }
+    .doctor-card h3.doctor-name-emerald {
+      color: #065f46 !important;
+      font-size: 1.25rem !important;
+      font-weight: 800 !important;
+      margin-top: 5px;
+      line-height: 1.25;
+    }
+    .doc-qual { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+    .doc-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .doc-info {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #374151;
+    }
+    .free-checkup-note {
+      background: #ecfdf5;
+      color: var(--emerald);
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
     /* ---------- COMPACT HERO SIDE CART BOX (NO CROSS BUTTON, +/- ONLY) ---------- */
     .hero-cart-panel {
       background: var(--surface);
@@ -430,8 +498,8 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      min-height: 280px;
-      max-height: 300px;
+      min-height: 270px;
+      max-height: 445px;
     }
     .home-cart-header {
       display: flex;
@@ -489,93 +557,6 @@
       font-weight: 800;
     }
     .proceed-checkout-btn:hover { background: #15803d; }
-
-    /* ---------- SEPARATE CHECKOUT VIEW / PAGE ---------- */
-    .checkout-page-view {
-      display: none;
-      background: var(--surface);
-      border: 1.5px solid #a7f3d0;
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 22px;
-    }
-    .checkout-page-view.open { display: block; }
-    .checkout-view-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .checkout-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 18px;
-    }
-
-    /* ---------- DOCTOR CARD (BELOW HERO & CART) ---------- */
-    .doctor-card-wrap {
-      margin-bottom: 22px;
-    }
-    .doctor-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .doctor-card-info { flex: 1; min-width: 260px; }
-    .doc-badge {
-      background: var(--teal-light);
-      color: var(--teal);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 6px;
-      width: fit-content;
-      display: inline-block;
-    }
-    .doctor-card h3.doctor-name-emerald {
-      color: #065f46 !important;
-      font-size: 1.4rem !important;
-      font-weight: 800 !important;
-      margin-top: 6px;
-      line-height: 1.25;
-    }
-    .doc-qual { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
-    .doc-meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-    .doc-info {
-      background: #f9fafb;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12px;
-      line-height: 1.45;
-      color: #374151;
-    }
-    .free-checkup-note {
-      background: #ecfdf5;
-      color: var(--emerald);
-      border: 1px solid #a7f3d0;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 700;
-    }
 
     .btn-primary {
       background: var(--primary);
@@ -955,7 +936,7 @@
     .modal-box {
       background: #fff;
       border-radius: 12px;
-      max-width: 540px;
+      max-width: 560px;
       width: 100%;
       max-height: 92vh;
       overflow-y: auto;
@@ -1378,7 +1359,6 @@
       .hero-cart-panel { max-height: none; }
       .category-grid { grid-template-columns: repeat(4, 1fr); }
       .footer-inner { grid-template-columns: repeat(2, 1fr); }
-      .checkout-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 768px) {
       body { padding-bottom: 52px; }
@@ -1445,7 +1425,7 @@
   <header class="site-header">
     <!-- Row 1: Brand on Left, Language + Cart on Right -->
     <div class="nav-row-1">
-      <a href="#top" class="brand" onclick="showMainStoreView()">
+      <a href="#top" class="brand">
         <img src="logo.png" alt="Trilax Healthcare Logo" onerror="this.style.display='none'" />
         <div class="brand-text">
           <h1>TRILAX HEALTHCARE</h1>
@@ -1455,7 +1435,7 @@
 
       <div class="nav-badges">
         <button class="badge-btn" onclick="toggleLanguage()" id="langToggleBtn">ଓଡ଼ିଆ / English</button>
-        <button class="badge-btn badge-cart" onclick="openCheckoutView()">🛒 Cart (<span id="cartCount">0</span>)</button>
+        <button class="badge-btn badge-cart" onclick="openCheckoutModal()">🛒 Cart (<span id="cartCount">0</span>)</button>
       </div>
     </div>
 
@@ -1485,6 +1465,7 @@
                 id="medSearchInput"
                 placeholder="Search for Medicines and Health Products..."
                 oninput="handleSearchInput()"
+                onkeyup="handleSearchInput()"
                 onfocus="handleSearchInput()"
                 autocomplete="off"
                 aria-label="Search for Medicines and Health Products"
@@ -1509,84 +1490,9 @@
   </header>
 
   <main class="container" id="top">
-    <!-- Separate Checkout & Place Order View (Opened on "Proceed to Checkout") -->
-    <section class="checkout-page-view" id="checkoutView">
-      <div class="checkout-view-header">
-        <div>
-          <h2 style="font-size:20px;font-weight:800;color:var(--emerald);">🛒 Checkout &amp; Place Order (No Login Required)</h2>
-          <p style="font-size:12px;color:var(--muted);">Review your medicines, delivery slot, and address to complete your order.</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn-outline" onclick="triggerBarcodeScanner()">📷 Scan Barcode</button>
-          <button type="button" class="btn-outline" onclick="closeCheckoutView()">← Back to Store</button>
-        </div>
-      </div>
-
-      <div class="checkout-grid">
-        <div>
-          <div class="checkout-panel">
-            <h4>Your Medicines</h4>
-            <div id="cartItemsList"></div>
-          </div>
-
-          <div class="checkout-panel">
-            <h4>Prescription Upload (Optional)</h4>
-            <input type="file" id="rxUploadInput" accept="image/*,.pdf" style="font-size:12px;width:100%;margin-bottom:6px;" />
-            <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
-              <input type="checkbox" id="continueNoRx" checked /> Continue without prescription
-            </label>
-          </div>
-
-          <div class="checkout-panel">
-            <h4>Delivery Time Slot</h4>
-            <label class="slot-option"><input type="radio" name="deliverySlot" value="Express Delivery 45–60 Mins Today" checked onchange="renderCart()" /> ⚡ Express Delivery 45–60 Mins Today</label>
-            <label class="slot-option"><input type="radio" name="deliverySlot" value="Morning 9 AM–12 PM" onchange="renderCart()" /> 🌅 Morning 9 AM–12 PM</label>
-            <label class="slot-option"><input type="radio" name="deliverySlot" value="Evening 6 PM–9:30 PM" onchange="renderCart()" /> 🌇 Evening 6 PM–9:30 PM</label>
-            <label class="slot-option"><input type="radio" name="deliverySlot" value="Free Store Pickup" onchange="renderCart()" /> 🏪 Free Store Pickup</label>
-          </div>
-
-          <div class="checkout-panel">
-            <h4>Payment Mode (No QR / No Online Card Data)</h4>
-            <label class="pay-option"><input type="radio" name="payMode" value="Cash on Delivery" checked /> 💵 Pay by Cash (Cash on Delivery)</label>
-            <label class="pay-option"><input type="radio" name="payMode" value="UPI on Delivery / Store (PhonePe/GPay/Paytm)" /> 📱 Pay via UPI on Delivery / at Store (PhonePe / GPay / Paytm)</label>
-          </div>
-        </div>
-
-        <div>
-          <div class="checkout-panel">
-            <h4>Bill Summary</h4>
-            <div class="summary-line"><span>Item Total (MRP)</span><span id="sumMrp">₹0.00</span></div>
-            <div class="summary-line" style="color:var(--green);"><span>Discount</span><span id="sumDisc">-₹0.00</span></div>
-            <div class="summary-line" id="firstOrderRow" style="color:#c2410c;"><span>1st Online Order Bonus (Extra 1%)</span><span id="sumExtra">-₹0.00</span></div>
-            <div class="summary-line"><span>Delivery Fee</span><span id="sumDelivery">₹0.00</span></div>
-            <div class="summary-total"><span>To be paid</span><span id="sumTotal">₹0.00</span></div>
-            <div class="loyalty-banner" id="loyaltyBanner">⭐ Earn +1 Loyalty Point on orders of ₹300+</div>
-
-            <div class="form-field">
-              <label>Customer Name *</label>
-              <input type="text" id="custName" placeholder="Full Name" />
-            </div>
-            <div class="form-field">
-              <label>Mobile Number *</label>
-              <input type="tel" id="custPhone" maxlength="10" placeholder="10-digit mobile number" />
-            </div>
-            <div class="form-field">
-              <label>Area (Cuttack)</label>
-              <input type="text" id="custArea" placeholder="e.g. Rajendra Nagar / Madhupatna" />
-            </div>
-            <div class="form-field">
-              <label>Full Address</label>
-              <textarea id="custAddress" rows="2" placeholder="House no., lane, landmark"></textarea>
-            </div>
-            <button type="button" class="btn-primary" style="width:100%;" onclick="placeOrder()">✅ Place Order</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div id="storefrontContent">
-      <!-- Row 3: Split Hero Banner (Left Slider / Right Compact Cart Box) -->
-      <section class="hero-split">
+    <!-- Row 3: Split Hero (Left: Slider + Dr. Soumya Ranjan Das Card | Right: Compact Cart Box) -->
+    <section class="hero-split">
+      <div class="hero-left-col">
         <div class="hero-slider" id="heroSlider">
           <div class="slide slide-1 active">
             <span class="slide-tag">🎉 New Year Grand Launching Special</span>
@@ -1613,24 +1519,8 @@
           </div>
         </div>
 
-        <!-- Right Side of Hero: Compact Cart Box (+/- Only, No Cross Button) -->
-        <aside class="hero-cart-panel" id="homeCartCard">
-          <div class="home-cart-header">
-            <h3>🛒 Your Cart / Added Medicines (<span id="homeCartItemCount">0</span>)</h3>
-          </div>
-          <div class="home-cart-items" id="homeCartItems">
-            <p style="color:#6b7280;font-size:12.5px;padding:10px 0;">Your cart is empty. Search or pick a category to add medicines.</p>
-          </div>
-          <div class="home-cart-footer">
-            <div class="home-cart-total">Total Payable: <span id="homeCartPayable">₹0.00</span></div>
-            <button type="button" class="proceed-checkout-btn" onclick="openCheckoutView()">Proceed to Checkout</button>
-          </div>
-        </aside>
-      </section>
-
-      <!-- Doctor Card Container (Below Hero & Cart) -->
-      <section class="doctor-card-wrap" id="doctor">
-        <div class="doctor-card">
+        <!-- Doctor Card Neatly Under Left Hero Slider (Matching Width) -->
+        <div class="doctor-card" id="doctor">
           <div class="doctor-card-info">
             <span class="doc-badge">IN-CLINIC ENT SPECIALIST</span>
             <h3 class="doctor-name-emerald">Dr. Soumya Ranjan Das</h3>
@@ -1646,115 +1536,129 @@
           </div>
           <button class="btn-primary" onclick="openModal('appointmentModal')">📅 Book Clinic Appointment</button>
         </div>
-      </section>
+      </div>
 
-      <!-- 8-Card Shop by Health Concern -->
-      <section>
-        <div class="section-title">
-          <h2>Shop by Health Concern</h2>
-          <span>Click a category to filter live stock</span>
+      <!-- Right Side of Hero: Compact Cart Box (+/- Only, No Cross Button) -->
+      <aside class="hero-cart-panel" id="homeCartCard">
+        <div class="home-cart-header">
+          <h3>🛒 Your Cart / Added Medicines (<span id="homeCartItemCount">0</span>)</h3>
         </div>
-        <div class="category-grid" id="categoryGrid">
-          <div class="cat-card" data-cat="All" onclick="selectCategory('All', this)">
-            <span class="cat-icon">💊</span>
-            <h4>All Medicines</h4>
-          </div>
-          <div class="cat-card" data-cat="Acidity" onclick="selectCategory('Acidity', this)">
-            <span class="cat-icon">🔥</span>
-            <h4>Acidity &amp; Gas</h4>
-          </div>
-          <div class="cat-card" data-cat="Diabetes" onclick="selectCategory('Diabetes', this)">
-            <span class="cat-icon">🩸</span>
-            <h4>Diabetes &amp; Insulin</h4>
-          </div>
-          <div class="cat-card" data-cat="Cardiac" onclick="selectCategory('Cardiac', this)">
-            <span class="cat-icon">❤️</span>
-            <h4>Heart &amp; BP</h4>
-          </div>
-          <div class="cat-card" data-cat="Pain" onclick="selectCategory('Pain', this)">
-            <span class="cat-icon">🤕</span>
-            <h4>Fever &amp; Pain</h4>
-          </div>
-          <div class="cat-card" data-cat="ENT" onclick="selectCategory('ENT', this)">
-            <span class="cat-icon">👂</span>
-            <h4>Cold, Cough &amp; ENT</h4>
-          </div>
-          <div class="cat-card" data-cat="Vitamins" onclick="selectCategory('Vitamins', this)">
-            <span class="cat-icon">🍊</span>
-            <h4>Vitamins &amp; Immunity</h4>
-          </div>
-          <div class="cat-card" data-cat="Baby" onclick="selectCategory('Baby', this)">
-            <span class="cat-icon">👶</span>
-            <h4>Baby &amp; Skin Care</h4>
-          </div>
+        <div class="home-cart-items" id="homeCartItems">
+          <p style="color:#6b7280;font-size:12.5px;padding:10px 0;">Your cart is empty. Search or pick a category to add medicines.</p>
         </div>
-      </section>
+        <div class="home-cart-footer">
+          <div class="home-cart-total">Total Payable: <span id="homeCartPayable">₹0.00</span></div>
+          <button type="button" class="proceed-checkout-btn" onclick="openCheckoutModal()">Proceed to Checkout</button>
+        </div>
+      </aside>
+    </section>
 
-      <!-- Live Medicine Search Results (Hidden by Default) -->
-      <section id="medicines">
-        <div class="results-header">
-          <h2 style="font-size:18px;font-weight:800;">
-            Live Medicine Catalog (<span id="resultCount">0</span> shown)
-            <span id="syncBadge" class="sync-status">Syncing...</span>
-          </h2>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="font-size:12px;color:var(--muted);">Medicines 15% OFF • Insulin 10% OFF • Extra 1% on 1st Online Order</span>
-            <button type="button" class="close-cat-btn" onclick="closeCatalogSection()">✕ Close Category</button>
-          </div>
+    <!-- 8-Card Shop by Health Concern -->
+    <section>
+      <div class="section-title">
+        <h2>Shop by Health Concern</h2>
+        <span>Click a category to filter live stock</span>
+      </div>
+      <div class="category-grid" id="categoryGrid">
+        <div class="cat-card" data-cat="All" onclick="selectCategory('All', this)">
+          <span class="cat-icon">💊</span>
+          <h4>All Medicines</h4>
         </div>
-        <div class="medicine-grid" id="medicineGrid"></div>
-        <div id="catalogRequestFormHost"></div>
-        <div class="catalog-stock-alert-wrap">
-          <button type="button" class="stock-alert-btn" onclick="openStockAlertModal()">
-            🔔 Can't find a medicine or Out of Stock? Request Stock Alert
-          </button>
+        <div class="cat-card" data-cat="Acidity" onclick="selectCategory('Acidity', this)">
+          <span class="cat-icon">🔥</span>
+          <h4>Acidity &amp; Gas</h4>
         </div>
-      </section>
+        <div class="cat-card" data-cat="Diabetes" onclick="selectCategory('Diabetes', this)">
+          <span class="cat-icon">🩸</span>
+          <h4>Diabetes &amp; Insulin</h4>
+        </div>
+        <div class="cat-card" data-cat="Cardiac" onclick="selectCategory('Cardiac', this)">
+          <span class="cat-icon">❤️</span>
+          <h4>Heart &amp; BP</h4>
+        </div>
+        <div class="cat-card" data-cat="Pain" onclick="selectCategory('Pain', this)">
+          <span class="cat-icon">🤕</span>
+          <h4>Fever &amp; Pain</h4>
+        </div>
+        <div class="cat-card" data-cat="ENT" onclick="selectCategory('ENT', this)">
+          <span class="cat-icon">👂</span>
+          <h4>Cold, Cough &amp; ENT</h4>
+        </div>
+        <div class="cat-card" data-cat="Vitamins" onclick="selectCategory('Vitamins', this)">
+          <span class="cat-icon">🍊</span>
+          <h4>Vitamins &amp; Immunity</h4>
+        </div>
+        <div class="cat-card" data-cat="Baby" onclick="selectCategory('Baby', this)">
+          <span class="cat-icon">👶</span>
+          <h4>Baby &amp; Skin Care</h4>
+        </div>
+      </div>
+    </section>
 
-      <!-- 3-Column Trust Stats Card -->
-      <section class="trust-stats-card">
-        <h2>Cuttack's Trusted Healthcare Platform</h2>
-        <div class="stats-grid">
-          <div class="stat-item">
-            <div class="stat-num">5,150+</div>
-            <div class="stat-label">Genuine Medicines in Stock</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-num">10,000+</div>
-            <div class="stat-label">Happy Families in Cuttack</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-num">45 Mins</div>
-            <div class="stat-label">Express Delivery (8 AM – 11 PM)</div>
-          </div>
+    <!-- Live Medicine Search Results & Request Form (Hidden by Default) -->
+    <section id="medicines">
+      <div class="results-header">
+        <h2 style="font-size:18px;font-weight:800;">
+          Live Medicine Catalog (<span id="resultCount">0</span> shown)
+          <span id="syncBadge" class="sync-status">Syncing...</span>
+        </h2>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--muted);">Medicines 15% OFF • Insulin 10% OFF • Extra 1% on 1st Online Order</span>
+          <button type="button" class="close-cat-btn" onclick="closeCatalogSection()">✕ Close Category</button>
         </div>
-      </section>
+      </div>
+      <div class="medicine-grid" id="medicineGrid"></div>
+      <div id="catalogRequestFormHost"></div>
+      <div class="catalog-stock-alert-wrap">
+        <button type="button" class="stock-alert-btn" onclick="openStockAlertModal()">
+          🔔 Can't find a medicine or Out of Stock? Request Stock Alert
+        </button>
+      </div>
+    </section>
 
-      <!-- Reliable • Secure • Affordable Badges -->
-      <section class="rsa-strip">
-        <div class="rsa-card">
-          <span class="rsa-icon">🛡️</span>
-          <div>
-            <h4>Reliable</h4>
-            <p>100% Genuine &amp; Licensed Medicines (DL: CU-II-41969R, 41970RC, 17999RX).</p>
-          </div>
+    <!-- 3-Column Trust Stats Card -->
+    <section class="trust-stats-card">
+      <h2>Cuttack's Trusted Healthcare Platform</h2>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-num">5,150+</div>
+          <div class="stat-label">Genuine Medicines in Stock</div>
         </div>
-        <div class="rsa-card">
-          <span class="rsa-icon">🔒</span>
-          <div>
-            <h4>Secure</h4>
-            <p>Safe, Encrypted &amp; Privacy-Protected Ordering (No sensitive bank data stored).</p>
-          </div>
+        <div class="stat-item">
+          <div class="stat-num">10,000+</div>
+          <div class="stat-label">Happy Families in Cuttack</div>
         </div>
-        <div class="rsa-card">
-          <span class="rsa-icon">💰</span>
-          <div>
-            <h4>Affordable</h4>
-            <p>Flat 15% OFF on Medicines + Extra 1% New Year Bonus &amp; Loyalty Points.</p>
-          </div>
+        <div class="stat-item">
+          <div class="stat-num">45 Mins</div>
+          <div class="stat-label">Express Delivery (8 AM – 11 PM)</div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
+
+    <!-- Reliable • Secure • Affordable Badges -->
+    <section class="rsa-strip">
+      <div class="rsa-card">
+        <span class="rsa-icon">🛡️</span>
+        <div>
+          <h4>Reliable</h4>
+          <p>100% Genuine &amp; Licensed Medicines (DL: CU-II-41969R, 41970RC, 17999RX).</p>
+        </div>
+      </div>
+      <div class="rsa-card">
+        <span class="rsa-icon">🔒</span>
+        <div>
+          <h4>Secure</h4>
+          <p>Safe, Encrypted &amp; Privacy-Protected Ordering (No sensitive bank data stored).</p>
+        </div>
+      </div>
+      <div class="rsa-card">
+        <span class="rsa-icon">💰</span>
+        <div>
+          <h4>Affordable</h4>
+          <p>Flat 15% OFF on Medicines + Extra 1% New Year Bonus &amp; Loyalty Points.</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ========== 4-COLUMN CLEAN FOOTER ========== -->
@@ -1822,6 +1726,74 @@
       </div>
       <button class="cb-submit" onclick="requestCallback()">Get a Call to Order Medicines</button>
       <button class="cb-close" onclick="document.getElementById('callbackStrip').style.display='none'" aria-label="Close callback strip">×</button>
+    </div>
+  </div>
+
+  <!-- ========== CHECKOUT & PLACE ORDER MODAL ========== -->
+  <div class="modal-overlay" id="checkoutModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🛒 Checkout &amp; Place Order</h3>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn-outline" onclick="triggerBarcodeScanner()">📷 Scan Barcode</button>
+          <button type="button" onclick="closeModal('checkoutModal')" style="border:none;background:none;font-size:20px;">×</button>
+        </div>
+      </div>
+
+      <div class="checkout-panel">
+        <h4>Your Medicines</h4>
+        <div id="cartItemsList"></div>
+      </div>
+
+      <div class="checkout-panel">
+        <h4>Prescription Upload (Optional)</h4>
+        <input type="file" id="rxUploadInput" accept="image/*,.pdf" style="font-size:12px;width:100%;margin-bottom:6px;" />
+        <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
+          <input type="checkbox" id="continueNoRx" checked /> Continue without prescription
+        </label>
+      </div>
+
+      <div class="checkout-panel">
+        <h4>Delivery Time Slot</h4>
+        <label class="slot-option"><input type="radio" name="deliverySlot" value="Express Delivery 45–60 Mins Today" checked onchange="renderCart()" /> ⚡ Express Delivery 45–60 Mins Today</label>
+        <label class="slot-option"><input type="radio" name="deliverySlot" value="Morning 9 AM–12 PM" onchange="renderCart()" /> 🌅 Morning 9 AM–12 PM</label>
+        <label class="slot-option"><input type="radio" name="deliverySlot" value="Evening 6 PM–9:30 PM" onchange="renderCart()" /> 🌇 Evening 6 PM–9:30 PM</label>
+        <label class="slot-option"><input type="radio" name="deliverySlot" value="Free Store Pickup" onchange="renderCart()" /> 🏪 Free Store Pickup</label>
+      </div>
+
+      <div class="checkout-panel">
+        <h4>Payment Mode (No QR / No Online Card Data)</h4>
+        <label class="pay-option"><input type="radio" name="payMode" value="Cash on Delivery" checked /> 💵 Pay by Cash (Cash on Delivery)</label>
+        <label class="pay-option"><input type="radio" name="payMode" value="UPI on Delivery / Store (PhonePe/GPay/Paytm)" /> 📱 Pay via UPI on Delivery / at Store (PhonePe / GPay / Paytm)</label>
+      </div>
+
+      <div class="checkout-panel">
+        <h4>Bill Summary</h4>
+        <div class="summary-line"><span>Item Total (MRP)</span><span id="sumMrp">₹0.00</span></div>
+        <div class="summary-line" style="color:var(--green);"><span>Discount</span><span id="sumDisc">-₹0.00</span></div>
+        <div class="summary-line" id="firstOrderRow" style="color:#c2410c;"><span>1st Online Order Bonus (Extra 1%)</span><span id="sumExtra">-₹0.00</span></div>
+        <div class="summary-line"><span>Delivery Fee</span><span id="sumDelivery">₹0.00</span></div>
+        <div class="summary-total"><span>To be paid</span><span id="sumTotal">₹0.00</span></div>
+        <div class="loyalty-banner" id="loyaltyBanner">⭐ Earn +1 Loyalty Point on orders of ₹300+</div>
+
+        <div class="form-field">
+          <label>Customer Name *</label>
+          <input type="text" id="custName" placeholder="Full Name" />
+        </div>
+        <div class="form-field">
+          <label>Mobile Number *</label>
+          <input type="tel" id="custPhone" maxlength="10" placeholder="10-digit mobile number" />
+        </div>
+        <div class="form-field">
+          <label>Area (Cuttack)</label>
+          <input type="text" id="custArea" placeholder="e.g. Rajendra Nagar / Madhupatna" />
+        </div>
+        <div class="form-field">
+          <label>Full Address</label>
+          <textarea id="custAddress" rows="2" placeholder="House no., lane, landmark"></textarea>
+        </div>
+        <button type="button" class="btn-primary" style="width:100%;" onclick="placeOrder()">✅ Place Order</button>
+      </div>
     </div>
   </div>
 
@@ -2658,7 +2630,6 @@
     }
 
     function showCatalogSection(cat) {
-      showMainStoreView();
       currentCategory = cat || "All";
       categoryFilterActive = currentCategory !== "All";
       catalogVisible = true;
@@ -2733,14 +2704,21 @@
       const ordered = prioritizeByQuery(filtered, categoryFilterActive ? "" : ql);
       const capped = ql || currentCategory !== "All" ? ordered.slice(0, 120) : ordered.slice(0, 48);
       document.getElementById("resultCount").textContent = filtered.length.toLocaleString();
-      if (!capped.length) {
+
+      if (filtered.length === 0 && q !== "") {
         grid.innerHTML = `
           <div style="grid-column:1/-1;color:#374151;padding:14px;background:#fff;border-radius:10px;text-align:center;border:1px solid var(--border);">
-            <p>No matching medicine found${q ? ` for "<strong>${escapeAttr(q)}</strong>"` : ""}.</p>
+            <p>No matching medicine found for "<strong>${escapeAttr(q)}</strong>".</p>
           </div>`;
         if (reqHost) {
-          reqHost.innerHTML = buildMedicineRequestCardHtml(q || currentCategory, "catMedReq");
+          reqHost.innerHTML = buildMedicineRequestCardHtml(q, "catMedReq");
         }
+        return;
+      }
+
+      if (!capped.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;color:#374151;padding:14px;background:#fff;border-radius:10px;text-align:center;border:1px solid var(--border);">No matching medicine found.</div>`;
+        if (reqHost) reqHost.innerHTML = "";
         return;
       }
       if (reqHost) reqHost.innerHTML = "";
@@ -2774,27 +2752,14 @@
       }).join("");
     }
 
-    // ---------- CART & SEPARATE CHECKOUT VIEW ----------
-    function openCheckoutView() {
+    // ---------- CART & CHECKOUT MODAL ----------
+    function openCheckoutModal() {
       if (!cart.length) {
         alert("Please add medicines to your cart first.");
         return;
       }
-      document.getElementById("storefrontContent").style.display = "none";
-      document.getElementById("checkoutView").classList.add("open");
       renderCart();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function closeCheckoutView() {
-      document.getElementById("checkoutView").classList.remove("open");
-      document.getElementById("storefrontContent").style.display = "block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function showMainStoreView() {
-      document.getElementById("checkoutView").classList.remove("open");
-      document.getElementById("storefrontContent").style.display = "block";
+      openModal("checkoutModal");
     }
 
     function addToCart(id) {
@@ -3015,7 +2980,7 @@
       updateCartBadge();
       renderHomeCartCard();
       renderCart();
-      showMainStoreView();
+      closeModal("checkoutModal");
       openModal("receiptModal");
 
       clearTimeout(receiptAutoCloseTimer);
@@ -3138,7 +3103,7 @@
       renderHomeCartCard();
       renderCart();
       closeModal("trackModal");
-      openCheckoutView();
+      openCheckoutModal();
     }
 
     // ---------- PILL DOSE & MONTHLY REFILL REMINDERS ----------
@@ -3192,7 +3157,7 @@
         renderCart();
         alert(`Added ${found.name} to cart.`);
       } else {
-        showMainStoreView();
+        closeModal("checkoutModal");
         document.getElementById("medSearchInput").value = code;
         handleSearchInput();
       }
