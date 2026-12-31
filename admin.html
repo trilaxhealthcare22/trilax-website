@@ -81,23 +81,31 @@
       border-color: var(--teal);
     }
 
-    @keyframes blinkRedGreen {
+    @keyframes blinkRed {
       0%, 49% {
         background-color: #DC2626;
         color: #FFFFFF;
-        border-color: #991B1B;
-        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.35);
+        border-color: #7F1D1D;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.45);
       }
       50%, 100% {
-        background-color: #16A34A;
+        background-color: #991B1B;
         color: #FFFFFF;
-        border-color: #166534;
-        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.35);
+        border-color: #450A0A;
+        box-shadow: 0 0 0 1px rgba(153, 27, 27, 0.25);
       }
     }
 
-    .blink-red-green {
-      animation: blinkRedGreen 0.9s infinite;
+    .blink-red {
+      animation: blinkRed 0.85s infinite;
+    }
+
+    .tab-btn.req-solid-red,
+    .top-alert-badge.req-solid-red {
+      background-color: #DC2626;
+      color: #FFFFFF;
+      border-color: #991B1B;
+      box-shadow: none;
     }
 
     .top-alert-badge {
@@ -260,14 +268,20 @@
       font-weight: 800;
     }
     .req-badge.pending {
-      background: #FEF2F2;
-      color: #B91C1C;
-      border: 1px solid #FECACA;
+      background: #DC2626;
+      color: #FFFFFF;
+      border: 1px solid #991B1B;
     }
     .req-badge.available {
-      background: #ECFDF5;
-      color: #047857;
-      border: 1px solid #A7F3D0;
+      background: #16A34A;
+      color: #FFFFFF;
+      border: 1px solid #15803D;
+    }
+    tr.req-row-pending {
+      background: #FEF2F2;
+    }
+    tr.req-row-available {
+      background: #F0FDF4;
     }
 
     /* Delivery Boy & Collection Cell */
@@ -333,6 +347,18 @@
       .stats-grid { grid-template-columns: 1fr; }
       .toolbar input[type="search"] { min-width: 100%; }
     }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #FFFFFF; color: #000000; }
+      .topbar, .view-tabs, .stats-grid, .rider-report-card, .toolbar, #clinicSection, #requestsSection {
+        display: none !important;
+      }
+      .wrap { max-width: 100%; padding: 0; }
+      .table-wrap { border: none; box-shadow: none; overflow: visible; }
+      table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+      th, td { border: 1px solid #333; padding: 6px 8px; }
+    }
   </style>
 </head>
 <body>
@@ -345,12 +371,13 @@
       </div>
     </div>
     <div class="top-actions">
-      <button type="button" class="top-alert-badge blink-red-green" id="topMedicineAlertBadge" title="Click to review pending medicine requests">
+      <button type="button" class="top-alert-badge blink-red" id="topMedicineAlertBadge" title="Click to review pending medicine requests">
         💊 Pending Medicine Request Alert (<span id="topPendingCount">0</span>)
       </button>
+      <button type="button" class="btn btn-light" id="desktopAlertsBtn">🔔 Enable Windows Desktop Alerts</button>
       <button type="button" class="btn btn-light" id="soundToggleBtn">🔔 New Order Sound Alert: ON</button>
       <button type="button" class="btn btn-coral" id="shareLaunchBtn">📣 Copy / Share New Year Launch Message</button>
-      <button type="button" class="btn btn-light" id="exportCsvBtn">📥 Export Daily Report (CSV)</button>
+      <button type="button" class="btn btn-light" id="exportCsvBtn">📊 Export Daily Report (Excel)</button>
       <button type="button" class="btn btn-light" id="refreshBtn">↻ Refresh</button>
     </div>
   </header>
@@ -483,7 +510,7 @@
         <div class="clinic-header">
           <div>
             <h2>💊 Customer Medicine Requests</h2>
-            <p class="clinic-sub">Live sync from <code>trilax_medicine_requests</code> • Pending requests blink Red/Green until marked Available</p>
+            <p class="clinic-sub">Live sync from <code>trilax_medicine_requests</code> • Pending requests blink Red until opened, then stay solid Red until Available (Green)</p>
           </div>
           <div class="sync-meta" id="requestsSyncMeta">Watching localStorage every 1s</div>
         </div>
@@ -532,6 +559,7 @@
     let lastRequestsSnapshot = "";
     let lastRemotePollAt = 0;
     let soundEnabled = true;
+    let activeTab = "orders";
 
     function esc(v) {
       return String(v ?? "")
@@ -567,6 +595,47 @@
       try { localStorage.setItem(key, JSON.stringify(arr)); } catch (_) {}
     }
 
+    function updateDesktopAlertsButtonLabel() {
+      const btn = document.getElementById("desktopAlertsBtn");
+      if (!("Notification" in window)) {
+        btn.textContent = "🔕 Desktop Alerts Unsupported";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        btn.textContent = "🔔 Windows Desktop Alerts: ON";
+      } else if (Notification.permission === "denied") {
+        btn.textContent = "🔕 Desktop Alerts Blocked";
+      } else {
+        btn.textContent = "🔔 Enable Windows Desktop Alerts";
+      }
+    }
+
+    async function requestDesktopNotificationPermission() {
+      if (!("Notification" in window)) return;
+      if (Notification.permission === "default") {
+        try {
+          await Notification.requestPermission();
+        } catch (_) {}
+      }
+      updateDesktopAlertsButtonLabel();
+    }
+
+    function triggerWindowsDesktopAlert(title, body, targetTab = "orders") {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        const n = new Notification(title, {
+          body,
+          requireInteraction: true,
+          icon: "logo.png"
+        });
+        n.onclick = () => {
+          window.focus();
+          activateTab(targetTab);
+          n.close();
+        };
+      } catch (_) {}
+    }
+
     function getRequestKey(req, idx) {
       const id = String(req?.id ?? req?.requestId ?? req?.token ?? "").trim();
       if (id) return id;
@@ -582,6 +651,7 @@
       const obj = req && typeof req === "object" ? req : {};
       const statusRaw = String(obj.status ?? "Pending").trim();
       const status = /^available$/i.test(statusRaw) ? "Available" : "Pending";
+      const acknowledged = status === "Available" ? true : Boolean(obj.acknowledged);
       return {
         _key: getRequestKey(obj, idx),
         id: obj.id ?? obj.requestId ?? "",
@@ -590,33 +660,67 @@
         mobile: String(obj.mobile ?? obj.phone ?? "").replace(/\D/g, "").slice(-10),
         medicineName: String(obj.medicineName ?? obj.medicine ?? obj.medicines ?? "").trim(),
         quantity: String(obj.quantity ?? obj.qty ?? "1").trim() || "1",
-        status
+        status,
+        acknowledged
       };
     }
 
+    function acknowledgePendingRequestsInStorage() {
+      const rawList = loadArray(MEDICINE_REQUESTS_KEY);
+      let changed = false;
+      for (const item of rawList) {
+        if (!item || typeof item !== "object") continue;
+        const isAvailable = /^available$/i.test(String(item.status ?? "Pending").trim());
+        if (!isAvailable && !item.acknowledged) {
+          item.acknowledged = true;
+          changed = true;
+        }
+      }
+      if (changed) {
+        saveArray(MEDICINE_REQUESTS_KEY, rawList);
+        lastRequestsSnapshot = JSON.stringify(rawList);
+      }
+      medicineRequests = rawList.map(normalizeMedicineRequest);
+      renderMedicineRequestsTable();
+      updateMedicineRequestAlerts(true);
+    }
+
     function updateMedicineRequestAlerts(isInitial = false) {
-      const pendingCount = medicineRequests.filter((r) => r.status !== "Available").length;
+      const pendingItems = medicineRequests.filter((r) => r.status !== "Available");
+      const pendingCount = pendingItems.length;
+      const hasUnackedPending = pendingItems.some((r) => !r.acknowledged);
+
       const tabRequestsBtn = document.getElementById("tabRequestsBtn");
       const topAlertBadge = document.getElementById("topMedicineAlertBadge");
 
       document.getElementById("requestsPendingBadge").textContent = String(pendingCount);
       document.getElementById("topPendingCount").textContent = String(pendingCount);
 
+      tabRequestsBtn.classList.remove("blink-red", "req-solid-red");
+      topAlertBadge.classList.remove("blink-red", "req-solid-red", "active");
+
       if (pendingCount > 0) {
-        tabRequestsBtn.classList.add("blink-red-green");
         topAlertBadge.classList.add("active");
-      } else {
-        tabRequestsBtn.classList.remove("blink-red-green");
-        topAlertBadge.classList.remove("active");
+        if (hasUnackedPending && activeTab !== "requests") {
+          tabRequestsBtn.classList.add("blink-red");
+          topAlertBadge.classList.add("blink-red");
+        } else {
+          tabRequestsBtn.classList.add("req-solid-red");
+          topAlertBadge.classList.add("req-solid-red");
+        }
       }
 
-      const currentPendingKeys = new Set(
-        medicineRequests.filter((r) => r.status !== "Available").map((r) => r._key)
-      );
-      if (!isInitial && knownPendingRequestIds.size >= 0) {
-        const hasBrandNewPending = [...currentPendingKeys].some((k) => !knownPendingRequestIds.has(k));
-        if (hasBrandNewPending) {
+      const currentPendingKeys = new Set(pendingItems.map((r) => r._key));
+      if (!isInitial) {
+        const newPendingItems = pendingItems.filter((r) => !knownPendingRequestIds.has(r._key));
+        if (newPendingItems.length > 0) {
           playAlertBeep();
+          const first = newPendingItems[0];
+          triggerWindowsDesktopAlert(
+            "🚨 New Medicine Request at Trilax Healthcare!",
+            `${first.patientName || "Customer"} requested ${first.medicineName || "medicine"} (Qty: ${first.quantity}) | Click to view`,
+            "requests"
+          );
         }
       }
       knownPendingRequestIds = currentPendingKeys;
@@ -632,6 +736,7 @@
       tbody.innerHTML = medicineRequests.map((r, idx) => {
         const isAvailable = r.status === "Available";
         const badgeClass = isAvailable ? "req-badge available" : "req-badge pending";
+        const rowClass = isAvailable ? "req-row-available" : "req-row-pending";
         const phoneDigits = String(r.mobile || "").replace(/\D/g, "").slice(-10);
         const msg = `Hello ${r.patientName || "Customer"}, good news from TRILAX HEALTHCARE! Your requested medicine '${r.medicineName}' (Qty: ${r.quantity}) is now available in stock. Visit our store or order online at trilaxhealthcare.com now!`;
         const waHref = phoneDigits.length === 10
@@ -639,7 +744,7 @@
           : `https://wa.me/?text=${encodeURIComponent(msg)}`;
 
         return `
-          <tr>
+          <tr class="${rowClass}">
             <td><strong>${esc(r.dateTime || "-")}</strong></td>
             <td>${esc(r.patientName || "-")}</td>
             <td>${esc(phoneDigits || "-")}</td>
@@ -1155,7 +1260,7 @@
             <td>
               <div class="actions-col">
                 <button type="button" class="${paidBtnClass}" data-toggle-paid="${idx}">${paidBtnLabel}</button>
-                <button type="button" class="btn btn-teal btn-sm" data-print-idx="${idx}">🖨️ Print 80mm Bill</button>
+                <button type="button" class="btn btn-teal btn-sm" data-print-idx="${idx}">🖨️ Print Bill</button>
                 <a class="btn btn-blue btn-sm" style="text-decoration:none;justify-content:center;" href="tel:${esc(o.phone)}">📞 Call</a>
                 <a class="btn btn-mint btn-sm" style="text-decoration:none;justify-content:center;" target="_blank" rel="noopener" href="${custWaHref}">💬 WhatsApp Status</a>
                 <button type="button" class="btn btn-red btn-sm" data-delete-idx="${idx}">🗑️ Delete</button>
@@ -1203,60 +1308,178 @@
       }).join("");
     }
 
-    function exportDailyCsv() {
+    function exportDailyExcel() {
       const scoped = getDateFilteredOrders();
       const filterLabel = document.getElementById("dateFilter").value === "CUSTOM"
         ? (document.getElementById("customDateInput").value || "custom")
         : document.getElementById("dateFilter").value.toLowerCase();
 
-      const headers = [
-        "Order ID", "Date", "Customer Name", "Phone", "Address", "Medicines",
-        "Total (INR)", "Payment Mode", "Collection Mode", "Paid", "Status",
-        "Delivery Boy", "Delivery Boy Phone"
-      ];
+      let totalAmount = 0;
+      let totalCash = 0;
+      let totalUpi = 0;
 
-      const csvEscape = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const rows = scoped.map((o) => [
-        o.orderId, o.date, o.name, o.phone, o.address, o.items,
-        o.totalNum.toFixed(2), o.paymentMode, o.collectionMode,
-        o.isPaid ? "PAID" : "UNPAID", o.status, o.riderName, o.riderPhone
-      ].map(csvEscape).join(","));
+      const bodyRows = scoped.map((o) => {
+        totalAmount += o.totalNum;
+        if (o.collectionMode === "Cash Collected") totalCash += o.totalNum;
+        if (o.collectionMode === "PhonePe / UPI Collected") totalUpi += o.totalNum;
 
-      const csvContent = [headers.map(csvEscape).join(","), ...rows].join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        return `
+          <tr>
+            <td>${esc(o.orderId)}</td>
+            <td>${esc(o.date)}</td>
+            <td>${esc(o.name)}</td>
+            <td>${esc(o.phone)}</td>
+            <td>${esc(o.address)}</td>
+            <td>${esc(o.items).replace(/\n/g, "<br/>")}</td>
+            <td style="text-align:right;">${Number(o.totalNum || 0).toFixed(2)}</td>
+            <td>${esc(o.paymentMode)}</td>
+            <td>${esc(o.collectionMode)}</td>
+            <td>${o.isPaid ? "PAID" : "UNPAID"}</td>
+            <td>${esc(o.status)}</td>
+            <td>${esc(o.riderName)}</td>
+            <td>${esc(o.riderPhone)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const htmlWorkbook = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+          <style>
+            table { border-collapse: collapse; width: 100%; font-family: Calibri, Arial, sans-serif; }
+            th, td { border: 1px solid #CBD5E1; padding: 6px 8px; vertical-align: top; mso-number-format:"\\@"; }
+            th { background: #0F766E; color: #FFFFFF; font-weight: bold; }
+            tr.total-row td { background: #F0FDFA; font-weight: bold; }
+          </style>
+        </head>
+        <body>
+          <h3>TRILAX HEALTH CARE — Daily Orders Report (${esc(filterLabel)})</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Customer Name</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Medicines</th>
+                <th>Total (INR)</th>
+                <th>Payment Mode</th>
+                <th>Collection Mode</th>
+                <th>Paid</th>
+                <th>Status</th>
+                <th>Delivery Boy</th>
+                <th>Delivery Boy Phone</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${bodyRows || `<tr><td colspan="13">No orders for selected filter.</td></tr>`}
+              <tr class="total-row">
+                <td colspan="6">TOTAL (${scoped.length} Orders)</td>
+                <td style="text-align:right;">${totalAmount.toFixed(2)}</td>
+                <td colspan="6">Cash Collected: ${totalCash.toFixed(2)} | UPI Collected: ${totalUpi.toFixed(2)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["\ufeff", htmlWorkbook], { type: "application/vnd.ms-excel;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `trilax-daily-report-${filterLabel}-${toIsoDateKey(0)}.csv`;
+      a.download = `trilax-daily-report-${filterLabel}-${toIsoDateKey(0)}.xls`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
 
-    function print80mmBill(o) {
+    function printBill(o) {
       const amt = Number(o.totalNum || 0).toFixed(2);
       const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent("TRILAX HEALTH CARE")}&am=${encodeURIComponent(amt)}&cu=INR`;
-      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(upiUrl)}`;
-      const win = window.open("", "_blank", "width=420,height=680");
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(upiUrl)}`;
+      const win = window.open("", "_blank", "width=820,height=920");
       if (!win) return;
       win.document.write(`
-        <html><head><title>80mm Bill - ${esc(o.orderId)}</title>
+        <html><head><title>Invoice - ${esc(o.orderId)}</title>
         <style>
-          @page { size: 80mm auto; margin: 2mm; }
-          body { font-family: "Courier New", monospace; font-size: 11.5px; width: 76mm; margin: 0 auto; color: #000; }
-          .c { text-align: center; }
-          hr { border: none; border-top: 1px dashed #000; margin: 6px 0; }
-          .total { font-size: 14px; font-weight: 900; border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; padding: 5px 0; margin: 6px 0; }
-          img { width: 130px; height: 130px; display: block; margin: 8px auto 4px; }
+          @page { size: A4 portrait; margin: 14mm; }
+          body { font-family: Arial, Helvetica, sans-serif; font-size: 12.5px; color: #0F172A; margin: 0; }
+          .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0F766E; padding-bottom: 10px; margin-bottom: 14px; }
+          .header h1 { margin: 0; font-size: 20px; color: #0F766E; }
+          .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+          .box { border: 1px solid #CBD5E1; border-radius: 6px; padding: 10px 12px; background: #F8FAFC; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+          th, td { border: 1px solid #CBD5E1; padding: 8px 10px; text-align: left; vertical-align: top; }
+          th { background: #F0FDFA; color: #115E59; }
+          .summary { display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #0F172A; padding-top: 12px; }
+          .total { font-size: 17px; font-weight: 800; }
+          .qr-box { text-align: right; }
+          .qr-box img { width: 110px; height: 110px; }
+          .footer { margin-top: 18px; font-size: 11px; color: #475569; text-align: center; }
         </style></head><body>
-          <div class="c"><strong>TRILAX HEALTH CARE</strong><br/>Rajendra Nagar, Madhupatna, Cuttack<br/>Ph: 7381987345 | GSTIN: 21AASFT0546Q1ZN</div>
-          <hr/>
-          <div><strong>ID:</strong> ${esc(o.orderId)}<br/><strong>Date:</strong> ${esc(o.date)}<br/><strong>Cust:</strong> ${esc(o.name)} (${esc(o.phone)})<br/><strong>Addr:</strong> ${esc(o.address)}</div>
-          <hr/>
-          <div style="white-space:pre-line;">${esc(o.items)}</div>
-          <div class="total">TOTAL: ${formatINR(o.totalNum)} (${o.isPaid ? "PAID" : "UNPAID"})</div>
-          <div class="c"><img src="${qrSrc}" alt="UPI QR"/><small>UPI: ${esc(UPI_VPA)}</small></div>
+          <div class="header">
+            <div>
+              <h1>TRILAX HEALTH CARE</h1>
+              <div>Rajendra Nagar, Madhupatna, Cuttack, Odisha</div>
+              <div>Phone: 7381987345 • GSTIN: 21AASFT0546Q1ZN • DL: Odisha Pharmacy</div>
+            </div>
+            <div style="text-align:right;">
+              <strong>TAX / RETAIL INVOICE</strong><br/>
+              Order ID: <strong>${esc(o.orderId)}</strong><br/>
+              Date: ${esc(o.date || "-")}
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="box">
+              <strong>Billed To / Customer</strong><br/>
+              Name: ${esc(o.name || "-")}<br/>
+              Mobile: ${esc(o.phone || "-")}<br/>
+              Address: ${esc(o.address || "-")}
+            </div>
+            <div class="box">
+              <strong>Payment &amp; Dispatch</strong><br/>
+              Payment Mode: ${esc(o.paymentMode || "-")}<br/>
+              Status: ${esc(o.status || "-")}<br/>
+              Delivery Boy: ${esc(o.riderName || "-")}${o.riderPhone ? ` (${esc(o.riderPhone)})` : ""}
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width:72%;">Particulars / Medicines</th>
+                <th style="width:14%;">Payment</th>
+                <th style="width:14%;text-align:right;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="white-space:pre-line;">${esc(o.items || "-")}</td>
+                <td>${o.isPaid ? "PAID" : "UNPAID"}</td>
+                <td style="text-align:right;">${formatINR(o.totalNum)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="summary">
+            <div>
+              <div class="total">Grand Total: ${formatINR(o.totalNum)}</div>
+              <div>Collection Status: ${esc(o.collectionMode || (o.isPaid ? "Paid" : "Pending"))}</div>
+            </div>
+            <div class="qr-box">
+              <img src="${qrSrc}" alt="UPI QR" onerror="this.style.display='none'" />
+              <div style="font-size:11px;">UPI: ${esc(UPI_VPA)}</div>
+            </div>
+          </div>
+
+          <div class="footer">Thank you for choosing TRILAX HEALTH CARE. Please retain this invoice for your records.</div>
           <script>window.onload=function(){window.print();window.close();}<\/script>
         </body></html>
       `);
@@ -1293,8 +1516,16 @@
           .filter((o) => !deletedMap[o.orderId]);
 
         if (knownOrderIds.size > 0) {
-          const hasNew = parsed.some((o) => o.orderId && !knownOrderIds.has(o.orderId));
-          if (hasNew) playAlertBeep();
+          const newOrders = parsed.filter((o) => o.orderId && !knownOrderIds.has(o.orderId));
+          if (newOrders.length > 0) {
+            playAlertBeep();
+            const first = newOrders[0];
+            triggerWindowsDesktopAlert(
+              "🚨 New Order at Trilax Healthcare!",
+              `Order from ${first.name || "Customer"} - ${formatINR(first.totalNum)} | Click to view`,
+              "orders"
+            );
+          }
         }
         knownOrderIds = new Set(parsed.map((o) => o.orderId).filter(Boolean));
 
@@ -1398,7 +1629,7 @@
       if (printBtn) {
         const idx = Number(printBtn.dataset.printIdx);
         const o = orders[idx];
-        if (o) print80mmBill(o);
+        if (o) printBill(o);
         return;
       }
 
@@ -1463,19 +1694,24 @@
         const req = medicineRequests[idx];
         if (!req) return;
         req.status = "Available";
+        req.acknowledged = true;
 
         const rawList = loadArray(MEDICINE_REQUESTS_KEY);
         if (rawList[idx] && typeof rawList[idx] === "object") {
           rawList[idx].status = "Available";
+          rawList[idx].acknowledged = true;
         } else if (req.id) {
           const match = rawList.find((item) => item && String(item.id ?? item.requestId ?? "") === String(req.id));
-          if (match) match.status = "Available";
+          if (match) {
+            match.status = "Available";
+            match.acknowledged = true;
+          }
         }
         saveArray(MEDICINE_REQUESTS_KEY, rawList);
         lastRequestsSnapshot = JSON.stringify(rawList);
 
         renderMedicineRequestsTable();
-        updateMedicineRequestAlerts(false);
+        updateMedicineRequestAlerts(true);
 
         const waHref = availBtn.dataset.reqWa || "https://wa.me/";
         window.open(waHref, "_blank", "noopener,noreferrer");
@@ -1498,7 +1734,7 @@
 
         medicineRequests.splice(idx, 1);
         renderMedicineRequestsTable();
-        updateMedicineRequestAlerts(false);
+        updateMedicineRequestAlerts(true);
       }
     });
 
@@ -1507,6 +1743,7 @@
     const tabRequestsBtn = document.getElementById("tabRequestsBtn");
 
     function activateTab(tabName) {
+      activeTab = tabName;
       const isOrders = tabName === "orders";
       const isClinic = tabName === "clinic";
       const isRequests = tabName === "requests";
@@ -1522,12 +1759,29 @@
       document.getElementById("ordersSection").style.display = isOrders ? "" : "none";
       document.getElementById("clinicSection").style.display = isClinic ? "" : "none";
       document.getElementById("requestsSection").style.display = isRequests ? "" : "none";
+
+      if (isRequests) {
+        acknowledgePendingRequestsInStorage();
+      } else {
+        updateMedicineRequestAlerts(true);
+      }
     }
 
     tabOrdersBtn.addEventListener("click", () => activateTab("orders"));
     tabClinicBtn.addEventListener("click", () => activateTab("clinic"));
     tabRequestsBtn.addEventListener("click", () => activateTab("requests"));
     document.getElementById("topMedicineAlertBadge").addEventListener("click", () => activateTab("requests"));
+
+    document.getElementById("desktopAlertsBtn").addEventListener("click", async () => {
+      await requestDesktopNotificationPermission();
+      if ("Notification" in window && Notification.permission === "granted") {
+        triggerWindowsDesktopAlert(
+          "TRILAX HEALTH CARE Alerts Enabled",
+          "Windows desktop notifications are active for new orders and medicine requests.",
+          activeTab
+        );
+      }
+    });
 
     document.getElementById("dateFilter").addEventListener("change", (e) => {
       const customInp = document.getElementById("customDateInput");
@@ -1540,7 +1794,7 @@
     document.getElementById("customDateInput").addEventListener("change", renderStatsAndTable);
     document.getElementById("searchInput").addEventListener("input", renderStatsAndTable);
     document.getElementById("statusFilter").addEventListener("change", renderStatsAndTable);
-    document.getElementById("exportCsvBtn").addEventListener("click", exportDailyCsv);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportDailyExcel);
     document.getElementById("refreshBtn").addEventListener("click", () => {
       syncMedicineRequestsFromStorage(false);
       fetchOrders(false);
@@ -1569,6 +1823,13 @@
       }
     });
 
+    document.addEventListener("pointerdown", () => {
+      if ("Notification" in window && Notification.permission === "default") {
+        requestDesktopNotificationPermission();
+      }
+    }, { once: true });
+
+    updateDesktopAlertsButtonLabel();
     document.getElementById("apptDate").value = toIsoDateKey(0);
     syncMedicineRequestsFromStorage(true);
     fetchOrders(false);
