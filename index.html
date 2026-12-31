@@ -368,38 +368,31 @@
     /* ---------- MAIN CONTAINER & SPLIT HERO ---------- */
     .container {
       max-width: 1280px;
-      margin: 18px auto 0;
+      margin: 14px auto 0;
       padding: 0 16px;
     }
     .hero-split {
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 16px;
-      margin-bottom: 22px;
-      align-items: start;
-    }
-    .hero-left-col {
-      display: flex;
-      flex-direction: column;
+      grid-template-columns: 1.6fr 1fr;
       gap: 14px;
-      min-width: 0;
+      margin-bottom: 18px;
+      align-items: stretch;
     }
     .hero-slider {
       position: relative;
       border-radius: var(--radius);
       overflow: hidden;
-      min-height: 270px;
+      height: 245px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
     }
     .slide {
       display: none;
       height: 100%;
-      min-height: 270px;
-      padding: 26px;
+      padding: 22px 26px 34px;
       flex-direction: column;
       justify-content: center;
-      gap: 10px;
+      gap: 7px;
     }
     .slide.active { display: flex; animation: fadeIn 0.35s ease; }
     .slide-1 {
@@ -445,26 +438,27 @@
     .slide-3 .slide-cta:hover { background: #115e59; }
 
     .slide-tag {
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 10.5px;
+      font-weight: 800;
       width: fit-content;
+      letter-spacing: 0.3px;
     }
-    .slide h2 { font-size: 25px; font-weight: 800; line-height: 1.2; max-width: 560px; }
-    .slide p { font-size: 13px; opacity: 0.92; max-width: 540px; line-height: 1.5; }
+    .slide h2 { font-size: 23px; font-weight: 800; line-height: 1.18; max-width: 600px; }
+    .slide p { font-size: 13px; opacity: 0.92; max-width: 600px; line-height: 1.45; }
     .slide-cta {
-      margin-top: 4px;
+      margin-top: 2px;
       border: none;
       border-radius: 8px;
-      padding: 9px 16px;
-      font-size: 13px;
+      padding: 8px 15px;
+      font-size: 12.5px;
       font-weight: 800;
       width: fit-content;
     }
     .slider-dots {
       position: absolute;
-      bottom: 12px;
+      bottom: 11px;
       left: 26px;
       display: flex;
       gap: 7px;
@@ -478,94 +472,36 @@
     }
     .slider-dots button.active { width: 22px; border-radius: 999px; background: #0f766e; }
 
-    /* ---------- DOCTOR CARD (INSIDE LEFT COLUMN UNDER HERO SLIDER) ---------- */
-    .doctor-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    .doctor-card-info { flex: 1; min-width: 240px; }
-    .doc-badge {
-      background: var(--teal-light);
-      color: var(--teal);
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 6px;
-      width: fit-content;
-      display: inline-block;
-    }
-    .doctor-card h3.doctor-name-emerald {
-      color: #0f3d3e !important;
-      font-size: 1.25rem !important;
-      font-weight: 800 !important;
-      margin-top: 5px;
-      line-height: 1.25;
-    }
-    .doc-qual { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
-    .doc-meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-    .doc-info {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 11.5px;
-      line-height: 1.4;
-      color: #334155;
-    }
-    .free-checkup-note {
-      background: #f0fdfa;
-      color: var(--emerald);
-      border: 1px solid #99f6e4;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-    }
-
     /* ---------- COMPACT HERO SIDE CART BOX (NO CROSS BUTTON, +/- ONLY) ---------- */
     .hero-cart-panel {
       background: var(--surface);
       border: 1.5px solid #99f6e4;
       border-radius: var(--radius);
-      padding: 16px 18px;
+      padding: 14px 16px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
-      min-height: 270px;
-      max-height: 445px;
+      gap: 8px;
+      height: 245px;
     }
     .home-cart-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding-bottom: 8px;
+      padding-bottom: 7px;
       border-bottom: 1px solid var(--border);
     }
     .home-cart-header h3 {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--emerald);
     }
     .home-cart-items {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       flex: 1;
       overflow-y: auto;
       padding-right: 2px;
@@ -574,12 +510,12 @@
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 10px;
+      padding: 6px 9px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
     }
     .home-cart-footer {
       display: flex;
@@ -587,11 +523,11 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      padding-top: 9px;
+      padding-top: 8px;
       border-top: 1px solid var(--border);
     }
     .home-cart-total {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       color: #0f172a;
     }
@@ -600,8 +536,8 @@
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 9px 16px;
-      font-size: 13px;
+      padding: 8px 14px;
+      font-size: 12.5px;
       font-weight: 800;
     }
     .proceed-checkout-btn:hover { background: #0f766e; }
@@ -659,7 +595,7 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       gap: 10px;
       flex-wrap: wrap;
     }
@@ -675,7 +611,7 @@
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px 8px;
+      padding: 13px 8px;
       text-align: center;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -684,7 +620,7 @@
       border-color: var(--teal);
       background: var(--teal-light);
     }
-    .cat-icon { font-size: 24px; display: block; margin-bottom: 6px; }
+    .cat-icon { font-size: 23px; display: block; margin-bottom: 5px; }
     .cat-card h4 { font-size: 12px; font-weight: 700; color: #1e293b; }
 
     /* ---------- LIVE MEDICINE CATALOG (HIDDEN BY DEFAULT) ---------- */
@@ -1406,7 +1342,7 @@
     /* ---------- RESPONSIVE & PRINT ---------- */
     @media (max-width: 1024px) {
       .hero-split { grid-template-columns: 1fr; }
-      .hero-cart-panel { max-height: none; }
+      .hero-cart-panel { height: auto; min-height: 185px; }
       .category-grid { grid-template-columns: repeat(4, 1fr); }
       .footer-inner { grid-template-columns: repeat(2, 1fr); }
     }
@@ -1420,6 +1356,9 @@
       .nav-row-2-inner { padding: 7px 10px 9px; gap: 6px; }
       .location-pill { padding: 4px 8px; font-size: 11px; }
       .sub-nav-links { gap: 8px; font-size: 11px; }
+      .hero-slider { height: auto; min-height: 225px; }
+      .slide { padding: 18px 18px 34px; }
+      .slide h2 { font-size: 19px; }
       .callback-strip { padding: 6px 8px; }
       .callback-inner { gap: 6px; flex-wrap: nowrap; justify-content: space-between; font-size: 11px; }
       .callback-inner > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 115px; }
@@ -1540,50 +1479,30 @@
   </header>
 
   <main class="container" id="top">
-    <!-- Row 3: Split Hero (Left: Slider + Dr. Soumya Ranjan Das Card | Right: Compact Cart Box) -->
+    <!-- Row 3: Split Hero (Left: Compact Slider with Offer, Monthly Refill, and Dr. Das Slides | Right: Compact Cart Box) -->
     <section class="hero-split">
-      <div class="hero-left-col">
-        <div class="hero-slider" id="heroSlider">
-          <div class="slide slide-1 active">
-            <span class="slide-tag">🎉 New Year Grand Launching Special</span>
-            <h2>Flat 15% OFF on Medicines + Extra 1% on 1st Online Order</h2>
-            <a href="#medicines" onclick="showCatalogSection('All'); return false;" class="slide-cta">Order Medicines Now →</a>
-          </div>
-          <div class="slide slide-2">
-            <span class="slide-tag">💊 Monthly Chronic Care Refill Club</span>
-            <h2>Never Miss Your BP, Sugar or Thyroid Refill</h2>
-            <p>Set automated monthly medicine reminders and get priority doorstep delivery from your trusted family medical shop.</p>
-            <button type="button" class="slide-cta" onclick="openModal('refillModal')">Set Monthly Refill →</button>
-          </div>
-          <div class="slide slide-3">
-            <span class="slide-tag">⚡ Express Delivery in Cuttack</span>
-            <h2>45-Min Express Delivery Till 11 PM</h2>
-            <p>Fast doorstep delivery across Rajendra Nagar, Madhupatna, and nearby Cuttack areas from 8:00 AM to 11:00 PM.</p>
-            <a href="#medicines" onclick="showCatalogSection('All'); return false;" class="slide-cta">Shop Now →</a>
-          </div>
-          <div class="slider-dots">
-            <button class="active" onclick="goToSlide(0)" aria-label="Slide 1"></button>
-            <button onclick="goToSlide(1)" aria-label="Slide 2"></button>
-            <button onclick="goToSlide(2)" aria-label="Slide 3"></button>
-          </div>
+      <div class="hero-slider" id="heroSlider">
+        <div class="slide slide-1 active">
+          <span class="slide-tag">🎉 New Year Grand Launching Special</span>
+          <h2>Flat 15% OFF on Medicines + Extra 1% on 1st Online Order</h2>
+          <a href="#medicines" onclick="showCatalogSection('All'); return false;" class="slide-cta">Order Medicines Now →</a>
         </div>
-
-        <!-- Doctor Card Neatly Under Left Hero Slider (Matching Width) -->
-        <div class="doctor-card" id="doctor">
-          <div class="doctor-card-info">
-            <span class="doc-badge">IN-CLINIC ENT SPECIALIST</span>
-            <h3 class="doctor-name-emerald">Dr. Soumya Ranjan Das</h3>
-            <p class="doc-qual">ENT Specialist | Prof &amp; HOD, IMS &amp; SUM Hospital</p>
-            <div class="doc-meta-row">
-              <div class="doc-info">
-                <strong>Clinic Timings:</strong> Everyday 7:30–8:30 PM | Sunday 8:30–11:30 AM
-              </div>
-              <div class="free-checkup-note">
-                🩺 Free Sunday BP &amp; Sugar Checkup at Trilax Healthcare
-              </div>
-            </div>
-          </div>
-          <button class="btn-primary" onclick="openModal('appointmentModal')">📅 Book Clinic Appointment</button>
+        <div class="slide slide-2">
+          <span class="slide-tag">💊 Monthly Chronic Care Refill Club</span>
+          <h2>Never Miss Your BP, Sugar or Thyroid Refill</h2>
+          <p>Set automated monthly medicine reminders and get priority doorstep delivery from your trusted family medical shop.</p>
+          <button type="button" class="slide-cta" onclick="openModal('refillModal')">Set Monthly Refill →</button>
+        </div>
+        <div class="slide slide-3" id="doctor">
+          <span class="slide-tag">IN-CLINIC ENT SPECIALIST</span>
+          <h2>Dr. Soumya Ranjan Das</h2>
+          <p><strong>ENT Specialist | Prof &amp; HOD, IMS &amp; SUM Hospital</strong><br />Everyday: 7:30–8:30 PM | Sunday: 8:30–11:30 AM • Free Sunday BP &amp; Sugar Checkup</p>
+          <button type="button" class="slide-cta" onclick="openModal('appointmentModal')">Book Clinic Appointment →</button>
+        </div>
+        <div class="slider-dots">
+          <button class="active" onclick="goToSlide(0)" aria-label="Slide 1"></button>
+          <button onclick="goToSlide(1)" aria-label="Slide 2"></button>
+          <button onclick="goToSlide(2)" aria-label="Slide 3"></button>
         </div>
       </div>
 
