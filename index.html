@@ -1509,11 +1509,9 @@
       <!-- Right Side of Hero: Compact Cart Box (+/- Only, No Cross Button) -->
       <aside class="hero-cart-panel" id="homeCartCard">
         <div class="home-cart-header">
-          <h3>🛒 Your Cart / Added Medicines (<span id="homeCartItemCount">0</span>)</h3>
+          <h3>🛒 Your Cart (<span id="homeCartItemCount">0</span>)</h3>
         </div>
-        <div class="home-cart-items" id="homeCartItems">
-          <p style="color:#64748b;font-size:12.5px;padding:10px 0;">Your cart is empty. Search or pick a category to add medicines.</p>
-        </div>
+        <div class="home-cart-items" id="homeCartItems"></div>
         <div class="home-cart-footer">
           <div class="home-cart-total">Total Payable: <span id="homeCartPayable">₹0.00</span></div>
           <button type="button" class="proceed-checkout-btn" onclick="openCheckoutModal()">Proceed to Checkout</button>
@@ -2829,8 +2827,7 @@
       const totalQty = cart.reduce((s, i) => s + i.qty, 0);
       document.getElementById("homeCartItemCount").textContent = totalQty;
       if (!cart.length) {
-        document.getElementById("homeCartItems").innerHTML =
-          `<p style="color:#64748b;font-size:12.5px;padding:10px 0;">Your cart is empty. Search or pick a category to add medicines.</p>`;
+        document.getElementById("homeCartItems").innerHTML = "";
         document.getElementById("homeCartPayable").textContent = "₹0.00";
         return;
       }
