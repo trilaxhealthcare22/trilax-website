@@ -1779,7 +1779,7 @@
             <div class="search-dropdown" id="searchDropdown"></div>
           </div>
 
-          <div class="offer-pill">⚡ NEW YEAR LAUNCH: 15% OFF + Extra 1% 1st Order!</div>
+          <div class="offer-pill" id="headerOfferPill">⚡ NEW YEAR LAUNCH: 15% OFF + Extra 1% 1st Order!</div>
         </div>
       </div>
     </div>
@@ -1790,8 +1790,8 @@
     <section class="hero-split">
       <div class="hero-slider" id="heroSlider">
         <div class="slide slide-1 active">
-          <span class="slide-tag">🎉 New Year Grand Launching Special</span>
-          <h2>Flat 15% OFF on Medicines + Extra 1% on 1st Online Order</h2>
+          <span class="slide-tag" id="heroOfferTag">🎉 New Year Grand Launching Special</span>
+          <h2 id="heroOfferHeading">Flat 15% OFF on Medicines + Extra 1% on 1st Online Order</h2>
           <a href="#medicines" onclick="showCatalogSection('All'); return false;" class="slide-cta">Order Medicines Now →</a>
         </div>
         <div class="slide slide-2">
@@ -1885,7 +1885,7 @@
           <span id="syncBadge" class="sync-status">Syncing...</span>
         </h2>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span style="font-size:12px;color:var(--muted);">Medicines 15% OFF • Insulin 10% OFF • Extra 1% on 1st Online Order</span>
+          <span id="catalogOfferNote" style="font-size:12px;color:var(--muted);">Medicines 15% OFF • Insulin 10% OFF • Extra 1% on 1st Online Order</span>
           <button type="button" class="close-cat-btn" onclick="closeCatalogSection()">✕ Close Category</button>
         </div>
       </div>
@@ -1937,7 +1937,7 @@
         <span class="rsa-icon">💰</span>
         <div>
           <h4>Affordable</h4>
-          <p>Flat 15% OFF on Medicines + Extra 1% New Year Bonus &amp; Loyalty Points.</p>
+          <p id="affordableOfferText">Flat 15% OFF on Medicines + Extra 1% New Year Bonus &amp; Loyalty Points.</p>
         </div>
       </div>
     </section>
@@ -2771,6 +2771,7 @@
         authBtn.title = "Login";
         logoutBtn.style.display = "none";
       }
+      syncPromoOfferText(cust ? cust.phone : "");
     }
 
     function handleCustomerAuthBtnClick() {
@@ -2822,6 +2823,8 @@
       localStorage.setItem(SESSION_PHONE_KEY, phone);
       purgeExpiredCustomerBills();
       updateCustomerHeaderUI();
+      renderHomeCartCard();
+      renderCart();
       closeModal("customerAuthModal");
       openCustomerHistoryModal();
     }
@@ -2830,6 +2833,8 @@
       sessionStorage.removeItem(SESSION_PHONE_KEY);
       localStorage.removeItem(SESSION_PHONE_KEY);
       updateCustomerHeaderUI();
+      renderHomeCartCard();
+      renderCart();
     }
 
     function saveOrderToCustomerHistory(orderRecord) {
@@ -3262,23 +3267,68 @@
       }
     }
 
-    function isFirstOnlineOrder(phone) {
-      const localFlag = localStorage.getItem("trilax_first_order_completed") === "true";
+    function hasCompletedOrdersForPhone(phone) {
       const digits = normalizePhone10(phone);
+      if (!digits) return false;
       const orderedPhones = loadOrderedPhones();
+      const customers = loadCustomers();
+      const custOrders = customers[digits] && Array.isArray(customers[digits].orders) ? customers[digits].orders : [];
+      const historyOrders = Array.isArray(orderHistory) ? orderHistory.filter(o => o && normalizePhone10(o.phone) === digits) : [];
+      return orderedPhones.includes(digits) || custOrders.length > 0 || historyOrders.length > 0;
+    }
 
-      const hasHistoryForPhone = digits
-        ? (
-            orderedPhones.includes(digits) ||
-            (Array.isArray(orderHistory) && orderHistory.some(o => o && normalizePhone10(o.phone) === digits)) ||
-            Boolean(loadCustomers()[digits] && Array.isArray(loadCustomers()[digits].orders) && loadCustomers()[digits].orders.length > 0)
-          )
-        : false;
-
+    function isFirstOnlineOrder(phone) {
+      const digits = normalizePhone10(phone);
       if (digits) {
-        return !hasHistoryForPhone && !localFlag;
+        return !hasCompletedOrdersForPhone(digits);
       }
+      const cust = getLoggedInCustomer();
+      if (cust && hasCompletedOrdersForPhone(cust.phone)) {
+        return false;
+      }
+      const localFlag = localStorage.getItem("trilax_first_order_completed") === "true";
+      const orderedPhones = loadOrderedPhones();
       return !localFlag && orderedPhones.length === 0;
+    }
+
+    function syncPromoOfferText(phone = "") {
+      const digits = normalizePhone10(phone) || (getLoggedInCustomer() ? getLoggedInCustomer().phone : "");
+      const showExtra1 = isFirstOnlineOrder(digits);
+
+      const headerPill = document.getElementById("headerOfferPill");
+      if (headerPill) {
+        headerPill.textContent = showExtra1
+          ? "⚡ NEW YEAR LAUNCH: 15% OFF + Extra 1% 1st Order!"
+          : "Flat 15% OFF on Medicines";
+      }
+
+      const heroTag = document.getElementById("heroOfferTag");
+      if (heroTag) {
+        heroTag.textContent = showExtra1
+          ? "🎉 New Year Grand Launching Special"
+          : "💊 Repeat Customer Benefit";
+      }
+
+      const heroHeading = document.getElementById("heroOfferHeading");
+      if (heroHeading) {
+        heroHeading.textContent = showExtra1
+          ? "Flat 15% OFF on Medicines + Extra 1% on 1st Online Order"
+          : "Flat 15% OFF on Medicines";
+      }
+
+      const catalogNote = document.getElementById("catalogOfferNote");
+      if (catalogNote) {
+        catalogNote.textContent = showExtra1
+          ? "Medicines 15% OFF • Insulin 10% OFF • Extra 1% on 1st Online Order"
+          : "Flat 15% OFF on Medicines • Insulin 10% OFF";
+      }
+
+      const affordableText = document.getElementById("affordableOfferText");
+      if (affordableText) {
+        affordableText.textContent = showExtra1
+          ? "Flat 15% OFF on Medicines + Extra 1% New Year Bonus & Loyalty Points."
+          : "Flat 15% OFF on Medicines & Loyalty Points.";
+      }
     }
 
     // ---------- HERO SLIDER ----------
@@ -3796,6 +3846,7 @@
       }
       const phoneInput = document.getElementById("custPhone");
       const phoneVal = phoneInput ? phoneInput.value : "";
+      syncPromoOfferText(phoneVal);
       const t = calculateTotals(phoneVal);
       document.getElementById("homeSumMrp").textContent = `₹${t.mrpTotal.toFixed(2)}`;
       document.getElementById("homeSumDisc").textContent = `- ₹${t.catDisc.toFixed(2)}`;
@@ -3881,6 +3932,7 @@
       }
       const phoneInput = document.getElementById("custPhone");
       const phoneVal = phoneInput ? phoneInput.value : "";
+      syncPromoOfferText(phoneVal);
       const t = calculateTotals(phoneVal);
       document.getElementById("sumMrp").textContent = `₹${t.mrpTotal.toFixed(2)}`;
       document.getElementById("sumDisc").textContent = `-₹${t.catDisc.toFixed(2)}`;
@@ -3994,8 +4046,6 @@
         cart = [];
         saveCart();
         updateCartBadge();
-        renderHomeCartCard();
-        renderCart();
         closeModal("checkoutModal");
 
         // Save ONCE to localStorage
@@ -4016,6 +4066,9 @@
         saveOrderToCustomerHistory(orderRecord);
 
         recordCompletedPhoneOrder(phone);
+        syncPromoOfferText(phone);
+        renderHomeCartCard();
+        renderCart();
         loyaltyPoints += earnedPoints;
         localStorage.setItem("trilax_points", String(loyaltyPoints));
         updateCartBadge();
@@ -4351,7 +4404,10 @@
       let replyHtml = "";
 
       if (/(discount|offer|off|ଛାଡ଼|छूट|price off)/i.test(ql)) {
-        replyHtml = "⚡ <strong>Discounts:</strong> 15% OFF on Medicines, 10% OFF on Insulin, plus an extra 1% OFF on your 1st online order!";
+        const showExtra1 = isFirstOnlineOrder();
+        replyHtml = showExtra1
+          ? "⚡ <strong>Discounts:</strong> 15% OFF on Medicines, 10% OFF on Insulin, plus an extra 1% OFF on your 1st online order!"
+          : "⚡ <strong>Discounts:</strong> Flat 15% OFF on Medicines and 10% OFF on Insulin!";
       } else if (/(point|loyalty|reward|ପଏଣ୍ଟ)/i.test(ql)) {
         replyHtml = `⭐ <strong>Loyalty Points:</strong> Earn 1 point per ₹300 spent (1 point = ₹1 discount on future orders). Your current balance: <strong>${loyaltyPoints} points</strong>.`;
       } else if (/(dr|das|doctor|ent|clinic|ଡାକ୍ତର|ସମୟ)/i.test(ql)) {
@@ -4456,6 +4512,7 @@
     updateLaunchOverlayState();
     launchCountdownInterval = setInterval(updateLaunchOverlayState, 1000);
     updateCartBadge();
+    syncPromoOfferText();
     renderHomeCartCard();
     renderCart();
     updateScrollToggleLabel();
