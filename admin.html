@@ -1344,15 +1344,42 @@
       saveMap(RIDER_MAP_KEY, riderMap);
     }
 
+    function calculateOrderLoyaltyPoints(order) {
+      const existing = Number(order?.pointsEarned);
+      if (Number.isFinite(existing) && existing > 0) return existing;
+      const total = getOrderTotal(order);
+      return Math.floor(total / 100);
+    }
+
+    async function syncOrderDeliveryAndPointsToBackend(order, pointsEarned) {
+      const phone = String(order.phone || "").replace(/\D/g, "").slice(-10);
+      const params = new URLSearchParams({
+        action: "updateOrderStatus",
+        key: "trilax2027",
+        orderId: String(order.orderId || ""),
+        phone,
+        status: String(order.status || ""),
+        pointsEarned: String(pointsEarned),
+        pointsCredited: order.pointsCredited ? "true" : "false"
+      });
+      const url = `${BASE_SCRIPT_URL}?${params.toString()}`;
+      try {
+        await fetchJsonp(url);
+      } catch (_) {
+        await fetch(url, { method: "GET", mode: "no-cors", cache: "no-store" });
+      }
+    }
+
     function creditOrderLoyaltyPointsIfEligible(order) {
       if (!order || order.status !== "Delivered" || order.pointsCredited) {
         return 0;
       }
 
       const phone = String(order.phone || "").replace(/\D/g, "").slice(-10);
-      const pts = Math.max(0, Number(order.pointsEarned) || 0);
+      const pts = Math.max(0, calculateOrderLoyaltyPoints(order));
 
       // Mark as credited on this order so changing status again never double-credits
+      order.pointsEarned = pts;
       order.pointsCredited = true;
       const creditedMap = loadMap(POINTS_CREDITED_MAP_KEY);
       creditedMap[order.orderId] = true;
@@ -1364,6 +1391,7 @@
         saveMap(LOYALTY_BALANCE_KEY, balanceMap);
       }
 
+      syncOrderDeliveryAndPointsToBackend(order, pts).catch(() => {});
       return pts;
     }
 
@@ -1968,6 +1996,9 @@
 
         if (o.status === "Delivered") {
           creditOrderLoyaltyPointsIfEligible(o);
+        } else {
+          const pts = Math.max(0, calculateOrderLoyaltyPoints(o));
+          syncOrderDeliveryAndPointsToBackend(o, pts).catch(() => {});
         }
 
         renderSummaryCards();
