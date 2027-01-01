@@ -725,6 +725,8 @@
     const STATUS_MAP_KEY = "trilax_admin_status_v1";
     const RIDER_MAP_KEY = "trilax_admin_rider_v1";
     const DELETED_IDS_KEY = "trilax_admin_deleted_v1";
+    const POINTS_CREDITED_MAP_KEY = "trilax_admin_points_credited_v1";
+    const LOYALTY_BALANCE_KEY = "trilax_loyalty_points_by_phone_v1";
     const CLINIC_APPT_KEY = "trilax_clinic_appointments_v1";
     const MEDICINE_REQUESTS_KEY = "trilax_medicine_requests";
     const RIBBON_CUT_KEY = "trilax_admin_ribbon_cut_2027";
@@ -1241,6 +1243,7 @@
       const paidMap = loadMap(PAID_MAP_KEY);
       const statusMap = loadMap(STATUS_MAP_KEY);
       const riderMap = loadMap(RIDER_MAP_KEY);
+      const pointsCreditedMap = loadMap(POINTS_CREDITED_MAP_KEY);
 
       const statusFromSheet = String(obj.status ?? obj.Status ?? "").trim();
       const status = statusMap[orderId] || statusFromSheet || "New";
@@ -1284,7 +1287,9 @@
         isPaid,
         riderName: riderMeta.riderName,
         riderPhone: riderMeta.riderPhone,
-        collectionMode: riderMeta.collectionMode
+        collectionMode: riderMeta.collectionMode,
+        pointsEarned: parseNumericPrice(obj.pointsEarned ?? obj.loyaltyPoints ?? obj.points ?? 0),
+        pointsCredited: Boolean(pointsCreditedMap[orderId] || obj.pointsCredited === true || obj.pointsCredited === "true")
       };
       normalizedOrder.totalNum = getOrderTotal(normalizedOrder);
       return normalizedOrder;
@@ -1337,6 +1342,29 @@
         collectionMode: order.collectionMode
       };
       saveMap(RIDER_MAP_KEY, riderMap);
+    }
+
+    function creditOrderLoyaltyPointsIfEligible(order) {
+      if (!order || order.status !== "Delivered" || order.pointsCredited) {
+        return 0;
+      }
+
+      const phone = String(order.phone || "").replace(/\D/g, "").slice(-10);
+      const pts = Math.max(0, Number(order.pointsEarned) || 0);
+
+      // Mark as credited on this order so changing status again never double-credits
+      order.pointsCredited = true;
+      const creditedMap = loadMap(POINTS_CREDITED_MAP_KEY);
+      creditedMap[order.orderId] = true;
+      saveMap(POINTS_CREDITED_MAP_KEY, creditedMap);
+
+      if (pts > 0 && phone.length === 10) {
+        const balanceMap = loadMap(LOYALTY_BALANCE_KEY);
+        balanceMap[phone] = +((Number(balanceMap[phone]) || 0) + pts).toFixed(2);
+        saveMap(LOYALTY_BALANCE_KEY, balanceMap);
+      }
+
+      return pts;
     }
 
     function fetchJsonp(url, timeoutMs = 9000) {
@@ -1937,6 +1965,11 @@
         const map = loadMap(STATUS_MAP_KEY);
         map[o.orderId] = o.status;
         saveMap(STATUS_MAP_KEY, map);
+
+        if (o.status === "Delivered") {
+          creditOrderLoyaltyPointsIfEligible(o);
+        }
+
         renderSummaryCards();
         return;
       }
