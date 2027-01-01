@@ -1251,16 +1251,59 @@
   <div class="modal-overlay" id="customerAuthModal">
     <div class="modal-box">
       <div class="modal-header">
-        <h3>Login / Profile Sync</h3>
+        <h3 id="authModalTitle">Customer Login / Sign Up</h3>
         <button type="button" onclick="closeModal('customerAuthModal')" style="border:none;background:none;font-size:20px;">×</button>
       </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button type="button" class="btn-outline" id="authTabLogin" style="flex:1;" onclick="setAuthMode('login')">Login</button>
+        <button type="button" class="btn-outline" id="authTabSignup" style="flex:1;" onclick="setAuthMode('signup')">Sign Up</button>
+        <button type="button" class="btn-outline" id="authTabChangePw" style="flex:1;" onclick="setAuthMode('changePw')">Change Password</button>
+      </div>
       <div class="auth-error" id="authErrorMsg"></div>
+
       <form id="customerLoginForm" onsubmit="submitCustomerLogin(event)">
-        <div class="form-field"><label>Mobile Number *</label><input type="tel" id="loginPhone" maxlength="10" placeholder="10-digit mobile number" required /></div>
-        <div class="form-field"><label>Password / PIN *</label><input type="password" id="loginPassword" placeholder="Enter Password / PIN" required /></div>
-        <div class="form-field"><label>Full Name (Optional)</label><input type="text" id="loginName" placeholder="Your full name" /></div>
-        <div class="form-field"><label>Full Address (Optional)</label><textarea id="loginAddress" rows="2" placeholder="House no., area, Cuttack"></textarea></div>
-        <button type="submit" class="btn-primary" style="width:100%;">Login &amp; Sync Profile</button>
+        <div class="form-field">
+          <label>Mobile Number *</label>
+          <input type="tel" id="loginPhone" maxlength="10" placeholder="10-digit mobile number" required oninput="handleLoginPhoneLookup()" onblur="handleLoginPhoneLookup()" />
+        </div>
+        <div class="form-field">
+          <label>Password / PIN *</label>
+          <input type="password" id="loginPassword" placeholder="Enter Password / PIN" required />
+        </div>
+        <div id="signupExtraFields" style="display:none;">
+          <div class="form-field">
+            <label>Full Name *</label>
+            <input type="text" id="loginName" placeholder="Your full name" />
+          </div>
+          <div class="form-field">
+            <label>Full Address *</label>
+            <textarea id="loginAddress" rows="2" placeholder="House no., area, Cuttack"></textarea>
+          </div>
+        </div>
+        <button type="submit" id="authSubmitBtn" class="btn-primary" style="width:100%;">Login</button>
+        <div style="margin-top:10px;text-align:center;">
+          <button type="button" onclick="setAuthMode('changePw')" style="border:none;background:none;color:var(--primary);font-size:12px;font-weight:700;text-decoration:underline;">Change Password</button>
+        </div>
+      </form>
+
+      <form id="changePasswordForm" onsubmit="submitChangePassword(event)" style="display:none;">
+        <div class="form-field">
+          <label>Mobile Number *</label>
+          <input type="tel" id="cpPhone" maxlength="10" placeholder="10-digit mobile number" required />
+        </div>
+        <div class="form-field">
+          <label>Old Password / PIN *</label>
+          <input type="password" id="cpOldPassword" placeholder="Enter current Password / PIN" required />
+        </div>
+        <div class="form-field">
+          <label>New Password / PIN *</label>
+          <input type="password" id="cpNewPassword" minlength="4" placeholder="Enter new Password / PIN" required />
+        </div>
+        <div class="form-field">
+          <label>Confirm New Password / PIN *</label>
+          <input type="password" id="cpConfirmPassword" minlength="4" placeholder="Re-enter new Password / PIN" required />
+        </div>
+        <button type="submit" id="changePwSubmitBtn" class="btn-primary" style="width:100%;">Update Password</button>
       </form>
     </div>
   </div>
@@ -1272,7 +1315,10 @@
           <h3 id="customerHistoryTitle">📋 My Bills &amp; History</h3>
           <p id="customerHistorySub" style="font-size:12px;color:var(--muted);margin-top:2px;"></p>
         </div>
-        <button type="button" onclick="closeModal('customerHistoryModal')" style="border:none;background:none;font-size:20px;">×</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn-outline" onclick="openChangePasswordModal()">🔑 Change Password</button>
+          <button type="button" onclick="closeModal('customerHistoryModal')" style="border:none;background:none;font-size:20px;">×</button>
+        </div>
       </div>
       <div class="history-lapse-note">Note: Original bills are securely stored for 30 days from the order date and automatically lapse after 30 days.</div>
       <div id="customerHistoryList"></div>
@@ -1927,12 +1973,13 @@
       const phone = normalizePhone10(profileData && profileData.phone);
       if (!phone) return null;
       const customers = loadCustomers();
-      const existing = customers[phone] || { name: "", phone, password: "", area: "", address: "", orders: [] };
+      const existing = customers[phone] || { name: "", phone, password: "", passwordHash: "", area: "", address: "", orders: [] };
       const merged = {
         ...existing,
         phone,
         name: (profileData.name || existing.name || `Customer ${phone.slice(-4)}`).trim(),
         password: profileData.password || existing.password || "",
+        passwordHash: profileData.passwordHash || existing.passwordHash || "",
         area: (profileData.area || existing.area || "").trim(),
         address: (profileData.address || existing.address || "").trim(),
         orders: Array.isArray(existing.orders) ? existing.orders : []
@@ -1949,6 +1996,88 @@
       return merged;
     }
 
+    let currentAuthMode = "login";
+    let authLookupTimer = null;
+
+    async function hashPasswordPin(secret) {
+      const text = String(secret || "");
+      if (!text) return "";
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      return text;
+    }
+
+    function setAuthMode(mode, prefillPhone = "") {
+      currentAuthMode = mode;
+      const err = document.getElementById("authErrorMsg");
+      if (err) { err.style.display = "none"; err.textContent = ""; }
+
+      const titleEl = document.getElementById("authModalTitle");
+      const loginForm = document.getElementById("customerLoginForm");
+      const cpForm = document.getElementById("changePasswordForm");
+      const signupExtra = document.getElementById("signupExtraFields");
+      const nameInput = document.getElementById("loginName");
+      const addrInput = document.getElementById("loginAddress");
+      const submitBtn = document.getElementById("authSubmitBtn");
+
+      ["authTabLogin", "authTabSignup", "authTabChangePw"].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const active =
+          (id === "authTabLogin" && mode === "login") ||
+          (id === "authTabSignup" && mode === "signup") ||
+          (id === "authTabChangePw" && mode === "changePw");
+        btn.style.background = active ? "var(--primary)" : "#fff";
+        btn.style.color = active ? "#fff" : "var(--teal)";
+      });
+
+      if (mode === "changePw") {
+        if (titleEl) titleEl.textContent = "Change Password";
+        if (loginForm) loginForm.style.display = "none";
+        if (cpForm) cpForm.style.display = "block";
+        const cust = getLoggedInCustomer();
+        const cpPhone = document.getElementById("cpPhone");
+        if (cpPhone) cpPhone.value = normalizePhone10(prefillPhone) || (cust ? cust.phone : "") || normalizePhone10(document.getElementById("loginPhone")?.value);
+        return;
+      }
+
+      if (loginForm) loginForm.style.display = "block";
+      if (cpForm) cpForm.style.display = "none";
+      const isSignup = mode === "signup";
+      if (titleEl) titleEl.textContent = isSignup ? "Customer Sign Up" : "Customer Login / Sign Up";
+      if (signupExtra) signupExtra.style.display = isSignup ? "block" : "none";
+      if (nameInput) nameInput.required = isSignup;
+      if (addrInput) addrInput.required = isSignup;
+      if (submitBtn) submitBtn.textContent = isSignup ? "Create Account & Login" : "Login";
+    }
+
+    function openChangePasswordModal() {
+      const cust = getLoggedInCustomer();
+      closeModal("customerHistoryModal");
+      setAuthMode("changePw", cust ? cust.phone : "");
+      openModal("customerAuthModal");
+    }
+
+    function handleLoginPhoneLookup() {
+      clearTimeout(authLookupTimer);
+      const digits = normalizePhone10(document.getElementById("loginPhone")?.value);
+      if (!digits) return;
+      authLookupTimer = setTimeout(async () => {
+        const localCust = loadCustomers()[digits];
+        const remoteCust = await fetchCustomerProfileFromFirebase(digits);
+        const found = remoteCust || localCust;
+        if (found && (found.passwordHash || found.password)) {
+          const nameEl = document.getElementById("loginName");
+          const addrEl = document.getElementById("loginAddress");
+          if (nameEl && found.name) nameEl.value = found.name;
+          if (addrEl && found.address) addrEl.value = found.address;
+          if (currentAuthMode === "signup") setAuthMode("login");
+        }
+      }, 250);
+    }
+
     async function saveCustomerProfileToFirebase(profileData) {
       const phone = normalizePhone10(profileData && profileData.phone);
       if (!phone) return;
@@ -1960,6 +2089,9 @@
           name: (localProfile && localProfile.name) || "",
           area: (localProfile && localProfile.area) || "",
           address: (localProfile && localProfile.address) || "",
+          passwordHash: (localProfile && localProfile.passwordHash) || "",
+          loyaltyPoints: computeUsableLoyaltyPoints(phone),
+          orders: Array.isArray(localProfile && localProfile.orders) ? localProfile.orders.slice(0, 20) : [],
           updatedAt: new Date().toISOString()
         };
         await fetch(`${FIREBASE_DB_URL}/customers/${phone}.json`, {
@@ -1978,12 +2110,27 @@
         if (!res.ok) return null;
         const data = await res.json();
         if (!data || typeof data !== "object") return null;
-        return mergeCustomerProfileLocal({
+        const remoteOrders = Array.isArray(data.orders) ? data.orders.filter(isWithin30Days) : [];
+        const merged = mergeCustomerProfileLocal({
           phone: digits,
           name: data.name || "",
           area: data.area || "",
-          address: data.address || ""
+          address: data.address || "",
+          passwordHash: data.passwordHash || "",
+          orders: remoteOrders
         });
+        if (remoteOrders.length > 0) {
+          const byId = new Map();
+          [...remoteOrders, ...orderHistory].forEach(o => { if (o && o.orderId) byId.set(o.orderId, o); });
+          orderHistory = Array.from(byId.values()).filter(isWithin30Days).slice(0, 20);
+          localStorage.setItem("trilax_orders", JSON.stringify(orderHistory));
+        }
+        if (typeof data.loyaltyPoints === "number" && Number.isFinite(data.loyaltyPoints)) {
+          const computed = computeUsableLoyaltyPoints(digits);
+          const diff = Math.round(data.loyaltyPoints) - computed;
+          if (diff !== 0) localStorage.setItem("trilax_points_adjustment", String(diff));
+        }
+        return merged;
       } catch (_) {
         return null;
       }
@@ -2041,8 +2188,7 @@
       if (getLoggedInCustomer()) {
         openCustomerHistoryModal();
       } else {
-        const err = document.getElementById("authErrorMsg");
-        if (err) { err.style.display = "none"; err.textContent = ""; }
+        setAuthMode("login");
         openModal("customerAuthModal");
       }
     }
@@ -2061,25 +2207,55 @@
       const enteredName = (document.getElementById("loginName")?.value || "").trim();
       const enteredAddress = (document.getElementById("loginAddress")?.value || "").trim();
       if (!phone) { showAuthError("Please enter a valid 10-digit mobile number."); return; }
-      if (!password || password.length < 4) { showAuthError("Please enter your Password / PIN."); return; }
+      if (!password || password.length < 4) { showAuthError("Please enter your Password / PIN (at least 4 characters)."); return; }
 
+      const passwordHash = await hashPasswordPin(password);
       const customers = loadCustomers();
-      let cust = customers[phone];
-      if (!cust) {
-        const remote = await fetchCustomerProfileFromFirebase(phone);
-        cust = remote || { name: enteredName || `Customer ${phone.slice(-4)}`, phone, password, area: "", address: enteredAddress, orders: [] };
-        cust.password = password;
-        if (enteredName) cust.name = enteredName;
-        if (enteredAddress) cust.address = enteredAddress;
+      const localCust = customers[phone];
+      const remoteCust = await fetchCustomerProfileFromFirebase(phone);
+      let cust = remoteCust || localCust;
+
+      const existingHash = (cust && (cust.passwordHash || (cust.password ? await hashPasswordPin(cust.password) : ""))) || "";
+
+      if (!cust || (!existingHash && currentAuthMode === "signup")) {
+        if (!enteredName || !enteredAddress) {
+          setAuthMode("signup", phone);
+          showAuthError("Please enter your Full Name and Full Address to create your account.");
+          return;
+        }
+        cust = {
+          ...(cust || {}),
+          phone,
+          name: enteredName,
+          address: enteredAddress,
+          area: (cust && cust.area) || "",
+          password,
+          passwordHash,
+          orders: (cust && Array.isArray(cust.orders)) ? cust.orders : []
+        };
         customers[phone] = cust;
         saveCustomers(customers);
-      } else if (cust.password && cust.password !== password) {
-        showAuthError("Invalid mobile number or Password / PIN.");
-        return;
+      } else if (!existingHash) {
+        if (!enteredName || !enteredAddress) {
+          setAuthMode("signup", phone);
+          showAuthError("New account detected. Please enter your Full Name and Full Address.");
+          return;
+        }
+        cust = {
+          ...cust,
+          name: enteredName,
+          address: enteredAddress,
+          password,
+          passwordHash
+        };
+        customers[phone] = cust;
+        saveCustomers(customers);
       } else {
-        cust.password = password;
-        if (enteredName) cust.name = enteredName;
-        if (enteredAddress) cust.address = enteredAddress;
+        if (existingHash !== passwordHash) {
+          showAuthError("Invalid mobile number or Password / PIN.");
+          return;
+        }
+        cust = { ...cust, password, passwordHash };
         customers[phone] = cust;
         saveCustomers(customers);
       }
@@ -2100,6 +2276,40 @@
       openCustomerHistoryModal();
     }
 
+    async function submitChangePassword(e) {
+      if (e) e.preventDefault();
+      const phone = normalizePhone10(document.getElementById("cpPhone").value);
+      const oldPw = document.getElementById("cpOldPassword").value;
+      const newPw = document.getElementById("cpNewPassword").value;
+      const confirmPw = document.getElementById("cpConfirmPassword").value;
+
+      if (!phone) { showAuthError("Please enter a valid 10-digit mobile number."); return; }
+      if (!newPw || newPw.length < 4) { showAuthError("New password must be at least 4 characters."); return; }
+      if (newPw !== confirmPw) { showAuthError("New password and confirmation do not match."); return; }
+
+      const customers = loadCustomers();
+      const remoteCust = await fetchCustomerProfileFromFirebase(phone);
+      const cust = remoteCust || customers[phone];
+      if (!cust) { showAuthError("No account found for this mobile number."); return; }
+
+      const existingHash = cust.passwordHash || (cust.password ? await hashPasswordPin(cust.password) : "");
+      const oldHash = await hashPasswordPin(oldPw);
+      if (existingHash && existingHash !== oldHash) {
+        showAuthError("Old Password / PIN is incorrect.");
+        return;
+      }
+
+      const newHash = await hashPasswordPin(newPw);
+      const updated = { ...cust, password: newPw, passwordHash: newHash };
+      customers[phone] = updated;
+      saveCustomers(customers);
+      await saveCustomerProfileToFirebase(updated);
+
+      document.getElementById("changePasswordForm").reset();
+      alert("✅ Password updated successfully!");
+      setAuthMode("login", phone);
+    }
+
     function logoutCustomer() {
       sessionStorage.removeItem(SESSION_PHONE_KEY);
       localStorage.removeItem(SESSION_PHONE_KEY);
@@ -2116,7 +2326,7 @@
       const customers = loadCustomers();
       let target = customers[targetPhone] || {
         name: (orderRecord && orderRecord.customerName) || `Customer ${targetPhone.slice(-4)}`,
-        phone: targetPhone, password: "", area: "", address: "", orders: []
+        phone: targetPhone, password: "", passwordHash: "", area: "", address: "", orders: []
       };
       target.orders = (Array.isArray(target.orders) ? target.orders : []).filter(o => isWithin30Days(o));
       if (!target.orders.some(o => o && o.orderId === orderRecord.orderId)) target.orders.unshift(orderRecord);
@@ -3327,7 +3537,7 @@
   </style>
   <script>
     document.addEventListener("input", function (e) {
-      if (e.target && (e.target.id === "custPhone" || e.target.id === "loginPhone" || e.target.type === "tel")) {
+      if (e.target && (e.target.id === "custPhone" || e.target.id === "loginPhone" || e.target.id === "cpPhone" || e.target.type === "tel")) {
         e.target.value = e.target.value.replace(/\D/g, "").slice(-10);
       }
     });
