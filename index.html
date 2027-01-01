@@ -1578,21 +1578,41 @@
     setInterval(() => goToSlide(slideIndex + 1), 5000);
 
     function scheduleMedicineSearch() { clearTimeout(searchDebounceTimer); searchDebounceTimer = setTimeout(handleMedicineSearch, 150); }
-    function cancelSearchDropdownTimer() { clearTimeout(dropdownAutoCloseTimer); }
-    function handleMedicineSearch() {
-      const q = (document.getElementById("medSearchInput")?.value || "").trim();
-      const dd = document.getElementById("searchDropdown");
-      if (!q) { if (dd) { dd.classList.remove("open"); dd.style.display = "none"; } return; }
-      const ql = q.toLowerCase();
-      const matches = MEDICINES.filter(m => !isBlockedNRx(`${m.name} ${m.comp}`) && `${m.name} ${m.comp}`.toLowerCase().includes(ql));
-      if (dd) {
-        dd.innerHTML = matches.length
-          ? matches.slice(0, 8).map(m => `<div class="dd-item"><div class="dd-info"><h4>${escapeAttr(m.name)}</h4><p>${escapeAttr(m.comp)}</p></div><div class="dd-price"><strong>₹${getNetPrice(m).toFixed(2)}</strong><br/><button type="button" class="dd-add" onclick="addToCart('${escapeAttr(m.id)}')">Add</button></div></div>`).join("")
-          : `<div class="dd-empty">No medicine found for "${escapeAttr(q)}".</div>`;
-        dd.style.display = "block";
-        dd.classList.add("open");
-      }
-    }
+    function scheduleSearchAutoClose() {
+  clearTimeout(dropdownAutoCloseTimer);
+  dropdownAutoCloseTimer = setTimeout(() => {
+    const dd = document.getElementById("searchDropdown");
+    const inp = document.getElementById("medSearchInput");
+    if (dd) { dd.classList.remove("open"); dd.style.display = "none"; }
+    if (inp) { inp.value = ""; inp.focus(); }
+  }, 2000);
+}
+
+function handleMedicineSearch() {
+  const q = (document.getElementById("medSearchInput")?.value || "").trim();
+  const dd = document.getElementById("searchDropdown");
+  if (!q) { if (dd) { dd.classList.remove("open"); dd.style.display = "none"; } return; }
+  const ql = q.toLowerCase();
+  const matches = MEDICINES.filter(m => !isBlockedRx(`${m.name} ${m.comp}`) && `${m.name} ${m.comp}`.toLowerCase().includes(ql));
+  if (dd) {
+    dd.innerHTML = matches.length
+      ? matches.slice(0, 8).map(m => {
+          const inCart = cart.find(c => String(c.id) === String(m.id));
+          const packHtml = typeof renderPackBadgeHtml === "function" ? renderPackBadgeHtml(m) : "";
+          const btnHtml = inCart
+            ? `<div style="display:inline-flex;align-items:center;gap:6px;background:#0f766e;color:#fff;border-radius:8px;padding:3px 8px;font-weight:700;">
+                 <button type="button" style="background:none;border:none;color:#fff;font-size:15px;font-weight:800;cursor:pointer;padding:0 4px;" onclick="event.stopPropagation();changeQty('${m.id}',-1);handleMedicineSearch();scheduleSearchAutoClose();">-</button>
+                 <span>${inCart.qty}</span>
+                 <button type="button" style="background:none;border:none;color:#fff;font-size:15px;font-weight:800;cursor:pointer;padding:0 4px;" onclick="event.stopPropagation();changeQty('${m.id}',1);handleMedicineSearch();scheduleSearchAutoClose();">+</button>
+               </div>`
+            : `<button type="button" class="dd-add-btn" onclick="event.stopPropagation();addToCart('${m.id}');handleMedicineSearch();scheduleSearchAutoClose();">Add</button>`;
+          return `<div class="dd-item"><div class="dd-info"><h4>${escapeAttr(m.name)}</h4>${packHtml}<p>${escapeAttr(m.comp || "")}</p></div><div class="dd-right"><span class="dd-price">₹${getNetPrice(m)}</span>${btnHtml}</div></div>`;
+        }).join("")
+      : `<div class="dd-empty">No medicine found for "${escapeAttr(q)}".</div>`;
+    dd.style.display = "block";
+    dd.classList.add("open");
+  }
+}
     function showCatalogSection(cat) {
       currentCategory = cat || "All"; categoryFilterActive = currentCategory !== "All"; catalogVisible = true;
       const sec = document.getElementById("medicines"); sec.classList.add("visible"); renderMedicines(); sec.scrollIntoView({ behavior: "smooth" });
@@ -1627,12 +1647,12 @@
       updateCartBadge(); renderHomeCartCard(); renderCart();
     }
     function updateCartBadge() {
-      document.getElementById("cartCount").textContent = String(cart.reduce((s, i) => s + i.qty, 0));
+      document.getElementById("cartCount").textContent = String(cart.length);
       document.getElementById("pointsDisplay").textContent = String(loyaltyPoints);
       document.getElementById("modalPointsVal").textContent = String(loyaltyPoints);
     }
     function renderHomeCartCard() {
-      document.getElementById("homeCartItemCount").textContent = String(cart.reduce((s, i) => s + i.qty, 0));
+      document.getElementById("homeCartItemCount").textContent = String(cart.length);
       const box = document.getElementById("homeCartItems");
       box.innerHTML = !cart.length
         ? `<p style="color:#64748b;font-size:12.5px;padding:12px 4px;">Your cart is empty. Search or pick a category to add medicines.</p>`
