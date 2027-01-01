@@ -1594,18 +1594,19 @@ function handleMedicineSearch() {
   const dd = document.getElementById("searchDropdown");
   if (!q) { if (dd) { dd.classList.remove("open"); dd.style.display = "none"; } return; }
   const ql = q.toLowerCase();
-  const matches = MEDICINES.filter(m => !isBlockedRx(`${m.name} ${m.comp}`) && `${m.name} ${m.comp}`.toLowerCase().includes(ql));
+  const matches = MEDICINES.filter(m => `${m.name || ""} ${m.comp || ""}`.toLowerCase().includes(ql));
   if (dd) {
     dd.innerHTML = matches.length
       ? matches.slice(0, 8).map(m => {
           const inCart = cart.find(c => String(c.id) === String(m.id));
-          const packHtml = typeof renderPackBadgeHtml === "function" ? renderPackBadgeHtml(m) : "";
+          const packTxt = m.pack || m.packing || m.packSize || "";
+          const packHtml = packTxt ? `<div style="font-size:11px;color:#0f766e;font-weight:600;margin-top:2px;">${escapeAttr(packTxt)}</div>` : "";
           const btnHtml = inCart
-            ? `<div style="display:inline-flex;align-items:center;gap:6px;background:#0f766e;color:#fff;border-radius:8px;padding:3px 8px;font-weight:700;">
-                 <button type="button" style="background:none;border:none;color:#fff;font-size:15px;font-weight:800;cursor:pointer;padding:0 4px;" onclick="event.stopPropagation();changeQty('${m.id}',-1);handleMedicineSearch();scheduleSearchAutoClose();">-</button>
+            ? `<span style="display:inline-flex;align-items:center;gap:6px;background:#0f766e;color:#fff;border-radius:6px;padding:3px 8px;font-weight:700;">
+                 <button type="button" style="background:none;border:none;color:#fff;font-weight:800;cursor:pointer;" onclick="event.stopPropagation();changeQty('${m.id}',-1);handleMedicineSearch();scheduleSearchAutoClose();">-</button>
                  <span>${inCart.qty}</span>
-                 <button type="button" style="background:none;border:none;color:#fff;font-size:15px;font-weight:800;cursor:pointer;padding:0 4px;" onclick="event.stopPropagation();changeQty('${m.id}',1);handleMedicineSearch();scheduleSearchAutoClose();">+</button>
-               </div>`
+                 <button type="button" style="background:none;border:none;color:#fff;font-weight:800;cursor:pointer;" onclick="event.stopPropagation();changeQty('${m.id}',1);handleMedicineSearch();scheduleSearchAutoClose();">+</button>
+               </span>`
             : `<button type="button" class="dd-add-btn" onclick="event.stopPropagation();addToCart('${m.id}');handleMedicineSearch();scheduleSearchAutoClose();">Add</button>`;
           return `<div class="dd-item"><div class="dd-info"><h4>${escapeAttr(m.name)}</h4>${packHtml}<p>${escapeAttr(m.comp || "")}</p></div><div class="dd-right"><span class="dd-price">₹${getNetPrice(m)}</span>${btnHtml}</div></div>`;
         }).join("")
@@ -1613,7 +1614,7 @@ function handleMedicineSearch() {
     dd.style.display = "block";
     dd.classList.add("open");
   }
-}
+}}
     function showCatalogSection(cat) {
       currentCategory = cat || "All"; categoryFilterActive = currentCategory !== "All"; catalogVisible = true;
       const sec = document.getElementById("medicines"); sec.classList.add("visible"); renderMedicines(); sec.scrollIntoView({ behavior: "smooth" });
