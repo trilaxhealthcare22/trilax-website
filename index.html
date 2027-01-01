@@ -250,23 +250,22 @@
       flex-shrink: 0;
     }
     .search-dropdown {
-      display: none;
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
-      right: 0;
-      width: 100% !important;
-      max-width: 100% !important;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
-      max-height: 460px;
-      overflow-y: auto;
-      overflow-x: hidden !important;
-      z-index: 35;
-      box-sizing: border-box !important;
-    }
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 65% !important;
+  max-width: 720px !important;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
+  max-height: 460px;
+  overflow-y: auto;
+  overflow-x: hidden !important;
+  z-index: 20 !important;
+  box-sizing: border-box !important;
+}
     .search-dropdown.open { display: block; }
     .dd-item {
       display: flex;
@@ -2227,9 +2226,10 @@
     }
 
     function isFirstOnlineOrder(phone) {
-      const digits = normalizePhone10(phone);
-      return digits ? !hasCompletedOrdersForPhone(digits) : false;
-    }
+  const digits = normalizePhone10(phone);
+  if (!digits) return true;
+  return !hasCompletedOrderForPhone(digits);
+}
 
     function handleCheckoutPhoneChange() {
       const phoneInput = document.getElementById("custPhone");
