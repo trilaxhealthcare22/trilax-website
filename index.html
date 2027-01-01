@@ -1836,11 +1836,28 @@
       window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(`Receipt #${lastReceiptData.orderId}`)}`, "_blank", "noopener,noreferrer");
     }
     function loadLiveMedicines() {
-      const b = document.getElementById("syncBadge");
-      if (b) { b.textContent = "LOCAL STOCK"; b.className = "sync-status fallback"; }
-      renderMedicines();
-    }
+  const b = document.getElementById("syncBadge");
+  if (b) { b.textContent = "SYNCING STOCK..."; b.className = "sync-status"; }
 
+  const cbName = "trilaxProdCb_" + Date.now();
+  const script = document.createElement("script");
+  window[cbName] = function(payload) {
+    try { delete window[cbName]; } catch (_) {}
+    if (script.parentNode) script.parentNode.removeChild(script);
+    const list = payload && Array.isArray(payload.products) ? payload.products : [];
+    if (list.length > 0 && typeof medicines !== "undefined") {
+      medicines.length = 0;
+      list.forEach(item => medicines.push(item));
+      if (b) { b.textContent = "LIVE STOCK (" + list.length + ")"; b.className = "sync-status ok"; }
+      renderMedicines();
+    } else if (b) {
+      b.textContent = "LOCAL STOCK"; b.className = "sync-status fallback";
+    }
+  };
+  const sep = SHEET_SYNC_URL.includes("?") ? "&" : "?";
+  script.src = `${SHEET_SYNC_URL}${sep}callback=${cbName}`;
+  document.body.appendChild(script);
+    }
     purgeExpiredCustomerBills();
     refreshLoyaltyPointsBalance();
     updateCustomerHeaderUI();
