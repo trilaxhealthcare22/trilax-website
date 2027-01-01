@@ -1344,19 +1344,13 @@
       saveMap(RIDER_MAP_KEY, riderMap);
     }
 
-    function calculateOrderLoyaltyPoints(order) {
-      const existing = Number(order?.pointsEarned);
-      if (Number.isFinite(existing) && existing > 0) return existing;
-      const total = getOrderTotal(order);
-      return Math.floor(total / 100);
-    }
-
-    async function syncOrderDeliveryAndPointsToBackend(order, pointsEarned) {
+    async function syncOrderStatusToBackend(order, pointsEarned) {
+      if (!order || !order.orderId) return;
       const phone = String(order.phone || "").replace(/\D/g, "").slice(-10);
       const params = new URLSearchParams({
         action: "updateOrderStatus",
         key: "trilax2027",
-        orderId: String(order.orderId || ""),
+        orderId: String(order.orderId),
         phone,
         status: String(order.status || ""),
         pointsEarned: String(pointsEarned),
@@ -1364,9 +1358,12 @@
       });
       const url = `${BASE_SCRIPT_URL}?${params.toString()}`;
       try {
-        await fetchJsonp(url);
+        return await fetchJsonp(url);
       } catch (_) {
-        await fetch(url, { method: "GET", mode: "no-cors", cache: "no-store" });
+        try {
+          await fetch(url, { method: "GET", mode: "no-cors", cache: "no-store" });
+        } catch (__) {}
+        return null;
       }
     }
 
@@ -1376,7 +1373,7 @@
       }
 
       const phone = String(order.phone || "").replace(/\D/g, "").slice(-10);
-      const pts = Math.max(0, calculateOrderLoyaltyPoints(order));
+      const pts = Math.max(0, Math.floor(getOrderTotal(order) / 300));
 
       // Mark as credited on this order so changing status again never double-credits
       order.pointsEarned = pts;
@@ -1391,7 +1388,6 @@
         saveMap(LOYALTY_BALANCE_KEY, balanceMap);
       }
 
-      syncOrderDeliveryAndPointsToBackend(order, pts).catch(() => {});
       return pts;
     }
 
@@ -1994,12 +1990,18 @@
         map[o.orderId] = o.status;
         saveMap(STATUS_MAP_KEY, map);
 
+        const pointsEarned = Math.floor(getOrderTotal(o) / 300);
+
         if (o.status === "Delivered") {
+          o.pointsEarned = pointsEarned;
           creditOrderLoyaltyPointsIfEligible(o);
-        } else {
-          const pts = Math.max(0, calculateOrderLoyaltyPoints(o));
-          syncOrderDeliveryAndPointsToBackend(o, pts).catch(() => {});
         }
+
+        syncOrderStatusToBackend(o, pointsEarned).then((res) => {
+          if (res && res.ok === false) {
+            console.warn("Backend status update failed:", res.error || res);
+          }
+        });
 
         renderSummaryCards();
         return;
