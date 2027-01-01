@@ -1692,7 +1692,7 @@
       <p style="font-size:13px;opacity:0.92;margin-top:4px;">Rajendra Nagar, Madhupatna, Cuttack • Your Family Medical Shop</p>
 
       <div class="launch-offer-box" style="margin-top:14px;">
-        ⚡ Launch Offer Preview: 15% OFF on Medicines + Extra 1% New Year Discount Today
+        ⚡ New Year Offer: 15% OFF on Medicines + Extra 1% on 1st Order
       </div>
 
       <!-- Before 8:00 AM IST Countdown View -->
@@ -1810,7 +1810,7 @@
             <div class="search-dropdown" id="searchDropdown"></div>
           </div>
 
-          <div class="offer-pill" id="headerOfferPill">⚡ NEW YEAR 2027: 15% OFF + Extra 1% Today!</div>
+          <div class="offer-pill" id="headerOfferPill">⚡ NEW YEAR 2027: 15% OFF + 1st Order Extra 1%</div>
         </div>
       </div>
     </div>
@@ -1821,8 +1821,8 @@
     <section class="hero-split">
       <div class="hero-slider" id="heroSlider">
         <div class="slide slide-1 active">
-          <span class="slide-tag" id="heroOfferTag">🎉 New Year Grand Launching Special</span>
-          <h2 id="heroOfferHeading">Flat 15% OFF on Medicines + Extra 1% New Year Discount Today</h2>
+          <span class="slide-tag" id="heroOfferTag">🎉 1st Jan 2027 New Year Offer</span>
+          <h2 id="heroOfferHeading">Flat 15% OFF on Medicines + Extra 1% on 1st Order</h2>
           <a href="#medicines" onclick="showCatalogSection('All'); return false;" class="slide-cta">Order Medicines Now →</a>
         </div>
         <div class="slide slide-2">
@@ -1909,7 +1909,7 @@
           <span id="syncBadge" class="sync-status">Syncing...</span>
         </h2>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span id="catalogOfferNote" style="font-size:12px;color:var(--muted);">Medicines 15% OFF • Insulin 10% OFF • New Year 1% Extra Discount Today</span>
+          <span id="catalogOfferNote" style="font-size:12px;color:var(--muted);">Medicines 15% OFF • Insulin 10% OFF • 1st Order Extra 1% (Jan 1, 2027)</span>
           <button type="button" class="close-cat-btn" onclick="closeCatalogSection()">✕ Close Category</button>
         </div>
       </div>
@@ -1961,7 +1961,7 @@
         <span class="rsa-icon">💰</span>
         <div>
           <h4>Affordable</h4>
-          <p id="affordableOfferText">Flat 15% OFF on Medicines + New Year 1% Extra Discount &amp; Loyalty Points.</p>
+          <p id="affordableOfferText">Flat 15% OFF on Medicines + 1st Order Extra 1% (Jan 1, 2027) &amp; Loyalty Points.</p>
         </div>
       </div>
     </section>
@@ -2122,7 +2122,7 @@
           <div id="billItemsBreakdown" style="font-size:12px;color:#334155;margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed var(--border);"></div>
           <div class="summary-line"><span>Item Total (MRP)</span><span id="sumMrp">₹0.00</span></div>
           <div class="summary-line" style="color:var(--green);"><span>Medicine Discount (15%)</span><span id="sumDisc">-₹0.00</span></div>
-          <div class="summary-line" id="newYearDiscountRow" style="display:none;color:var(--primary);font-weight:700;"><span>New Year 1% Extra Discount</span><span id="sumNewYearDisc">-₹0.00</span></div>
+          <div class="summary-line" id="firstOrderNewYearRow" style="display:none;color:var(--green);font-weight:700;"><span>First Order New Year 1% Extra Discount</span><span id="sumFirstOrderNewYear">-₹0.00</span></div>
           <div class="summary-line"><span>Delivery Charge</span><span id="sumDelivery">₹0.00</span></div>
           <div class="summary-line" id="loyaltyRedeemRow" style="display:none;color:var(--green);"><span>Loyalty Points Redemption</span><span id="sumLoyaltyDisc">-₹0.00</span></div>
           <div class="summary-total"><span>Total Payable</span><span id="sumTotal">₹0.00</span></div>
@@ -2414,20 +2414,30 @@
     const RIBBON_CUT_KEY = "trilax_ribbon_cut_2027";
     const FIRST_ORDER_PHONES_KEY = "trilax_ordered_phones";
     const LAUNCH_TARGET_IST_MS = Date.parse("2027-01-01T08:00:00+05:30");
+    const NEW_YEAR_2027_DATE_KEY = "2027-01-01";
+    const FIRST_ORDER_NEW_YEAR_EXTRA_RATE = 0.01;
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
     // Loyalty Points Redemption Rules (₹0.30 per point, max 50 points = max ₹15.00 per order)
     const LOYALTY_POINT_VALUE = 0.30;
     const MAX_LOYALTY_REDEEM_POINTS = 50;
 
-    // New Year 2027 automatic extra 1% discount (on top of regular 15% Medicine / 10% Insulin discount)
-    const NEW_YEAR_EXTRA_DISCOUNT_RATE = 0.01;
-    function isNewYearDay2027(date = new Date()) {
-      return (
-        date.getFullYear() === 2027 &&
-        date.getMonth() === 0 &&
-        date.getDate() === 1
-      );
+    function isNewYear2027Date() {
+      try {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Kolkata",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).format(new Date());
+        return parts === NEW_YEAR_2027_DATE_KEY;
+      } catch (_) {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}` === NEW_YEAR_2027_DATE_KEY;
+      }
     }
 
     const NRX_ALLOW_REGEX = /\b(PREGABALIN|PREGALIN|MAXGALIN|GABAPENTIN|GABANTIN)\b/i;
@@ -2543,15 +2553,18 @@
     let currentLang = "en";
     let slideIndex = 0;
 
+    // Duplicate order submission lock + global timestamp guard
     let isSubmittingOrder = false;
     window._lastOrderSavedTime = 0;
 
+    // 150ms debounced search timer
     let searchDebounceTimer = null;
     function scheduleMedicineSearch() {
       clearTimeout(searchDebounceTimer);
       searchDebounceTimer = setTimeout(handleMedicineSearch, 150);
     }
 
+    // 3-Language Dose Chart state
     let doseLang = "or";
     let doseTimes = { morning: false, afternoon: false, night: false };
     let doseFood = null;
@@ -2566,7 +2579,7 @@
     function pad2(n) { return String(Math.max(0, n)).padStart(2, "0"); }
 
     function shareLaunchOnWhatsApp() {
-      const msg = `🎉 TRILAX HEALTHCARE Grand Launching — Jan 1, 2027 at 8:00 AM IST!\n⚡ Launch Offer: 15% OFF on Medicines + Extra 1% New Year Discount Today\nRajendra Nagar, Madhupatna, Cuttack • Ph: 7381987345\n${window.location.href}`;
+      const msg = `🎉 TRILAX HEALTHCARE Grand Launching — Jan 1, 2027 at 8:00 AM IST!\n⚡ New Year Offer: 15% OFF on Medicines + Extra 1% on 1st Order\nRajendra Nagar, Madhupatna, Cuttack • Ph: 7381987345\n${window.location.href}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
 
@@ -2881,10 +2894,10 @@
     }
 
     function saveOrderToCustomerHistory(orderRecord) {
-      const cust = getLoggedInCustomer();
-      if (!cust) return;
+      const phone = normalizePhone10(orderRecord && orderRecord.phone) || (getLoggedInCustomer() ? getLoggedInCustomer().phone : "");
+      if (!phone) return;
       const customers = loadCustomers();
-      const target = customers[cust.phone];
+      const target = customers[phone];
       if (!target) return;
       if (!Array.isArray(target.orders)) target.orders = [];
       target.orders = target.orders.filter(o => isWithin30Days(o));
@@ -2893,7 +2906,7 @@
       }
       if (orderRecord.area) target.area = orderRecord.area;
       if (orderRecord.address) target.address = orderRecord.address;
-      customers[cust.phone] = target;
+      customers[phone] = target;
       saveCustomers(customers);
     }
 
@@ -2953,7 +2966,7 @@
       const snapshotCart = Array.isArray(order.cartSnapshot) ? order.cartSnapshot : [];
       const mrpTotal = Number(order.mrpTotal) || snapshotCart.reduce((s, i) => s + (Number(i.mrp) || 0) * (Number(i.qty) || 1), 0);
       const catDisc = Number(order.categoryDiscount) || 0;
-      const newYearDisc = Number(order.extraDiscount) || 0;
+      const firstOrderNewYearDisc = Number(order.firstOrderNewYearDiscount ?? order.extraDiscount) || 0;
       const loyaltyDisc = Number(order.loyaltyDiscount) || 0;
       const deliveryFee = Number(order.deliveryFee) || 0;
       const finalTotal = Number(order.total ?? order.totalAmount ?? order.grandTotal ?? order.payable ?? order.payableTotal ?? 0);
@@ -2984,7 +2997,7 @@
       document.getElementById("receiptTotals").innerHTML = `
         <div>Item Total (MRP): <span style="float:right;">₹${mrpTotal.toFixed(2)}</span></div>
         <div>Medicine Discount (15%): <span style="float:right;">-₹${catDisc.toFixed(2)}</span></div>
-        ${newYearDisc > 0 ? `<div>New Year 1% Extra Discount: <span style="float:right;">-₹${newYearDisc.toFixed(2)}</span></div>` : ""}
+        ${firstOrderNewYearDisc > 0 ? `<div>First Order New Year 1% Extra Discount: <span style="float:right;">-₹${firstOrderNewYearDisc.toFixed(2)}</span></div>` : ""}
         ${loyaltyDisc > 0 ? `<div>Loyalty Discount: <span style="float:right;">-₹${loyaltyDisc.toFixed(2)}</span></div>` : ""}
         <div>Delivery: <span style="float:right;">${deliveryFee === 0 ? "FREE" : "₹" + deliveryFee.toFixed(2)}</span></div>
         <div><strong>To be paid: <span style="float:right;">₹${finalTotal.toFixed(2)}</span></strong></div>
@@ -3312,41 +3325,64 @@
       }
     }
 
-    function syncPromoOfferText() {
-      const isNewYearToday = isNewYearDay2027();
+    function hasCompletedOrdersForPhone(phone) {
+      const digits = normalizePhone10(phone);
+      if (!digits) return false;
+      const orderedPhones = loadOrderedPhones();
+      const customers = loadCustomers();
+      const custOrders = customers[digits] && Array.isArray(customers[digits].orders) ? customers[digits].orders : [];
+      const historyOrders = Array.isArray(orderHistory) ? orderHistory.filter(o => o && normalizePhone10(o.phone) === digits) : [];
+      return orderedPhones.includes(digits) || custOrders.length > 0 || historyOrders.length > 0;
+    }
+
+    // Strictly TRUE only on 1st Jan 2027 AND when the customer has NO prior order
+    function isFirstOrderNewYear2027BonusActive(phone = "") {
+      if (!isNewYear2027Date()) return false;
+      const digits = normalizePhone10(phone) || (getLoggedInCustomer() ? getLoggedInCustomer().phone : "");
+      if (digits) {
+        return !hasCompletedOrdersForPhone(digits);
+      }
+      const localFlag = localStorage.getItem("trilax_first_order_completed") === "true";
+      const orderedPhones = loadOrderedPhones();
+      return !localFlag && orderedPhones.length === 0;
+    }
+
+    function syncPromoOfferText(phone = "") {
+      const digits = normalizePhone10(phone) || (getLoggedInCustomer() ? getLoggedInCustomer().phone : "");
+      const showFirstOrderNewYear1 = isFirstOrderNewYear2027BonusActive(digits);
 
       const headerPill = document.getElementById("headerOfferPill");
       if (headerPill) {
-        headerPill.textContent = isNewYearToday
-          ? "⚡ NEW YEAR 2027: 15% OFF + Extra 1% Today!"
+        headerPill.textContent = showFirstOrderNewYear1
+          ? "🎉 JAN 1, 2027: 15% OFF + 1st Order Extra 1%"
           : "Flat 15% OFF on Medicines";
       }
 
       const heroTag = document.getElementById("heroOfferTag");
       if (heroTag) {
-        heroTag.textContent = isNewYearToday
-          ? "🎉 New Year 2027 Special"
-          : "💊 Repeat Customer Benefit";
+        heroTag.textContent = showFirstOrderNewYear1
+          ? "🎉 1st Jan 2027 First-Order Offer"
+          : "💊 Regular Medicine Offer";
       }
 
       const heroHeading = document.getElementById("heroOfferHeading");
       if (heroHeading) {
-        heroHeading.textContent = isNewYearToday
-          ? "Flat 15% OFF on Medicines + Extra 1% New Year Discount Today"
-          : "Flat 15% OFF on Medicines";
+        heroHeading.textContent = showFirstOrderNewYear1
+          ? "Flat 15% OFF on Medicines + Extra 1% on 1st Order"
+          : "Flat 15% OFF on Medicines • 10% OFF on Insulin";
       }
 
       const catalogNote = document.getElementById("catalogOfferNote");
       if (catalogNote) {
-        catalogNote.textContent = isNewYearToday
-          ? "Medicines 15% OFF • Insulin 10% OFF • New Year 1% Extra Discount Today"
-          : "Flat 15% OFF on Medicines • Insulin 10% OFF";
+        catalogNote.textContent = showFirstOrderNewYear1
+          ? "Medicines 15% OFF • Insulin 10% OFF • 1st Order Extra 1% (Jan 1, 2027)"
+          : "Medicines 15% OFF • Insulin 10% OFF";
       }
 
       const affordableText = document.getElementById("affordableOfferText");
       if (affordableText) {
-        affordableText.textContent = isNewYearToday
-          ? "Flat 15% OFF on Medicines + New Year 1% Extra Discount & Loyalty Points."
+        affordableText.textContent = showFirstOrderNewYear1
+          ? "Flat 15% OFF on Medicines + 1st Order Extra 1% (Jan 1, 2027) & Loyalty Points."
           : "Flat 15% OFF on Medicines & Loyalty Points.";
       }
     }
@@ -3376,6 +3412,7 @@
       return [...starts, ...contains];
     }
 
+    // ---------- "CAN'T FIND YOUR MEDICINE? REQUEST IT NOW" FORM ----------
     function escapeAttr(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -3892,7 +3929,9 @@
             </div>`;
         }).join("");
       }
-      syncPromoOfferText();
+      const phoneInput = document.getElementById("custPhone");
+      const phoneVal = phoneInput ? phoneInput.value : "";
+      syncPromoOfferText(phoneVal);
     }
 
     function getSelectedSlot() {
@@ -3905,7 +3944,7 @@
       return checked ? checked.value : "Cash on Delivery";
     }
 
-    function calculateTotals(wantsRedeem = null) {
+    function calculateTotals(phone = "", wantsRedeem = null) {
       let mrpTotal = 0;
       let netAfterCat = 0;
       cart.forEach(item => {
@@ -3914,9 +3953,11 @@
         netAfterCat += getNetPrice(item) * item.qty;
       });
       const catDisc = +(mrpTotal - netAfterCat).toFixed(2);
-      const newYearEligible = isNewYearDay2027() && netAfterCat > 0;
-      const newYearExtraDiscount = newYearEligible ? +(netAfterCat * NEW_YEAR_EXTRA_DISCOUNT_RATE).toFixed(2) : 0;
-      const afterDisc = +(netAfterCat - newYearExtraDiscount).toFixed(2);
+      const firstOrderNewYearEligible = isFirstOrderNewYear2027BonusActive(phone);
+      const firstOrderNewYearDiscount = firstOrderNewYearEligible
+        ? +(netAfterCat * FIRST_ORDER_NEW_YEAR_EXTRA_RATE).toFixed(2)
+        : 0;
+      const afterDisc = +(netAfterCat - firstOrderNewYearDiscount).toFixed(2);
       const slot = getSelectedSlot();
       const isPickup = slot.toLowerCase().includes("pickup");
       const deliveryFee = cart.length === 0 || isPickup || afterDisc >= 500 ? 0 : 25;
@@ -3938,8 +3979,8 @@
       return {
         mrpTotal,
         catDisc,
-        newYearEligible,
-        newYearExtraDiscount,
+        firstOrderNewYearEligible,
+        firstOrderNewYearDiscount,
         deliveryFee,
         subtotalBeforeLoyalty,
         redeemablePoints,
@@ -3994,12 +4035,20 @@
             }).join("")
           : "";
       }
-      syncPromoOfferText();
-      const t = calculateTotals();
+      const phoneInput = document.getElementById("custPhone");
+      const phoneVal = phoneInput ? phoneInput.value : "";
+      syncPromoOfferText(phoneVal);
+      const t = calculateTotals(phoneVal);
       document.getElementById("sumMrp").textContent = `₹${t.mrpTotal.toFixed(2)}`;
       document.getElementById("sumDisc").textContent = `-₹${t.catDisc.toFixed(2)}`;
-      document.getElementById("newYearDiscountRow").style.display = t.newYearEligible ? "flex" : "none";
-      document.getElementById("sumNewYearDisc").textContent = `-₹${t.newYearExtraDiscount.toFixed(2)}`;
+
+      const nyRow = document.getElementById("firstOrderNewYearRow");
+      const sumNy = document.getElementById("sumFirstOrderNewYear");
+      if (nyRow && sumNy) {
+        nyRow.style.display = t.firstOrderNewYearEligible && t.firstOrderNewYearDiscount > 0 ? "flex" : "none";
+        sumNy.textContent = `-₹${t.firstOrderNewYearDiscount.toFixed(2)}`;
+      }
+
       document.getElementById("sumDelivery").textContent = t.deliveryFee === 0 ? "FREE" : `₹${t.deliveryFee.toFixed(2)}`;
 
       const redeemBox = document.getElementById("loyaltyRedeemBox");
@@ -4032,7 +4081,7 @@
         `⭐ You will earn +${t.earnedPoints} Loyalty Point(s) on this order!`;
     }
 
-    // ---------- SINGLE ORDER SUBMISSION HANDLER ----------
+    // ---------- SINGLE ORDER SUBMISSION HANDLER (5s GUARD + CLEAR-BEFORE-SAVE + ALL TOTAL FIELDS) ----------
     async function submitCheckoutOrder(e) {
       if (e) {
         e.preventDefault();
@@ -4070,7 +4119,7 @@
       }
 
       try {
-        const totals = calculateTotals();
+        const totals = calculateTotals(phone);
         const payMode = getSelectedPayMode();
         const slot = totals.slot;
         const isPickup = slot.toLowerCase().includes("pickup");
@@ -4088,9 +4137,11 @@
         });
 
         const catDisc = +(rawItemsSum - discountedItemsSum).toFixed(2);
-        const newYearEligible = isNewYearDay2027(new Date(now)) && discountedItemsSum > 0;
-        const newYearExtraDiscount = newYearEligible ? +(discountedItemsSum * NEW_YEAR_EXTRA_DISCOUNT_RATE).toFixed(2) : 0;
-        const afterDisc = +(discountedItemsSum - newYearExtraDiscount).toFixed(2);
+        const firstOrderNewYearEligible = isFirstOrderNewYear2027BonusActive(phone);
+        const firstOrderNewYearDiscount = firstOrderNewYearEligible
+          ? +(discountedItemsSum * FIRST_ORDER_NEW_YEAR_EXTRA_RATE).toFixed(2)
+          : 0;
+        const afterDisc = +(discountedItemsSum - firstOrderNewYearDiscount).toFixed(2);
         const deliveryFee = isPickup || afterDisc >= 500 ? 0 : 25;
         const subtotalBeforeLoyalty = +(afterDisc + deliveryFee).toFixed(2);
 
@@ -4119,8 +4170,8 @@
           items: formattedItems,
           mrpTotal: +rawItemsSum.toFixed(2),
           categoryDiscount: catDisc,
-          extraDiscount: newYearExtraDiscount,
-          newYearExtraDiscount,
+          firstOrderNewYearDiscount,
+          extraDiscount: firstOrderNewYearDiscount,
           deliveryFee,
           redeemedPoints,
           loyaltyDiscount,
@@ -4135,12 +4186,14 @@
           cartSnapshot: snapshotCart
         };
 
+        // Immediately clear cart and close checkout modal BEFORE writing to localStorage / backend
         cart = [];
         saveCart();
         const redeemCb = document.getElementById("redeemLoyaltyCheckbox");
         if (redeemCb) redeemCb.checked = false;
         closeModal("checkoutModal");
 
+        // Save ONCE to localStorage
         let existingOrders = [];
         try {
           existingOrders = JSON.parse(localStorage.getItem("trilax_orders") || "[]");
@@ -4154,16 +4207,21 @@
         orderHistory = existingOrders.slice(0, 15);
         localStorage.setItem("trilax_orders", JSON.stringify(orderHistory));
 
+        // Record completed phone order so future orders revert to regular 15% discount
+        recordCompletedPhoneOrder(phone);
+
+        // Also save to logged-in customer's 30-day bill history (optional)
         saveOrderToCustomerHistory(orderRecord);
 
-        recordCompletedPhoneOrder(phone);
-        syncPromoOfferText();
+        syncPromoOfferText(phone);
 
+        // Deduct only redeemed points (capped at 50), then add newly earned points
         loyaltyPoints = Math.max(0, loyaltyPoints - redeemedPoints) + earnedPoints;
         localStorage.setItem("trilax_points", String(loyaltyPoints));
         syncAllCartViews();
         lastReceiptData = orderRecord;
 
+        // Send ONCE to Google Sheet backend (non-blocking beacon/fetch with timeout)
         try {
           const ctrl = new AbortController();
           const tId = setTimeout(() => ctrl.abort(), 6000);
@@ -4200,7 +4258,7 @@
         document.getElementById("receiptTotals").innerHTML = `
           <div>Item Total (MRP): <span style="float:right;">₹${rawItemsSum.toFixed(2)}</span></div>
           <div>Medicine Discount (15%): <span style="float:right;">-₹${catDisc.toFixed(2)}</span></div>
-          ${newYearExtraDiscount > 0 ? `<div>New Year 1% Extra Discount: <span style="float:right;">-₹${newYearExtraDiscount.toFixed(2)}</span></div>` : ""}
+          ${firstOrderNewYearDiscount > 0 ? `<div>First Order New Year 1% Extra Discount: <span style="float:right;">-₹${firstOrderNewYearDiscount.toFixed(2)}</span></div>` : ""}
           ${redeemedPoints > 0 ? `<div>Loyalty Redeemed (${redeemedPoints} pts): <span style="float:right;">-₹${loyaltyDiscount.toFixed(2)}</span></div>` : ""}
           <div>Delivery: <span style="float:right;">${deliveryFee === 0 ? "FREE" : "₹" + deliveryFee.toFixed(2)}</span></div>
           <div><strong>To be paid: <span style="float:right;">₹${finalTotal.toFixed(2)}</span></strong></div>
@@ -4271,10 +4329,10 @@
       if (!lastReceiptData) return;
       const r = lastReceiptData;
       const totalVal = Number(r.total ?? r.totalAmount ?? r.grandTotal ?? r.payable ?? r.payableTotal ?? 0);
-      const newYearLine = Number(r.extraDiscount || r.newYearExtraDiscount || 0) > 0
-        ? `\nNew Year 1% Extra Discount: -₹${Number(r.extraDiscount || r.newYearExtraDiscount).toFixed(2)}`
+      const nyLine = Number(r.firstOrderNewYearDiscount ?? r.extraDiscount) > 0
+        ? `\nFirst Order New Year 1% Extra Discount: -₹${Number(r.firstOrderNewYearDiscount ?? r.extraDiscount).toFixed(2)}`
         : "";
-      const msg = `TRILAX HEALTHCARE RECEIPT\nOrder #${r.orderId}\nCustomer: ${r.customerName}\nItems: ${r.items}\nSlot: ${r.deliverySlot}\nPayment: ${r.paymentMode}${newYearLine}\nTotal: ₹${totalVal.toFixed(2)}\nPh: 7381987345`;
+      const msg = `TRILAX HEALTHCARE RECEIPT\nOrder #${r.orderId}\nCustomer: ${r.customerName}\nItems: ${r.items}\nSlot: ${r.deliverySlot}\nPayment: ${r.paymentMode}${nyLine}\nTotal: ₹${totalVal.toFixed(2)}\nPh: 7381987345`;
       window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
       receiptAutoCloseTimer = setTimeout(() => {
         closeModal("receiptModal");
@@ -4333,12 +4391,13 @@
       order.cartSnapshot.forEach(item => {
         const pack = extractDbPacking(item);
         const resolvedType = resolveItemType(item);
+        const qty = Math.max(1, Number(item.qty) || 1);
         const existing = cart.find(c => String(c.id) === String(item.id) && extractDbPacking(c) === pack);
         if (existing) {
-          existing.qty += item.qty;
+          existing.qty += qty;
           existing.type = resolvedType;
         } else {
-          cart.push({ ...item, type: resolvedType, packSize: pack, selectedPackSize: pack });
+          cart.push({ ...item, qty, type: resolvedType, packSize: pack, selectedPackSize: pack });
         }
       });
       saveCart();
@@ -4495,8 +4554,9 @@
       let replyHtml = "";
 
       if (/(discount|offer|off|ଛାଡ଼|छूट|price off)/i.test(ql)) {
-        replyHtml = isNewYearDay2027()
-          ? "⚡ <strong>Discounts:</strong> 15% OFF on Medicines, 10% OFF on Insulin, plus an automatic <strong>New Year 1% Extra Discount</strong> today!"
+        const showFirstOrderNewYear1 = isFirstOrderNewYear2027BonusActive();
+        replyHtml = showFirstOrderNewYear1
+          ? "⚡ <strong>Discounts:</strong> 15% OFF on Medicines, 10% OFF on Insulin, plus an extra 1% First Order New Year 2027 discount on your very first order!"
           : "⚡ <strong>Discounts:</strong> Flat 15% OFF on Medicines and 10% OFF on Insulin!";
       } else if (/(point|loyalty|reward|ପଏଣ୍ଟ)/i.test(ql)) {
         replyHtml = `⭐ <strong>Loyalty Points:</strong> Earn 1 point per ₹300 spent and redeem up to 50 points per order. Your current balance: <strong>${loyaltyPoints} points</strong>.`;
@@ -4609,166 +4669,5 @@
     populateDoseSuggestions();
     loadLiveMedicines();
   </script>
-  <script>
-(function() {
-  window.LOYALTY_POINT_VALUE = 0.30;
-  window.MAX_REDEEM_POINTS = 50;
-
-  function applyTrilaxFinalPolish() {
-    document.querySelectorAll('div, span, p, small, label').forEach(el => {
-      if (el.children.length === 0 && el.textContent.includes('worth ₹1 on future orders')) {
-        el.textContent = el.textContent
-          .replace(/\(worth\s*₹1\s*on\s*future\s*orders\)/gi, 'on this order!')
-          .replace(/\(1\s*pt\s*=\s*₹1\s*on\s*future\s*orders\)/gi, '');
-      }
-    });
-
-    const rightCart = document.querySelector('#cartCard, .cart-card, .cart-sidebar-card');
-    if (rightCart) {
-      rightCart.querySelectorAll('div, p, span').forEach(row => {
-        const txt = (row.textContent || '').trim();
-        if (
-          row.children.length <= 2 &&
-          (txt.startsWith('Item Total (MRP)') ||
-           txt.startsWith('Medicine Discount') ||
-           txt.startsWith('New Year 1% Extra Discount') ||
-           txt.startsWith('Delivery Charge') ||
-           txt.startsWith('Total Payable'))
-        ) {
-          row.style.display = 'none';
-        }
-      });
-    }
-
-    const redeemInput = document.querySelector('#redeemPointsInput, input[name="redeemPoints"]');
-    if (redeemInput) {
-      redeemInput.max = 50;
-      if (parseInt(redeemInput.value || '0', 10) > 50) {
-        redeemInput.value = 50;
-      }
-    }
-  }
-
-  const observer = new MutationObserver(() => applyTrilaxFinalPolish());
-  window.addEventListener('DOMContentLoaded', () => {
-    applyTrilaxFinalPolish();
-    observer.observe(document.body, { childList: true, subtree: true });
-  });
-})();
-</script>
-  <!-- COMPACT LEFT-ONLY SEARCH DROPDOWN + 2-SEC AUTO CLOSE -->
-<style>
-  input[placeholder*="Search for Medicines"],
-  #medicineSearchInput,
-  #searchInput {
-    position: relative !important;
-  }
-
-  #searchResults,
-  #searchDropdown,
-  .search-results,
-  .search-dropdown,
-  [id*="searchResult"],
-  [class*="search-result"] {
-    width: calc(62% - 24px) !important;
-    max-width: 720px !important;
-    max-height: 270px !important;
-    overflow-y: auto !important;
-    background: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 12px !important;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14) !important;
-    z-index: 9999 !important;
-  }
-
-  @media (max-width: 768px) {
-    #searchResults,
-    #searchDropdown,
-    .search-results,
-    .search-dropdown,
-    [id*="searchResult"],
-    [class*="search-result"] {
-      width: calc(100% - 24px) !important;
-      max-width: 100% !important;
-    }
-  }
-</style>
-
-<script>
-(function() {
-  let autoClearSearchTimer = null;
-
-  function hideSearchNow() {
-    const searchInput = document.querySelector('input[placeholder*="Search for Medicines"], #medicineSearchInput, #searchInput');
-    document.querySelectorAll('#searchResults, #searchDropdown, .search-results, .search-dropdown, [id*="searchResult"], [class*="search-result"]').forEach(el => {
-      el.style.display = 'none';
-      el.innerHTML = '';
-    });
-    if (searchInput) {
-      searchInput.value = '';
-      searchInput.focus();
-    }
-  }
-
-  function scheduleSearchAutoReset() {
-    clearTimeout(autoClearSearchTimer);
-    autoClearSearchTimer = setTimeout(hideSearchNow, 2000);
-  }
-
-  document.addEventListener('input', function(e) {
-    if (e.target && (e.target.matches('input[placeholder*="Search for Medicines"], #medicineSearchInput, #searchInput'))) {
-      clearTimeout(autoClearSearchTimer);
-      document.querySelectorAll('#searchResults, #searchDropdown, .search-results, .search-dropdown, [id*="searchResult"], [class*="search-result"]').forEach(el => {
-        if (e.target.value.trim().length > 0) {
-          el.style.display = 'block';
-        }
-      });
-    }
-  }, true);
-
-  document.addEventListener('click', function(e) {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const txt = (btn.textContent || '').trim();
-    if (txt === 'Add' || txt === '+' || txt === '-' || txt === '−') {
-      scheduleSearchAutoReset();
-    }
-  }, true);
-})();
-</script>
-  <script>
-(function() {
-  let autoClearSearchTimer = null;
-
-  function clearSearchBoxAndResults() {
-    const searchInput = document.querySelector('input[placeholder*="Search for Medicines"], input[type="search"], #medicineSearchInput, #searchInput');
-    if (searchInput && searchInput.value.trim() !== '') {
-      searchInput.value = '';
-      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-      searchInput.dispatchEvent(new Event('keyup', { bubbles: true }));
-    }
-    document.querySelectorAll('#searchResults, #searchDropdown, .search-results, .search-dropdown, [id*="searchResult"], [class*="search-result"]').forEach(el => {
-      el.style.display = 'none';
-    });
-  }
-
-  function startTwoSecondClear() {
-    clearTimeout(autoClearSearchTimer);
-    autoClearSearchTimer = setTimeout(clearSearchBoxAndResults, 2000);
-  }
-
-  document.addEventListener('pointerdown', function(e) {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const inDropdown = btn.closest('#searchResults, #searchDropdown, .search-results, .search-dropdown, [id*="searchResult"], [class*="search-result"]');
-    if (inDropdown) {
-      const txt = (btn.textContent || '').trim();
-      if (txt === 'Add' || txt === '+' || txt === '-' || txt === '−') {
-        startTwoSecondClear();
-      }
-    }
-  }, true);
-})();
-</script>
 </body>
 </html>
