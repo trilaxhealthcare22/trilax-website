@@ -592,7 +592,7 @@
     <section class="trust-stats-card">
       <h2>Cuttack's Trusted Healthcare Platform</h2>
       <div class="stats-grid">
-        <div class="stat-item"><div class="stat-num">5,150+</div><div class="stat-label">Genuine Medicines in Stock</div></div>
+        <div class="stat-item"><div class="stat-num">9,500+</div><div class="stat-label">Genuine Medicines in Stock</div></div>
         <div class="stat-item"><div class="stat-num">10,000+</div><div class="stat-label">Happy Families in Cuttack</div></div>
         <div class="stat-item"><div class="stat-num">45 Mins</div><div class="stat-label">Express Delivery (8 AM – 11 PM)</div></div>
       </div>
@@ -1610,7 +1610,10 @@ function handleMedicineSearch() {
             : `<button type="button" class="dd-add-btn" onclick="event.stopPropagation();addToCart('${m.id}');handleMedicineSearch();scheduleSearchAutoClose();">Add</button>`;
           return `<div class="dd-item"><div class="dd-info"><h4>${escapeAttr(m.name)}</h4>${packHtml}<p>${escapeAttr(m.comp || "")}</p></div><div class="dd-right"><span class="dd-price">₹${getNetPrice(m)}</span>${btnHtml}</div></div>`;
         }).join("")
-      : `<div class="dd-empty">No medicine found for "${escapeAttr(q)}".</div>`;
+      : `<div class="dd-empty" style="text-align:center;padding:12px;">
+           <div style="margin-bottom:8px;">No medicine found for "<strong>${escapeAttr(q)}</strong>".</div>
+           <button type="button" onclick="event.stopPropagation();document.getElementById('searchDropdown').style.display='none';openStockAlertModal('${escapeAttr(q)}');" style="background:#0f766e;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-weight:600;cursor:pointer;">+ Request This Medicine</button>
+         </div>`;
     dd.style.display = "block";
     dd.classList.add("open");
   }
