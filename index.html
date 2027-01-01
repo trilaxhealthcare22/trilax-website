@@ -3099,5 +3099,13 @@
     });
   })();
 </script>
+  <script>
+  document.addEventListener("input", function (e) {
+    if (e.target && (e.target.id === "custPhone" || e.target.id === "loginPhone" || e.target.type === "tel")) {
+      // ନମ୍ବରରୁ Space ଏବଂ ଅତିରିକ୍ତ ଅକ୍ଷର ହଟାଇ କେବଳ 10 ଅଙ୍କ ରଖିବ
+      e.target.value = e.target.value.replace(/\D/g, "").slice(-10);
+    }
+  });
+</script>
 </body>
 </html>
