@@ -3150,47 +3150,25 @@
     loadLiveMedicines();
   </script>
   <style>
-  #checkoutModal, .modal-content, .checkout-body {
-    padding-bottom: 95px !important;
-  }
-  #placeOrderBtn, button[onclick*="placeOrder"], button[onclick*="submitOrder"] {
+  .search-container, .search-wrap, .search-offer-row {
+    overflow: visible !important;
     position: relative !important;
     z-index: 9999 !important;
-    margin-bottom: 20px !important;
+  }
+  @media (max-width: 768px) {
+    .search-dropdown {
+      width: 100% !important;
+      max-width: 100% !important;
+      left: 0 !important;
+      z-index: 99999 !important;
+    }
+  }
+  #checkoutModal, .modal-content, .checkout-body {
+    padding-bottom: 95px !important;
   }
 </style>
 
 <script>
-  (function () {
-    let closeSearchTimer = null;
-
-    document.addEventListener("click", function (e) {
-      const searchInput = document.getElementById("searchInput") || document.querySelector('input[type="search"], input[placeholder*="Search"]');
-      const dropdown = document.querySelector(".search-dropdown");
-      if (!dropdown) return;
-
-      const clickedBtn = e.target.closest("button");
-      if (clickedBtn && dropdown.contains(clickedBtn)) {
-        const txt = (clickedBtn.textContent || "").trim();
-        if (txt === "Add" || txt === "+ Add" || txt === "+") {
-          clearTimeout(closeSearchTimer);
-          closeSearchTimer = setTimeout(function () {
-            dropdown.style.display = "none";
-            if (searchInput) {
-              searchInput.value = "";
-              searchInput.focus();
-            }
-          }, 1500);
-        }
-      }
-
-      if ((!searchInput || !searchInput.contains(e.target)) && !dropdown.contains(e.target)) {
-        dropdown.style.display = "none";
-      }
-    });
-  })();
-</script>
-  <script>
   document.addEventListener("input", function (e) {
     if (e.target && (e.target.id === "custPhone" || e.target.id === "loginPhone" || e.target.type === "tel")) {
       e.target.value = e.target.value.replace(/\D/g, "").slice(-10);
