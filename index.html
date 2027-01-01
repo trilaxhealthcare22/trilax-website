@@ -254,7 +254,7 @@
       position: absolute;
       top: calc(100% + 4px);
       left: 0;
-      width: 65% !important;
+      width: 100% !important;
       max-width: 720px !important;
       background: #fff;
       border: 1px solid var(--border);
@@ -263,7 +263,7 @@
       max-height: 460px;
       overflow-y: auto;
       overflow-x: hidden !important;
-      z-index: 20 !important;
+      z-index: 950 !important;
       box-sizing: border-box !important;
     }
     .search-dropdown.open { display: block; }
@@ -315,7 +315,7 @@
       padding: 2px 5px;
     }
     .inline-stepper.card-stepper { width: 100%; padding: 3px 6px; }
-    .inline-stepper.dd-stepper { margin-top: 4px; padding: 1px 4px; }
+    .inline-stepper.dd-stepper { margin-top: 4px; padding: 2px 5px; gap: 6px; }
     .inline-stepper button {
       width: 24px;
       height: 24px;
@@ -329,8 +329,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      touch-action: manipulation;
     }
-    .inline-stepper.dd-stepper button { width: 20px; height: 20px; font-size: 12px; }
+    .inline-stepper.dd-stepper button { width: 22px; height: 22px; font-size: 12px; }
     .inline-stepper button:hover { background: var(--primary-dark); }
     .inline-stepper span {
       min-width: 18px;
@@ -1250,14 +1251,16 @@
   <div class="modal-overlay" id="customerAuthModal">
     <div class="modal-box">
       <div class="modal-header">
-        <h3>Login</h3>
+        <h3>Login / Profile Sync</h3>
         <button type="button" onclick="closeModal('customerAuthModal')" style="border:none;background:none;font-size:20px;">×</button>
       </div>
       <div class="auth-error" id="authErrorMsg"></div>
       <form id="customerLoginForm" onsubmit="submitCustomerLogin(event)">
-        <div class="form-field"><label>Mobile Number</label><input type="tel" id="loginPhone" maxlength="10" placeholder="10-digit mobile number" required /></div>
-        <div class="form-field"><label>Password / PIN</label><input type="password" id="loginPassword" placeholder="Enter Password / PIN" required /></div>
-        <button type="submit" class="btn-primary" style="width:100%;">Login</button>
+        <div class="form-field"><label>Mobile Number *</label><input type="tel" id="loginPhone" maxlength="10" placeholder="10-digit mobile number" required /></div>
+        <div class="form-field"><label>Password / PIN *</label><input type="password" id="loginPassword" placeholder="Enter Password / PIN" required /></div>
+        <div class="form-field"><label>Full Name (Optional)</label><input type="text" id="loginName" placeholder="Your full name" /></div>
+        <div class="form-field"><label>Full Address (Optional)</label><textarea id="loginAddress" rows="2" placeholder="House no., area, Cuttack"></textarea></div>
+        <button type="submit" class="btn-primary" style="width:100%;">Login &amp; Sync Profile</button>
       </form>
     </div>
   </div>
@@ -1523,6 +1526,7 @@
 
   <script>
     const SHEET_SYNC_URL = "https://script.google.com/macros/s/AKfycbyacl5J2LhWVygx2bvc-1w_MsxkmYO32MPQ-P1jbW3sNAaksBOVKQXxSBXGAMb88l7SXg/exec";
+    const FIREBASE_DB_URL = "https://trilax-healthcare-default-rtdb.firebaseio.com";
     const STORE_PHONE = "7381987345";
     const OWNER_PREVIEW_PIN = "7381";
     const MED_REQUEST_STORAGE_KEY = "trilax_medicine_requests";
@@ -1720,6 +1724,32 @@
       searchDebounceTimer = setTimeout(handleMedicineSearch, 150);
     }
 
+    /* ---------- FEATURE 2: 2-SECOND AUTO-CLOSE & RESET FOR SEARCH DROPDOWN ---------- */
+    let dropdownAutoCloseTimer = null;
+
+    function resetSearchDropdownTimer() {
+      clearTimeout(dropdownAutoCloseTimer);
+      dropdownAutoCloseTimer = setTimeout(() => {
+        const dd = document.getElementById("searchDropdown");
+        const input = document.getElementById("medSearchInput");
+        if (dd) {
+          dd.classList.remove("open");
+          dd.style.display = "none";
+          dd.innerHTML = "";
+        }
+        if (input) {
+          input.value = "";
+        }
+        const resultsSection = document.getElementById("searchResultsSection");
+        if (resultsSection) resultsSection.innerHTML = "";
+      }, 2000);
+    }
+
+    function cancelSearchDropdownTimer() {
+      clearTimeout(dropdownAutoCloseTimer);
+      dropdownAutoCloseTimer = null;
+    }
+
     let doseLang = "or";
     let doseTimes = { morning: false, afternoon: false, night: false };
     let doseFood = null;
@@ -1881,6 +1911,7 @@
       return ts > 0 && (Date.now() - ts) <= THIRTY_DAYS_MS;
     }
 
+    /* ---------- FEATURE 3: FIREBASE + LOCALSTORAGE CUSTOMER PROFILE SYNC ---------- */
     function loadCustomers() {
       try {
         const raw = JSON.parse(localStorage.getItem(CUSTOMERS_STORAGE_KEY) || "{}");
@@ -1892,9 +1923,87 @@
       localStorage.setItem(CUSTOMERS_STORAGE_KEY, JSON.stringify(customersObj));
     }
 
+    function mergeCustomerProfileLocal(profileData) {
+      const phone = normalizePhone10(profileData && profileData.phone);
+      if (!phone) return null;
+      const customers = loadCustomers();
+      const existing = customers[phone] || { name: "", phone, password: "", area: "", address: "", orders: [] };
+      const merged = {
+        ...existing,
+        phone,
+        name: (profileData.name || existing.name || `Customer ${phone.slice(-4)}`).trim(),
+        password: profileData.password || existing.password || "",
+        area: (profileData.area || existing.area || "").trim(),
+        address: (profileData.address || existing.address || "").trim(),
+        orders: Array.isArray(existing.orders) ? existing.orders : []
+      };
+      if (Array.isArray(profileData.orders) && profileData.orders.length > 0) {
+        const byId = new Map();
+        [...profileData.orders, ...merged.orders].forEach(o => {
+          if (o && o.orderId) byId.set(o.orderId, o);
+        });
+        merged.orders = Array.from(byId.values()).filter(isWithin30Days);
+      }
+      customers[phone] = merged;
+      saveCustomers(customers);
+      return merged;
+    }
+
+    async function saveCustomerProfileToFirebase(profileData) {
+      const phone = normalizePhone10(profileData && profileData.phone);
+      if (!phone) return;
+      const localProfile = mergeCustomerProfileLocal(profileData);
+      if (!FIREBASE_DB_URL) return;
+      try {
+        const payload = {
+          phone,
+          name: (localProfile && localProfile.name) || "",
+          area: (localProfile && localProfile.area) || "",
+          address: (localProfile && localProfile.address) || "",
+          updatedAt: new Date().toISOString()
+        };
+        await fetch(`${FIREBASE_DB_URL}/customers/${phone}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (_) {}
+    }
+
+    async function fetchCustomerProfileFromFirebase(phone) {
+      const digits = normalizePhone10(phone);
+      if (!digits || !FIREBASE_DB_URL) return null;
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/customers/${digits}.json`, { cache: "no-store" });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data || typeof data !== "object") return null;
+        return mergeCustomerProfileLocal({
+          phone: digits,
+          name: data.name || "",
+          area: data.area || "",
+          address: data.address || ""
+        });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function applyCustomerProfileToCheckoutForm(profile, overwrite = false) {
+      if (!profile) return;
+      const nameEl = document.getElementById("custName");
+      const phoneEl = document.getElementById("custPhone");
+      const areaEl = document.getElementById("custArea");
+      const addrEl = document.getElementById("custAddress");
+      if (phoneEl && profile.phone && (overwrite || !phoneEl.value.trim())) phoneEl.value = profile.phone;
+      if (nameEl && profile.name && (overwrite || !nameEl.value.trim())) nameEl.value = profile.name;
+      if (areaEl && profile.area && (overwrite || !areaEl.value.trim())) areaEl.value = profile.area;
+      if (addrEl && profile.address && (overwrite || !addrEl.value.trim())) addrEl.value = profile.address;
+    }
+
     function getLoggedInCustomer() {
-      const phone = (sessionStorage.getItem(SESSION_PHONE_KEY) || localStorage.getItem(SESSION_PHONE_KEY) || "").trim();
-      if (!/^\d{10}$/.test(phone)) return null;
+      const phone = normalizePhone10(sessionStorage.getItem(SESSION_PHONE_KEY) || localStorage.getItem(SESSION_PHONE_KEY) || "");
+      if (!phone) return null;
       return loadCustomers()[phone] || null;
     }
 
@@ -1945,24 +2054,42 @@
       err.style.display = "block";
     }
 
-    function submitCustomerLogin(e) {
+    async function submitCustomerLogin(e) {
       if (e) e.preventDefault();
-      const phone = document.getElementById("loginPhone").value.trim();
+      const phone = normalizePhone10(document.getElementById("loginPhone").value);
       const password = document.getElementById("loginPassword").value;
-      if (!/^\d{10}$/.test(phone)) { showAuthError("Please enter a valid 10-digit mobile number."); return; }
+      const enteredName = (document.getElementById("loginName")?.value || "").trim();
+      const enteredAddress = (document.getElementById("loginAddress")?.value || "").trim();
+      if (!phone) { showAuthError("Please enter a valid 10-digit mobile number."); return; }
       if (!password || password.length < 4) { showAuthError("Please enter your Password / PIN."); return; }
+
       const customers = loadCustomers();
       let cust = customers[phone];
       if (!cust) {
-        cust = { name: `Customer ${phone.slice(-4)}`, phone, password, area: "", address: "", orders: [] };
+        const remote = await fetchCustomerProfileFromFirebase(phone);
+        cust = remote || { name: enteredName || `Customer ${phone.slice(-4)}`, phone, password, area: "", address: enteredAddress, orders: [] };
+        cust.password = password;
+        if (enteredName) cust.name = enteredName;
+        if (enteredAddress) cust.address = enteredAddress;
         customers[phone] = cust;
         saveCustomers(customers);
-      } else if (cust.password !== password) {
+      } else if (cust.password && cust.password !== password) {
         showAuthError("Invalid mobile number or Password / PIN.");
         return;
+      } else {
+        cust.password = password;
+        if (enteredName) cust.name = enteredName;
+        if (enteredAddress) cust.address = enteredAddress;
+        customers[phone] = cust;
+        saveCustomers(customers);
       }
+
       sessionStorage.setItem(SESSION_PHONE_KEY, phone);
       localStorage.setItem(SESSION_PHONE_KEY, phone);
+      await saveCustomerProfileToFirebase(cust);
+      const synced = (await fetchCustomerProfileFromFirebase(phone)) || cust;
+      applyCustomerProfileToCheckoutForm(synced, true);
+
       purgeExpiredCustomerBills();
       refreshLoyaltyPointsBalance(phone);
       updateCustomerHeaderUI();
@@ -2310,11 +2437,22 @@
       return !hasCompletedOrdersForPhone(digits);
     }
 
-    function handleCheckoutPhoneChange() {
+    let lastFetchedProfilePhone = "";
+    async function handleCheckoutPhoneChange() {
       const phoneInput = document.getElementById("custPhone");
       const phoneVal = phoneInput ? phoneInput.value : "";
-      refreshLoyaltyPointsBalance(phoneVal);
-      syncPromoOfferText(phoneVal);
+      const digits = normalizePhone10(phoneVal);
+      if (digits) {
+        const localCust = loadCustomers()[digits];
+        if (localCust) applyCustomerProfileToCheckoutForm(localCust, false);
+        if (digits !== lastFetchedProfilePhone) {
+          lastFetchedProfilePhone = digits;
+          const remoteCust = await fetchCustomerProfileFromFirebase(digits);
+          if (remoteCust) applyCustomerProfileToCheckoutForm(remoteCust, false);
+        }
+      }
+      refreshLoyaltyPointsBalance(digits || phoneVal);
+      syncPromoOfferText(digits || phoneVal);
       renderCart();
       renderHomeCartCard();
     }
@@ -2423,11 +2561,24 @@
       const qty = getCartQtyForMedicine(med);
       if (qty > 0) {
         const extraCls = variant === "dd" ? "dd-stepper" : "card-stepper";
-        return `<div class="inline-stepper ${extraCls}" data-med-id="${escapeAttr(med.id)}" data-med-pack="${escapeAttr(pack)}"><button type="button" onclick="changeQty('${safeId}', -1, '${safePack}')">-</button><span>${qty}</span><button type="button" onclick="changeQty('${safeId}', 1, '${safePack}')">+</button></div>`;
+        const onMinus = variant === "dd" ? `onDropdownStep('${safeId}', -1, '${safePack}')` : `changeQty('${safeId}', -1, '${safePack}')`;
+        const onPlus = variant === "dd" ? `onDropdownStep('${safeId}', 1, '${safePack}')` : `changeQty('${safeId}', 1, '${safePack}')`;
+        return `<div class="inline-stepper ${extraCls}" data-med-id="${escapeAttr(med.id)}" data-med-pack="${escapeAttr(pack)}"><button type="button" onclick="${onMinus}">-</button><span>${qty}</span><button type="button" onclick="${onPlus}">+</button></div>`;
       }
-      return variant === "dd"
-        ? `<button type="button" class="dd-add" onclick="addToCart('${safeId}')">Add</button>`
-        : `<button type="button" class="add-btn" onclick="addToCart('${safeId}')">Add</button>`;
+      if (variant === "dd") {
+        return `<button type="button" class="dd-add" onclick="onDropdownAdd('${safeId}')">Add</button>`;
+      }
+      return `<button type="button" class="add-btn" onclick="addToCart('${safeId}')">Add</button>`;
+    }
+
+    function onDropdownAdd(id) {
+      addToCart(id);
+      resetSearchDropdownTimer();
+    }
+
+    function onDropdownStep(id, delta, packSize) {
+      changeQty(id, delta, packSize);
+      resetSearchDropdownTimer();
     }
 
     function renderMedCardHtml(m) {
@@ -2483,12 +2634,13 @@
 
     function handleMedicineSearch() {
       clearTimeout(searchDebounceTimer);
+      cancelSearchDropdownTimer();
       const q = (document.getElementById("medSearchInput")?.value || "").trim();
       const resultsSection = document.getElementById("searchResultsSection");
       const dd = document.getElementById("searchDropdown");
       if (q === "") {
         if (resultsSection) resultsSection.innerHTML = "";
-        if (dd) { dd.classList.remove("open"); dd.innerHTML = ""; }
+        if (dd) { dd.classList.remove("open"); dd.style.display = "none"; dd.innerHTML = ""; }
         categoryFilterActive = false;
         if (currentCategory === "All" && !catalogVisible) closeCatalogSection();
         else renderMedicines();
@@ -2498,7 +2650,7 @@
       if (categoryFilterActive && activeLabel && q.toLowerCase() !== activeLabel.toLowerCase()) categoryFilterActive = false;
       if (isBlockedNRx(q)) {
         if (resultsSection) resultsSection.innerHTML = `<div style="color:#b91c1c;padding:18px;background:#fef2f2;border-radius:12px;text-align:center;border:1.5px solid #fecaca;font-weight:700;">${NRX_BLOCK_MESSAGE}</div>`;
-        if (dd) { dd.innerHTML = `<div class="dd-empty"><p style="color:#b91c1c;font-weight:700;">${NRX_BLOCK_MESSAGE}</p></div>`; dd.classList.add("open"); }
+        if (dd) { dd.innerHTML = `<div class="dd-empty"><p style="color:#b91c1c;font-weight:700;">${NRX_BLOCK_MESSAGE}</p></div>`; dd.style.display = "block"; dd.classList.add("open"); }
         return;
       }
       const ql = q.toLowerCase();
@@ -2523,19 +2675,25 @@
             return `<div class="dd-item" data-med-id="${escapeAttr(m.id)}" data-med-pack="${escapeAttr(extractDbPacking(m))}"><div class="dd-info"><h4>${m.name} ${renderPackBadgeHtml(m)}</h4><p>${m.comp || "Genuine Stock"}</p></div><div class="dd-price"><div><strong style="font-size:13px;">₹${net.toFixed(2)}</strong>${rate > 0 ? `<span class="mrp-strike">₹${m.mrp.toFixed(2)}</span>` : ""}</div>${oos ? `<button type="button" class="dd-req" onclick="openStockAlertModal('${m.name.replace(/'/g, "\\'")}')">Request Here</button>` : `<div class="dd-card-action">${renderInlineActionHtml(m, "dd")}</div>`}</div></div>`;
           }).join("") + alertBarHtml;
         }
+        dd.style.display = "block";
         dd.classList.add("open");
       }
     }
 
     function clearSearchResults() {
+      cancelSearchDropdownTimer();
       const inputEl = document.getElementById("medSearchInput");
       if (inputEl) inputEl.value = "";
       handleMedicineSearch();
     }
 
     document.addEventListener("click", (e) => {
-      if (!document.getElementById("searchContainer").contains(e.target)) {
-        document.getElementById("searchDropdown").classList.remove("open");
+      const container = document.getElementById("searchContainer");
+      const dd = document.getElementById("searchDropdown");
+      if (container && dd && !container.contains(e.target)) {
+        cancelSearchDropdownTimer();
+        dd.classList.remove("open");
+        dd.style.display = "none";
       }
     });
 
@@ -2640,20 +2798,15 @@
       if (btn) { btn.disabled = false; btn.textContent = "✅ Place Order"; }
     }
 
-    function openCheckoutModal() {
+    async function openCheckoutModal() {
       if (!cart.length) { alert("Please add medicines to your cart first."); return; }
       isSubmittingOrder = false;
       resetPlaceOrderButton();
       const cust = getLoggedInCustomer();
       if (cust) {
-        const nameEl = document.getElementById("custName");
-        const phoneEl = document.getElementById("custPhone");
-        const areaEl = document.getElementById("custArea");
-        const addrEl = document.getElementById("custAddress");
-        if (nameEl && !nameEl.value.trim()) nameEl.value = cust.name || "";
-        if (phoneEl && !phoneEl.value.trim()) phoneEl.value = cust.phone || "";
-        if (areaEl && !areaEl.value.trim()) areaEl.value = cust.area || "";
-        if (addrEl && !addrEl.value.trim()) addrEl.value = cust.address || "";
+        applyCustomerProfileToCheckoutForm(cust, false);
+        const remote = await fetchCustomerProfileFromFirebase(cust.phone);
+        if (remote) applyCustomerProfileToCheckoutForm(remote, false);
       }
       refreshLoyaltyPointsBalance(document.getElementById("custPhone")?.value || "");
       updateCartBadge();
@@ -2801,10 +2954,10 @@
       if (!cart.length) { alert("Please add medicines to your cart first."); return; }
       if (cart.some(item => isBlockedNRx(`${item.name || ""} ${item.comp || ""}`))) { alert(NRX_BLOCK_MESSAGE); return; }
       const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
+      const phone = normalizePhone10(document.getElementById("custPhone").value);
       const area = document.getElementById("custArea").value.trim();
       const address = document.getElementById("custAddress").value.trim();
-      if (!name || !/^\d{10}$/.test(phone)) { alert("Please enter your full name and a valid 10-digit mobile number."); return; }
+      if (!name || !phone) { alert("Please enter your full name and a valid 10-digit mobile number."); return; }
 
       isSubmittingOrder = true;
       window._lastOrderSavedTime = now;
@@ -2863,6 +3016,7 @@
         localStorage.setItem("trilax_orders", JSON.stringify(orderHistory));
 
         saveOrderToCustomerHistory(orderRecord);
+        saveCustomerProfileToFirebase({ phone, name, area, address });
         recordCompletedPhoneOrder(phone);
         syncPromoOfferText(phone);
 
@@ -2967,7 +3121,7 @@
         const resolvedType = resolveItemType(item);
         const existing = cart.find(c => String(c.id) === String(item.id) && extractDbPacking(c) === pack);
         if (existing) { existing.qty += item.qty; existing.type = resolvedType; }
-        else cart.push({ ...item, qty, type: resolvedType, packSize: pack, selectedPackSize: pack });
+        else cart.push({ ...item, qty: item.qty, type: resolvedType, packSize: pack, selectedPackSize: pack });
       });
       saveCart();
       syncAllCartViews();
@@ -3136,6 +3290,18 @@
     purgeExpiredCustomerBills();
     refreshLoyaltyPointsBalance();
     updateCustomerHeaderUI();
+    (async () => {
+      const cust = getLoggedInCustomer();
+      if (cust && cust.phone) {
+        applyCustomerProfileToCheckoutForm(cust, false);
+        const remote = await fetchCustomerProfileFromFirebase(cust.phone);
+        if (remote) {
+          applyCustomerProfileToCheckoutForm(remote, false);
+          refreshLoyaltyPointsBalance(cust.phone);
+          updateCartBadge();
+        }
+      }
+    })();
     checkAvailableMedicineRequests();
     updateStoreStatus();
     setInterval(updateStoreStatus, 60000);
@@ -3150,30 +3316,21 @@
     loadLiveMedicines();
   </script>
   <style>
-  .search-container, .search-wrap, .search-offer-row {
-    overflow: visible !important;
-    position: relative !important;
-    z-index: 9999 !important;
-  }
-  @media (max-width: 768px) {
-    .search-dropdown {
-      width: 100% !important;
-      max-width: 100% !important;
-      left: 0 !important;
-      z-index: 99999 !important;
+    #checkoutModal, .modal-content, .checkout-body {
+      padding-bottom: 95px !important;
     }
-  }
-  #checkoutModal, .modal-content, .checkout-body {
-    padding-bottom: 95px !important;
-  }
-</style>
-
-<script>
-  document.addEventListener("input", function (e) {
-    if (e.target && (e.target.id === "custPhone" || e.target.id === "loginPhone" || e.target.type === "tel")) {
-      e.target.value = e.target.value.replace(/\D/g, "").slice(-10);
+    #placeOrderBtn, button[onclick*="placeOrder"], button[onclick*="submitOrder"] {
+      position: relative !important;
+      z-index: 9999 !important;
+      margin-bottom: 20px !important;
     }
-  });
-</script>
+  </style>
+  <script>
+    document.addEventListener("input", function (e) {
+      if (e.target && (e.target.id === "custPhone" || e.target.id === "loginPhone" || e.target.type === "tel")) {
+        e.target.value = e.target.value.replace(/\D/g, "").slice(-10);
+      }
+    });
+  </script>
 </body>
 </html>
