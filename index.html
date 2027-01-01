@@ -250,22 +250,22 @@
       flex-shrink: 0;
     }
     .search-dropdown {
-  display: none;
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  width: 65% !important;
-  max-width: 720px !important;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
-  max-height: 460px;
-  overflow-y: auto;
-  overflow-x: hidden !important;
-  z-index: 20 !important;
-  box-sizing: border-box !important;
-}
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      width: 65% !important;
+      max-width: 720px !important;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
+      max-height: 460px;
+      overflow-y: auto;
+      overflow-x: hidden !important;
+      z-index: 20 !important;
+      box-sizing: border-box !important;
+    }
     .search-dropdown.open { display: block; }
     .dd-item {
       display: flex;
@@ -522,7 +522,7 @@
     }
     .slider-dots button.active { width: 22px; border-radius: 999px; background: #0f766e; }
 
-    /* Right-side Cart Panel (explicit z-index: 50 so dropdown never overlaps it) */
+    /* Right-side Cart Panel */
     .hero-cart-panel {
       position: relative;
       z-index: 50;
@@ -1326,7 +1326,7 @@
             </label>
           </div>
 
-          <div class="loyalty-banner" id="loyaltyBanner">⭐ You will earn +0 Loyalty Point(s) on this order!</div>
+          <div class="loyalty-banner" id="loyaltyBanner">⭐ You will earn +0 Loyalty Point(s) after delivery!</div>
 
           <div class="form-field"><label>Customer Name *</label><input type="text" id="custName" placeholder="Full Name" /></div>
           <div class="form-field">
@@ -1517,7 +1517,7 @@
         <button type="button" onclick="closeModal('pointsModal')" style="border:none;background:none;font-size:20px;">×</button>
       </div>
       <p style="font-size:14px;margin-bottom:10px;">Current Balance: <strong style="color:var(--emerald);font-size:20px;"><span id="modalPointsVal">0</span> Points</strong></p>
-      <p style="font-size:13px;color:var(--muted);">Earn <strong>1 Loyalty Point per ₹300 spent</strong> and redeem up to <strong>50 Loyalty Points</strong> per order at Trilax Healthcare.</p>
+      <p style="font-size:13px;color:var(--muted);">Earn <strong>1 Loyalty Point per ₹300 spent</strong> (credited after delivery) and redeem up to <strong>50 Loyalty Points</strong> per order at Trilax Healthcare.</p>
     </div>
   </div>
 
@@ -1633,7 +1633,78 @@
         return { ...item, type, packSize: pack, selectedPackSize: pack };
       });
     let orderHistory = JSON.parse(localStorage.getItem("trilax_orders") || "[]");
-    let loyaltyPoints = parseInt(localStorage.getItem("trilax_points") || "0", 10) || 0;
+
+    function isOrderDelivered(order) {
+      if (!order || typeof order !== "object") return false;
+      const status = String(order.status || order.orderStatus || order.deliveryStatus || "").trim().toLowerCase();
+      return status === "delivered";
+    }
+
+    function getOrderPointsEarned(order) {
+      if (!order || typeof order !== "object") return 0;
+      const val = order.pointsEarned ?? order.pendingPoints ?? order.earnedPoints ?? 0;
+      const num = parseInt(val, 10);
+      return Number.isFinite(num) && num > 0 ? num : 0;
+    }
+
+    function getOrderPointsRedeemed(order) {
+      if (!order || typeof order !== "object") return 0;
+      const val = order.redeemedPoints ?? order.pointsRedeemed ?? 0;
+      const num = parseInt(val, 10);
+      return Number.isFinite(num) && num > 0 ? num : 0;
+    }
+
+    function computeUsableLoyaltyPoints(phone = "") {
+      const normalized = normalizePhone10(phone) || normalizePhone10(getLoggedInCustomer()?.phone) || normalizePhone10(document.getElementById("custPhone")?.value);
+      const seenOrderIds = new Set();
+      const allOrders = [];
+
+      const pushUniqueOrders = (list) => {
+        if (!Array.isArray(list)) return;
+        list.forEach(o => {
+          if (!o || typeof o !== "object") return;
+          if (normalized && normalizePhone10(o.phone) && normalizePhone10(o.phone) !== normalized) return;
+          const key = o.orderId || `${o.timestamp || ""}_${o.phone || ""}_${o.payableTotal ?? o.total ?? ""}`;
+          if (seenOrderIds.has(key)) return;
+          seenOrderIds.add(key);
+          allOrders.push(o);
+        });
+      };
+
+      const customers = loadCustomers();
+      if (normalized && customers[normalized] && Array.isArray(customers[normalized].orders)) {
+        pushUniqueOrders(customers[normalized].orders);
+      } else if (!normalized) {
+        Object.values(customers).forEach(c => pushUniqueOrders(c && c.orders));
+      }
+
+      pushUniqueOrders(orderHistory);
+      try {
+        const storedOrders = JSON.parse(localStorage.getItem("trilax_orders") || "[]");
+        pushUniqueOrders(storedOrders);
+      } catch (_) {}
+
+      let deliveredEarned = 0;
+      let redeemedTotal = 0;
+
+      allOrders.forEach(o => {
+        redeemedTotal += getOrderPointsRedeemed(o);
+        if (isOrderDelivered(o)) {
+          deliveredEarned += getOrderPointsEarned(o);
+        }
+      });
+
+      const manualAdjustment = parseInt(localStorage.getItem("trilax_points_adjustment") || "0", 10) || 0;
+      return Math.max(0, deliveredEarned - redeemedTotal + manualAdjustment);
+    }
+
+    function refreshLoyaltyPointsBalance(phone = "") {
+      loyaltyPoints = computeUsableLoyaltyPoints(phone);
+      localStorage.setItem("trilax_points", String(loyaltyPoints));
+      return loyaltyPoints;
+    }
+
+    let loyaltyPoints = computeUsableLoyaltyPoints();
     let lastReceiptData = null;
     let lastAptData = null;
     let receiptAutoCloseTimer = null;
@@ -1893,7 +1964,9 @@
       sessionStorage.setItem(SESSION_PHONE_KEY, phone);
       localStorage.setItem(SESSION_PHONE_KEY, phone);
       purgeExpiredCustomerBills();
+      refreshLoyaltyPointsBalance(phone);
       updateCustomerHeaderUI();
+      updateCartBadge();
       renderHomeCartCard();
       renderCart();
       closeModal("customerAuthModal");
@@ -1903,7 +1976,9 @@
     function logoutCustomer() {
       sessionStorage.removeItem(SESSION_PHONE_KEY);
       localStorage.removeItem(SESSION_PHONE_KEY);
+      refreshLoyaltyPointsBalance();
       updateCustomerHeaderUI();
+      updateCartBadge();
       renderHomeCartCard();
       renderCart();
     }
@@ -1939,10 +2014,14 @@
             const totalVal = Number(o.total ?? o.totalAmount ?? o.grandTotal ?? o.payable ?? o.payableTotal ?? 0);
             const dateLabel = o.timestamp ? new Date(o.timestamp).toLocaleString() : "Recent";
             const canReorder = Array.isArray(o.cartSnapshot) && o.cartSnapshot.length > 0;
+            const pts = getOrderPointsEarned(o);
+            const ptsLabel = pts > 0
+              ? (isOrderDelivered(o) ? ` • +${pts} pts credited` : ` • +${pts} pts pending delivery`)
+              : "";
             return `
               <div class="history-order-card">
                 <div class="history-order-top">
-                  <div><strong>Order #${escapeAttr(o.orderId || "")}</strong><div style="font-size:11.5px;color:var(--muted);">${escapeAttr(dateLabel)} • ${escapeAttr(o.deliverySlot || "")}</div></div>
+                  <div><strong>Order #${escapeAttr(o.orderId || "")}</strong><div style="font-size:11.5px;color:var(--muted);">${escapeAttr(dateLabel)} • ${escapeAttr(o.deliverySlot || "")} • ${escapeAttr(o.status || "Pending")}${escapeAttr(ptsLabel)}</div></div>
                   <strong style="color:var(--emerald);font-size:14px;">₹${totalVal.toFixed(2)}</strong>
                 </div>
                 <div style="font-size:12.5px;color:#334155;">${escapeAttr(o.items || "")}</div>
@@ -2226,14 +2305,15 @@
     }
 
     function isFirstOnlineOrder(phone) {
-  const digits = normalizePhone10(phone);
-  if (!digits) return true;
-  return !hasCompletedOrderForPhone(digits);
-}
+      const digits = normalizePhone10(phone);
+      if (!digits) return true;
+      return !hasCompletedOrdersForPhone(digits);
+    }
 
     function handleCheckoutPhoneChange() {
       const phoneInput = document.getElementById("custPhone");
       const phoneVal = phoneInput ? phoneInput.value : "";
+      refreshLoyaltyPointsBalance(phoneVal);
       syncPromoOfferText(phoneVal);
       renderCart();
       renderHomeCartCard();
@@ -2575,6 +2655,8 @@
         if (areaEl && !areaEl.value.trim()) areaEl.value = cust.area || "";
         if (addrEl && !addrEl.value.trim()) addrEl.value = cust.address || "";
       }
+      refreshLoyaltyPointsBalance(document.getElementById("custPhone")?.value || "");
+      updateCartBadge();
       renderCart();
       openModal("checkoutModal");
     }
@@ -2647,7 +2729,8 @@
       const subtotalBeforeLoyalty = +(afterDisc + deliveryFee).toFixed(2);
       const cb = document.getElementById("redeemLoyaltyCheckbox");
       const redeemEnabled = typeof wantsRedeem === "boolean" ? wantsRedeem : Boolean(cb && cb.checked);
-      const redeemablePoints = Math.min(Math.max(0, Math.floor(Number(loyaltyPoints) || 0)), MAX_LOYALTY_REDEEM_POINTS, Math.floor(subtotalBeforeLoyalty / LOYALTY_POINT_VALUE));
+      const usablePoints = computeUsableLoyaltyPoints(phone);
+      const redeemablePoints = Math.min(Math.max(0, Math.floor(usablePoints)), MAX_LOYALTY_REDEEM_POINTS, Math.floor(subtotalBeforeLoyalty / LOYALTY_POINT_VALUE));
       const redeemedPoints = redeemEnabled ? redeemablePoints : 0;
       const loyaltyDiscount = +(redeemedPoints * LOYALTY_POINT_VALUE).toFixed(2);
       const payable = +Math.max(0, subtotalBeforeLoyalty - loyaltyDiscount).toFixed(2);
@@ -2708,7 +2791,7 @@
         } else redeemRow.style.display = "none";
       }
       document.getElementById("sumTotal").textContent = `₹${t.payable.toFixed(2)}`;
-      document.getElementById("loyaltyBanner").textContent = `⭐ You will earn +${t.earnedPoints} Loyalty Point(s) on this order!`;
+      document.getElementById("loyaltyBanner").textContent = `⭐ You will earn +${t.earnedPoints} Loyalty Point(s) after delivery!`;
     }
 
     async function submitCheckoutOrder(e) {
@@ -2757,11 +2840,14 @@
 
         const orderRecord = {
           orderId, orderTimestamp: now, timestamp: new Date(now).toISOString(),
+          status: "Pending",
           customerName: name, phone, area, address, deliverySlot: slot, paymentMode: payMode,
           items: formattedItems, mrpTotal: +rawItemsSum.toFixed(2), categoryDiscount: catDisc,
           extraDiscount: extra1, deliveryFee, redeemedPoints, loyaltyDiscount,
           payableTotal: finalTotal, total: finalTotal, totalAmount: finalTotal, amount: finalTotal,
-          grandTotal: finalTotal, payable: finalTotal, payableAmount: finalTotal, earnedPoints, cartSnapshot: snapshotCart
+          grandTotal: finalTotal, payable: finalTotal, payableAmount: finalTotal,
+          earnedPoints, pointsEarned: earnedPoints, pendingPoints: earnedPoints,
+          cartSnapshot: snapshotCart
         };
 
         cart = [];
@@ -2780,8 +2866,11 @@
         recordCompletedPhoneOrder(phone);
         syncPromoOfferText(phone);
 
-        loyaltyPoints = Math.max(0, loyaltyPoints - redeemedPoints) + earnedPoints;
-        localStorage.setItem("trilax_points", String(loyaltyPoints));
+        if (redeemedPoints > 0) {
+          const prevAdj = parseInt(localStorage.getItem("trilax_points_adjustment") || "0", 10) || 0;
+          localStorage.setItem("trilax_points_adjustment", String(prevAdj - redeemedPoints));
+        }
+        refreshLoyaltyPointsBalance(phone);
         syncAllCartViews();
         lastReceiptData = orderRecord;
 
@@ -2792,10 +2881,10 @@
         } catch (_) {}
 
         document.getElementById("confirmHeading").textContent = "🎉 Order Confirmed";
-        document.getElementById("confirmBanner").textContent = `🎉 Thank You, ${name}! Your Order #${orderId} is Successfully Placed! Earned +${earnedPoints} Loyalty Point${earnedPoints === 1 ? "" : "s"}.`;
+        document.getElementById("confirmBanner").textContent = `🎉 Thank You, ${name}! Your Order #${orderId} is Successfully Placed! You will earn +${earnedPoints} Loyalty Point${earnedPoints === 1 ? "" : "s"} after delivery!`;
         document.getElementById("receiptMeta").innerHTML = `Order ID: #${orderId}<br />Date: ${new Date(now).toLocaleString()}<br />Customer: ${name} (${phone})<br />Slot: ${slot}<br />Payment: ${payMode}`;
         document.getElementById("receiptRows").innerHTML = snapshotCart.map(i => `<tr><td>${i.name}</td><td class="right">${i.qty}</td><td class="right">${(getNetPrice(i) * i.qty).toFixed(2)}</td></tr>`).join("");
-        document.getElementById("receiptTotals").innerHTML = `<div>Item Total (MRP): <span style="float:right;">₹${rawItemsSum.toFixed(2)}</span></div><div>Medicine Discount: <span style="float:right;">-₹${catDisc.toFixed(2)}</span></div>${extra1 > 0 ? `<div>1st Online Order Extra 1% Discount: <span style="float:right;">-₹${extra1.toFixed(2)}</span></div>` : ""}${redeemedPoints > 0 ? `<div>Loyalty Redeemed (${redeemedPoints} pts): <span style="float:right;">-₹${loyaltyDiscount.toFixed(2)}</span></div>` : ""}<div>Delivery: <span style="float:right;">${deliveryFee === 0 ? "FREE" : "₹" + deliveryFee.toFixed(2)}</span></div><div><strong>To be paid: <span style="float:right;">₹${finalTotal.toFixed(2)}</span></strong></div><div>Loyalty Points Earned: <span style="float:right;">+${earnedPoints} pts</span></div>`;
+        document.getElementById("receiptTotals").innerHTML = `<div>Item Total (MRP): <span style="float:right;">₹${rawItemsSum.toFixed(2)}</span></div><div>Medicine Discount: <span style="float:right;">-₹${catDisc.toFixed(2)}</span></div>${extra1 > 0 ? `<div>1st Online Order Extra 1% Discount: <span style="float:right;">-₹${extra1.toFixed(2)}</span></div>` : ""}${redeemedPoints > 0 ? `<div>Loyalty Redeemed (${redeemedPoints} pts): <span style="float:right;">-₹${loyaltyDiscount.toFixed(2)}</span></div>` : ""}<div>Delivery: <span style="float:right;">${deliveryFee === 0 ? "FREE" : "₹" + deliveryFee.toFixed(2)}</span></div><div><strong>To be paid: <span style="float:right;">₹${finalTotal.toFixed(2)}</span></strong></div><div>Loyalty Points (After Delivery): <span style="float:right;">+${earnedPoints} pts</span></div>`;
         openModal("receiptModal");
         clearTimeout(receiptAutoCloseTimer);
         receiptAutoCloseTimer = setTimeout(() => closeModal("receiptModal"), 5000);
@@ -2863,7 +2952,9 @@
       if (!orderHistory.length) { el.innerHTML = `<p style="font-size:13px;color:var(--muted);">No past orders yet. Place your first order to unlock 1-Click Reorder!</p>`; return; }
       el.innerHTML = orderHistory.map((o, idx) => {
         const displayTotal = Number(o.total ?? o.totalAmount ?? o.grandTotal ?? o.payable ?? o.payableTotal ?? 0);
-        return `<div class="checkout-panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><strong>#${o.orderId}</strong><span style="font-size:12px;color:var(--emerald);font-weight:700;">₹${displayTotal.toFixed(2)}</span></div><p style="font-size:12px;color:var(--muted);margin-bottom:8px;">${o.items}</p><button type="button" class="btn-outline" onclick="reorderItems(${idx})">🔄 1-Click Reorder</button></div>`;
+        const pts = getOrderPointsEarned(o);
+        const ptsText = pts > 0 ? (isOrderDelivered(o) ? ` • +${pts} pts earned` : ` • +${pts} pts after delivery`) : "";
+        return `<div class="checkout-panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><strong>#${o.orderId}</strong><span style="font-size:12px;color:var(--emerald);font-weight:700;">₹${displayTotal.toFixed(2)}</span></div><p style="font-size:12px;color:var(--muted);margin-bottom:8px;">${o.items} (${escapeAttr(o.status || "Pending")}${escapeAttr(ptsText)})</p><button type="button" class="btn-outline" onclick="reorderItems(${idx})">🔄 1-Click Reorder</button></div>`;
       }).join("");
     }
 
@@ -2876,7 +2967,7 @@
         const resolvedType = resolveItemType(item);
         const existing = cart.find(c => String(c.id) === String(item.id) && extractDbPacking(c) === pack);
         if (existing) { existing.qty += item.qty; existing.type = resolvedType; }
-        else cart.push({ ...item, type: resolvedType, packSize: pack, selectedPackSize: pack });
+        else cart.push({ ...item, qty, type: resolvedType, packSize: pack, selectedPackSize: pack });
       });
       saveCart();
       syncAllCartViews();
@@ -2995,7 +3086,8 @@
           ? "⚡ <strong>Discounts:</strong> 15% OFF on Medicines, plus an extra 1% OFF on your 1st online order!"
           : "⚡ <strong>Discounts:</strong> Flat 15% OFF on Medicines!";
       } else if (/(point|loyalty|reward|ପଏଣ୍ଟ)/i.test(ql)) {
-        replyHtml = `⭐ <strong>Loyalty Points:</strong> Earn 1 point per ₹300 spent and redeem up to 50 points per order. Your current balance: <strong>${loyaltyPoints} points</strong>.`;
+        const bal = refreshLoyaltyPointsBalance(getLoggedInCustomer()?.phone || "");
+        replyHtml = `⭐ <strong>Loyalty Points:</strong> Earn 1 point per ₹300 spent (credited after delivery) and redeem up to 50 points per order. Your usable balance: <strong>${bal} points</strong>.`;
       } else if (/(dr|das|doctor|ent|clinic|ଡାକ୍ତର|ସମୟ)/i.test(ql)) {
         replyHtml = "🩺 <strong>Dr. Soumya Ranjan Das (ENT Specialist, Prof &amp; HOD, IMS &amp; SUM Hospital)</strong><br/>Everyday: 7:30–8:30 PM | Sunday: 8:30–11:30 AM.<br/>Free Sunday BP &amp; Sugar Checkup at store!";
       } else if (/(store|timing|open|close|time|location|address|where|phone|call|whatsapp|ଖୋଲା|ଠିକଣା|नंबर|दुकान)/i.test(ql)) {
@@ -3032,6 +3124,7 @@
     function installAppPrompt() { alert("To install Trilax Healthcare App: tap your browser menu (⋮ or Share) and choose 'Add to Home Screen'."); }
 
     function openModal(id) {
+      if (id === "pointsModal") { refreshLoyaltyPointsBalance(); updateCartBadge(); }
       if (id === "trackModal") renderOrderHistory();
       if (id === "refillModal") renderReminders();
       if (id === "appointmentModal") { document.getElementById("aptFormWrap").style.display = "block"; document.getElementById("aptSlipWrap").style.display = "none"; }
@@ -3041,6 +3134,7 @@
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     purgeExpiredCustomerBills();
+    refreshLoyaltyPointsBalance();
     updateCustomerHeaderUI();
     checkAvailableMedicineRequests();
     updateStoreStatus();
@@ -3056,7 +3150,6 @@
     loadLiveMedicines();
   </script>
   <style>
-  /* ମୋବାଇଲ୍‌ରେ Place Order ବଟନ୍ ତଳେ ଯେପରି Footer Bar ନ ଘୋଡ଼ାଏ */
   #checkoutModal, .modal-content, .checkout-body {
     padding-bottom: 95px !important;
   }
@@ -3076,7 +3169,6 @@
       const dropdown = document.querySelector(".search-dropdown");
       if (!dropdown) return;
 
-      // 1. ଯଦି ଗ୍ରାହକ Add କିମ୍ବା + ବଟନ୍ ଦବାନ୍ତି, ତେବେ ୨ ସେକେଣ୍ଡ ଭିତରେ ଡ୍ରପ୍-ଡାଉନ୍ ବନ୍ଦ ହୋଇ ସର୍ଚ୍ଚ ବକ୍ସ ଖାଲି ହେବ
       const clickedBtn = e.target.closest("button");
       if (clickedBtn && dropdown.contains(clickedBtn)) {
         const txt = (clickedBtn.textContent || "").trim();
@@ -3088,11 +3180,10 @@
               searchInput.value = "";
               searchInput.focus();
             }
-          }, 1500); // ୧.୫ ସେକେଣ୍ଡରେ ବନ୍ଦ ହୋଇ ପୁଣି ସର୍ଚ୍ଚ ବକ୍ସକୁ ଆସିବ
+          }, 1500);
         }
       }
 
-      // 2. ସର୍ଚ୍ଚ ବକ୍ସ ବାହାରେ କ୍ଲିକ୍ କଲେ ତୁରନ୍ତ ବନ୍ଦ ହେବ
       if ((!searchInput || !searchInput.contains(e.target)) && !dropdown.contains(e.target)) {
         dropdown.style.display = "none";
       }
@@ -3102,7 +3193,6 @@
   <script>
   document.addEventListener("input", function (e) {
     if (e.target && (e.target.id === "custPhone" || e.target.id === "loginPhone" || e.target.type === "tel")) {
-      // ନମ୍ବରରୁ Space ଏବଂ ଅତିରିକ୍ତ ଅକ୍ଷର ହଟାଇ କେବଳ 10 ଅଙ୍କ ରଖିବ
       e.target.value = e.target.value.replace(/\D/g, "").slice(-10);
     }
   });
