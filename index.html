@@ -1845,9 +1845,9 @@
     try { delete window[cbName]; } catch (_) {}
     if (script.parentNode) script.parentNode.removeChild(script);
     const list = payload && Array.isArray(payload.products) ? payload.products : [];
-    if (list.length > 0 && typeof medicines !== "undefined") {
-      medicines.length = 0;
-      list.forEach(item => medicines.push(item));
+    if (list.length > 0 && typeof FALLBACK_MEDICINES !== "undefined") {
+      FALLBACK_MEDICINES.length = 0;
+      list.forEach(item => FALLBACK_MEDICINES.push(item));
       if (b) { b.textContent = "LIVE STOCK (" + list.length + ")"; b.className = "sync-status ok"; }
       renderMedicines();
     } else if (b) {
