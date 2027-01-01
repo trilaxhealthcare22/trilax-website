@@ -1614,7 +1614,7 @@ function handleMedicineSearch() {
     dd.style.display = "block";
     dd.classList.add("open");
   }
-}}
+}
     function showCatalogSection(cat) {
       currentCategory = cat || "All"; categoryFilterActive = currentCategory !== "All"; catalogVisible = true;
       const sec = document.getElementById("medicines"); sec.classList.add("visible"); renderMedicines(); sec.scrollIntoView({ behavior: "smooth" });
