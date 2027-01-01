@@ -1578,7 +1578,7 @@
     setInterval(() => goToSlide(slideIndex + 1), 5000);
 
     function scheduleMedicineSearch() { clearTimeout(searchDebounceTimer); searchDebounceTimer = setTimeout(handleMedicineSearch, 150); }
-    var dropdownAutoCloseTimer = null;
+    
     function scheduleSearchAutoClose() {
   clearTimeout(dropdownAutoCloseTimer);
   dropdownAutoCloseTimer = setTimeout(() => {
