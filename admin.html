@@ -3,608 +3,2275 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TRILAX HEALTHCARE — Your Family Medical Shop | Cuttack</title>
+  <title>TRILAX HEALTH CARE — Admin Dashboard</title>
   <style>
     :root {
-      --bg: #f4f8f7;
-      --surface: #ffffff;
-      --ink: #0f241f;
-      --muted: #566b64;
-      --brand: #0d7a5f;
-      --brand-dark: #095c47;
-      --line: #d6e4df;
-      --ok-bg: #dcfce7;
-      --ok-ink: #166534;
-      --warn-bg: #fef3c7;
-      --warn-ink: #92400e;
+      --teal: #1E4D4B;
+      --teal-dark: #163A38;
+      --bg: #F4F6F8;
+      --card: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --line: #E2E8F0;
+      --mint: #0F766E;
+      --coral: #1E40AF;
+      --blue: #0369A1;
+      --red: #991B1B;
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
     }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--surface);
-      border-bottom: 1px solid var(--line);
-    }
-    .topbar, .subbar {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 10px 16px;
+
+    .topbar {
+      background: #1E3A3A;
+      color: #FFFFFF;
+      padding: 14px 20px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .subbar {
-      border-top: 1px solid var(--line);
-      font-size: 0.9rem;
-      justify-content: flex-start;
-      gap: 14px;
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { height: 44px; width: auto; background: #fff; border-radius: 8px; padding: 3px; }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: #CBD5E1; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      border-radius: 999px; padding: 7px 13px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-    .brand { display: flex; flex-direction: column; line-height: 1.15; }
-    .brand strong { color: var(--brand); font-size: 1.15rem; }
-    .brand span { color: var(--muted); font-size: 0.82rem; }
-    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, .link-btn {
+    .btn-light {
+      background: #FFFFFF;
+      color: #334155;
+      border: 1px solid #CBD5E1;
+    }
+    .btn-light:hover { background: #F8FAFC; }
+    .btn-mint-soft {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+    .btn-sky-soft {
+      background: #EFF6FF;
+      color: #1E40AF;
+      border: 1px solid #BFDBFE;
+    }
+    .btn-coral {
+      background: #EFF6FF;
+      color: #1E40AF;
+      border: 1px solid #BFDBFE;
+    }
+    .btn-teal {
+      background: #F1F5F9;
+      color: #1E3A3A;
+      border: 1px solid #CBD5E1;
+    }
+    .btn-mint {
+      background: #DCFCE7;
+      color: #166534;
+      border: 1px solid #BBF7D0;
+    }
+    .btn-blue {
+      background: #E0F2FE;
+      color: #075985;
+      border: 1px solid #BAE6FD;
+    }
+    .btn-red {
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+    }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 18px; }
+
+    .view-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .tab-btn {
       border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--ink);
-      padding: 8px 13px;
-      border-radius: 8px;
-      font-weight: 600;
+      background: #FFFFFF;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
-      text-decoration: none;
-      font-size: 0.9rem;
     }
-    button.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
-    button.primary:hover { background: var(--brand-dark); }
-    .pill {
-      display: inline-flex;
+    .tab-btn.active {
+      background: #1E3A3A;
+      color: #FFFFFF;
+      border-color: #1E3A3A;
+    }
+
+    @keyframes pulseSoftRose {
+      0%, 100% {
+        background-color: #FEE2E2;
+        color: #991B1B;
+        border-color: #FCA5A5;
+      }
+      50% {
+        background-color: #FECACA;
+        color: #7F1D1D;
+        border-color: #F87171;
+      }
+    }
+
+    .blink-red {
+      animation: pulseSoftRose 2.2s ease-in-out infinite;
+    }
+
+    .tab-btn.req-solid-red,
+    .top-alert-badge.req-solid-red {
+      background-color: #FEF2F2;
+      color: #991B1B;
+      border-color: #FECACA;
+      box-shadow: none;
+    }
+
+    .top-alert-badge {
+      display: none;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 7px 13px;
       border-radius: 999px;
-      background: #eaf5f1;
-      color: var(--brand-dark);
-      font-weight: 600;
-      font-size: 0.84rem;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #FECACA;
     }
-    main { max-width: 1160px; margin: 20px auto 84px; padding: 0 16px; display: grid; gap: 16px; }
-    .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
-    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--surface);
+    .top-alert-badge.active {
+      display: inline-flex;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    .hero h1 { margin: 6px 0; font-size: 1.65rem; color: var(--brand-dark); }
-    .categories {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 22px; font-weight: 800; margin-top: 6px; color: #1E3A3A; }
+    .stat-val.mint { color: #0F766E; }
+    .stat-val.coral { color: #9A3412; }
+
+    /* Delivery Boy Collection Summary Box */
+    .rider-report-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid #3B6E6C;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .rider-report-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      margin-top: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
-    .cat-btn {
-      text-align: center;
-      padding: 12px 8px;
-      border-radius: 10px;
+    .rider-report-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: #1E3A3A;
+    }
+    .rider-totals {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .rider-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
       border: 1px solid var(--line);
-      background: #fafdfb;
-      font-weight: 600;
+      background: #F8FAFC;
     }
-    .cat-btn.active { border-color: var(--brand); background: #e8f5f0; color: var(--brand-dark); }
-    .products {
+    .rider-pill.cash { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .rider-pill.upi { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; }
+    .rider-breakdown-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
     }
-    .prod {
+    .rider-chip {
       border: 1px solid var(--line);
       border-radius: 10px;
-      padding: 12px;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      font-size: 12.5px;
+    }
+    .rider-chip strong { color: var(--ink); font-size: 13.5px; }
+    .rider-chip .handover { color: #065F46; font-weight: 700; margin-top: 4px; }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .filter-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .toolbar input, .toolbar select {
+      padding: 8px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .toolbar input[type="search"] { min-width: 240px; }
+    .sync-meta { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow-x: auto;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #EDF2F7;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #F8FAFC;
+      color: #1E3A3A;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+    .meds-cell { white-space: pre-line; max-width: 300px; font-size: 12.5px; }
+    .status-select {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      font-size: 12px;
+      font-weight: 600;
+      background: #fff;
+      color: var(--ink);
+    }
+    .paid-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .paid-badge.paid { background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0; }
+    .paid-badge.unpaid { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+    .actions-col { display: flex; flex-direction: column; gap: 5px; min-width: 132px; }
+
+    .req-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .req-badge.pending {
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+    }
+    .req-badge.available {
+      background: #DCFCE7;
+      color: #166534;
+      border: 1px solid #BBF7D0;
+    }
+    tr.req-row-pending {
+      background: #FFFBFB;
+    }
+    tr.req-row-available {
+      background: #F4FDF6;
+    }
+
+    /* Delivery Boy & Collection Cell */
+    .rider-cell {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      min-width: 196px;
     }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    .modal-backdrop {
+    .rider-input, .collection-select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .collection-select.cash { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; font-weight: 700; }
+    .collection-select.upi { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; font-weight: 700; }
+    .collection-select.pending { background: #FEF2F2; border-color: #FECACA; color: #991B1B; font-weight: 700; }
+
+    /* Clinic Appointments & Medicine Requests Panel */
+    .clinic-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .clinic-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .clinic-header h2 { margin: 0; font-size: 17px; color: #1E3A3A; }
+    .clinic-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+    .clinic-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+    }
+    .clinic-form input, .clinic-form select {
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 12.5px;
+      background: #fff;
+    }
+
+    /* Grand Ribbon Cutting & Balloon Inauguration Overlay */
+    .ribbon-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 36, 31, 0.5);
+      z-index: 9999;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: min(860px, 100%);
-      max-height: 88vh;
-      overflow: auto;
-      background: var(--surface);
-      border-radius: 14px;
-      border: 1px solid var(--line);
       padding: 20px;
+      background: radial-gradient(circle at top, rgba(30, 77, 75, 0.92), rgba(15, 23, 42, 0.96));
+      overflow: hidden;
+      transition: opacity 0.45s ease;
     }
-    .modal-head {
+    .ribbon-overlay.active {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
     }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .tab.active { background: var(--brand); color: #fff; border-color: var(--brand); }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; font-size: 0.92rem; }
-    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; display: inline-block; }
-    .badge.delivered { background: var(--ok-bg); color: var(--ok-ink); }
-    .badge.pending { background: var(--warn-bg); color: var(--warn-ink); }
-    .points-hero { font-size: 2.2rem; font-weight: 800; color: var(--brand); margin: 4px 0; }
-    input { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .hidden { display: none; }
-    .call-bar {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: #0f241f;
-      color: #fff;
-      padding: 10px 16px;
+    .ribbon-overlay.cutting {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .balloon-layer, .confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .floating-balloon {
+      position: absolute;
+      bottom: -110px;
+      font-size: 40px;
+      animation: floatBalloon var(--dur, 7s) ease-in infinite;
+      animation-delay: var(--delay, 0s);
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+    }
+    @keyframes floatBalloon {
+      0% { transform: translateY(0) translateX(0) rotate(-4deg); opacity: 0; }
+      12% { opacity: 0.95; }
+      50% { transform: translateY(-55vh) translateX(18px) rotate(5deg); }
+      100% { transform: translateY(-120vh) translateX(-14px) rotate(-3deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 16px;
+      border-radius: 2px;
+      opacity: 0.9;
+      animation: fallConfetti var(--cdur, 3.8s) linear infinite;
+      animation-delay: var(--cdelay, 0s);
+    }
+    @keyframes fallConfetti {
+      0% { transform: translateY(-20px) rotate(0deg); }
+      100% { transform: translateY(108vh) rotate(720deg); }
+    }
+    .ribbon-card {
+      position: relative;
+      z-index: 2;
+      max-width: 580px;
+      width: 100%;
+      background: #FFFFFF;
+      color: var(--ink);
+      border-radius: 22px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border: 3px solid #F59E0B;
+    }
+    .ribbon-tag {
+      display: inline-block;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FDE68A;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .ribbon-card h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #1E3A3A;
+    }
+    .ribbon-card p {
+      margin: 0 0 22px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .ribbon-banner {
+      position: relative;
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
       justify-content: center;
-      z-index: 30;
+      margin: 0 auto 22px;
+      height: 54px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #B91C1C, #DC2626, #B91C1C);
+      color: #FEF08A;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.03em;
+      box-shadow: 0 8px 20px rgba(185, 28, 28, 0.35);
+      overflow: hidden;
+    }
+    .ribbon-cut-btn {
+      border: none;
+      background: linear-gradient(135deg, #1E4D4B, #0F766E);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 14px 26px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.35);
+      transition: transform 0.15s ease;
+    }
+    .ribbon-cut-btn:hover { transform: scale(1.03); }
+    .ribbon-demo-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #64748B;
+    }
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 540px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .toolbar input[type="search"] { min-width: 100%; }
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #FFFFFF; color: #000000; }
+      .topbar, .view-tabs, .stats-grid, .rider-report-card, .toolbar, #clinicSection, #requestsSection, #ribbonOverlay {
+        display: none !important;
+      }
+      .wrap { max-width: 100%; padding: 0; }
+      .table-wrap { border: none; box-shadow: none; overflow: visible; }
+      table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+      th, td { border: 1px solid #333; padding: 6px 8px; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="topbar">
-      <div class="brand">
-        <strong>TRILAX HEALTHCARE</strong>
-        <span>Your family medical shop • Rajendra Nagar, Cuttack</span>
-      </div>
-      <div class="nav-actions">
-        <button id="langToggleBtn" type="button">ଓଡ଼ିଆ / English</button>
-        <button id="loginOpenBtn" type="button">Login</button>
-        <button id="billsOpenBtn" type="button">My Bills &amp; History</button>
-        <button id="cartOpenBtn" class="primary" type="button">Cart (<span id="cartCount">0</span>)</button>
+  <div class="ribbon-overlay" id="ribbonOverlay" role="dialog" aria-modal="true" aria-labelledby="ribbonTitle">
+    <div class="balloon-layer" id="balloonLayer"></div>
+    <div class="confetti-layer" id="confettiLayer"></div>
+    <div class="ribbon-card">
+      <div class="ribbon-tag">🎊 NEW YEAR 2027 GRAND INAUGURATION • JAN 1, 8:00 AM IST</div>
+      <h2 id="ribbonTitle">TRILAX HEALTHCARE Admin Portal Inauguration</h2>
+      <p>Rajendra Nagar, Madhupatna, Cuttack • Welcoming New Year 2027 operations with live orders, ENT clinic scheduling, and instant alerts.</p>
+      <div class="ribbon-banner">🎀 GRAND LAUNCHING RIBBON • TRILAX HEALTH CARE 2027 🎀</div>
+      <button type="button" class="ribbon-cut-btn" id="cutRibbonBtn">✂️ Tap to Cut Ribbon &amp; Start New Year 2027 Operations!</button>
+      <div class="ribbon-demo-note" id="ribbonDemoNote"></div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="TRILAX HEALTH CARE" onerror="this.style.display='none'" />
+      <div>
+        <h1>TRILAX HEALTH CARE — Admin</h1>
+        <p>Rajendra Nagar, Madhupatna, Cuttack • 7381987345</p>
       </div>
     </div>
-    <div class="subbar">
-      <span class="pill">Rajendra Nagar, Cuttack</span>
-      <span class="pill">OPEN NOW</span>
-      <button id="pointsOpenBtn" type="button">★ My Points (<span id="headerPoints">0</span>)</button>
-      <a class="link-btn" href="#clinic">CONSULT DOCTOR</a>
-      <a class="link-btn" href="#refill">MONTHLY REFILL</a>
-      <button id="trackOpenBtn" type="button">TRACK ORDER</button>
+    <div class="top-actions">
+      <button type="button" class="top-alert-badge blink-red" id="topMedicineAlertBadge" title="Click to review pending medicine requests">
+        💊 Pending Medicine Request Alert (<span id="topPendingCount">0</span>)
+      </button>
+      <button type="button" class="btn btn-mint-soft" id="desktopAlertsBtn">🔔 Enable Windows Desktop Alerts</button>
+      <button type="button" class="btn btn-mint-soft" id="testDesktopAlertBtn">🔔 Test Popup</button>
+      <button type="button" class="btn btn-mint-soft" id="soundToggleBtn">🔔 New Order Sound Alert: ON</button>
+      <button type="button" class="btn btn-sky-soft" id="testRibbonBtn">✂️ Test Ribbon Demo</button>
+      <button type="button" class="btn btn-sky-soft" id="shareLaunchBtn">📣 Copy / Share New Year Launch Message</button>
+      <button type="button" class="btn btn-light" id="exportCsvBtn">📊 Export Daily Report (Excel)</button>
+      <button type="button" class="btn btn-light" id="refreshBtn">↻ Refresh</button>
     </div>
   </header>
 
-  <main>
-    <div class="grid-2">
-      <section id="clinic" class="card hero">
-        <span class="pill">IN-CLINIC ENT SPECIALIST</span>
-        <h1>Dr. Soumya Ranjan Das</h1>
-        <p class="muted">ENT Specialist | Prof &amp; HOD, IMS &amp; SUM Hospital</p>
-        <p class="muted">Everyday: 7:30–8:30 PM | Sunday: 8:30–11:30 AM • Free Sunday BP &amp; Sugar Checkup</p>
-        <button class="primary" type="button" onclick="document.getElementById('searchInput').focus()">Book Clinic Appointment →</button>
-      </section>
-
-      <aside class="card">
-        <h3>Your Cart (<span id="sideCartCount">0</span>)</h3>
-        <div id="sideCartList" class="muted">Your cart is empty. Search or pick a category to add medicines.</div>
-        <div style="margin-top: 12px;">
-          <button id="checkoutBtn" class="primary" style="width: 100%;" type="button">Proceed to Checkout</button>
-        </div>
-      </aside>
+  <main class="wrap">
+    <div class="view-tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabOrdersBtn" role="tab" aria-selected="true">💊 Medicine Orders</button>
+      <button type="button" class="tab-btn" id="tabClinicBtn" role="tab" aria-selected="false">🩺 Dr. Soumya Ranjan Das Clinic Appointments (<span id="clinicCountBadge">0</span>)</button>
+      <button type="button" class="tab-btn" id="tabRequestsBtn" role="tab" aria-selected="false">💊 Medicine Requests (<span id="requestsPendingBadge">0</span>)</button>
     </div>
 
-    <section class="card">
-      <div class="row" style="justify-content: space-between;">
-        <h2 style="margin: 0;">Shop by Health Concern</h2>
-        <span class="muted">Click a category to filter live stock</span>
+    <section id="ordersSection">
+      <section class="stats-grid" aria-label="Order Summary">
+        <div class="stat-card">
+          <div class="stat-label">Total Orders</div>
+          <div class="stat-val" id="statTotalOrders">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">UPI Paid</div>
+          <div class="stat-val mint" id="statUpiPaid">₹0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Cash Paid</div>
+          <div class="stat-val mint" id="statCashPaid">₹0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Unpaid / Pending</div>
+          <div class="stat-val coral" id="statUnpaid">₹0.00</div>
+        </div>
+      </section>
+
+      <section class="rider-report-card" aria-label="Delivery Boy Collection Report">
+        <div class="rider-report-head">
+          <h2>🛵 Delivery Boy Collection Report</h2>
+          <div class="rider-totals">
+            <span class="rider-pill cash" id="riderTotalCash">Cash Collected by Delivery Boy: ₹0.00</span>
+            <span class="rider-pill upi" id="riderTotalUpi">PhonePe / UPI Collected: ₹0.00</span>
+          </div>
+        </div>
+        <div class="rider-breakdown-grid" id="riderBreakdownGrid">
+          <div class="rider-chip">No delivery boy assignments or collections recorded yet.</div>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <div class="filter-group">
+          <input type="search" id="searchInput" placeholder="Filter by order ID, name, phone, area, medicine, rider..." />
+          <select id="dateFilter">
+            <option value="ALL">All Dates</option>
+            <option value="TODAY">Today</option>
+            <option value="YESTERDAY">Yesterday</option>
+            <option value="CUSTOM">Custom Date</option>
+          </select>
+          <input type="date" id="customDateInput" style="display:none;" aria-label="Custom filter date" />
+          <select id="statusFilter">
+            <option value="ALL">All Statuses</option>
+            <option value="New">New</option>
+            <option value="Packing">Packing</option>
+            <option value="Out for Delivery">Out for Delivery</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="sync-meta" id="syncMeta">Syncing...</div>
       </div>
-      <div class="row" style="margin-top: 10px;">
-        <input id="searchInput" type="search" placeholder="Search for Medicines and Health Products..." style="flex: 1; min-width: 240px;" />
-        <span class="pill">NEW YEAR LAUNCH: 15% OFF + Extra 1% 1st Order!</span>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Area / Address</th>
+              <th>Medicines</th>
+              <th>Total</th>
+              <th>Payment</th>
+              <th>Delivery Boy &amp; Collection</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody">
+            <tr><td colspan="9" style="text-align:center;padding:24px;color:#64748B;">Loading orders...</td></tr>
+          </tbody>
+        </table>
       </div>
-      <div id="categoryBar" class="categories"></div>
-      <div id="productGrid" class="products"></div>
     </section>
 
-    <section id="refill" class="card">
-      <h2 style="margin-top: 0;">Cuttack's Trusted Healthcare Platform</h2>
-      <p class="muted">Need monthly refills or live bill/points sync? Use the customer portal modal or call for assisted ordering.</p>
+    <section id="clinicSection" style="display:none;">
+      <div class="clinic-card">
+        <div class="clinic-header">
+          <div>
+            <h2>🩺 Dr. Soumya Ranjan Das — ENT Clinic Appointments</h2>
+            <p class="clinic-sub">Daily: 7:30 PM – 8:30 PM • Sunday: 8:30 AM – 11:30 AM • Rajendra Nagar, Cuttack</p>
+          </div>
+          <div class="sync-meta" id="clinicSyncMeta">Synced with appointments &amp; local log</div>
+        </div>
+
+        <form class="clinic-form" id="addClinicApptForm">
+          <input type="text" id="apptPatientName" placeholder="Patient Name" required />
+          <input type="tel" id="apptPatientPhone" placeholder="Mobile (10 digits)" maxlength="10" required />
+          <input type="date" id="apptDate" required />
+          <input type="text" id="apptSlot" placeholder="Slot (e.g. 7:45 PM)" required />
+          <input type="text" id="apptNotes" placeholder="Reason / ENT Notes" />
+          <button type="submit" class="btn btn-teal">+ Add Appointment</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Token / ID</th>
+                <th>Patient</th>
+                <th>Date &amp; Slot</th>
+                <th>Notes</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clinicBody">
+              <tr><td colspan="6" style="text-align:center;padding:24px;color:#64748B;">No clinic appointments found.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="requestsSection" style="display:none;">
+      <div class="clinic-card">
+        <div class="clinic-header">
+          <div>
+            <h2>💊 Customer Medicine Requests</h2>
+            <p class="clinic-sub">Live sync from <code>trilax_medicine_requests</code> • Pending requests pulse soft rose until opened, then stay calm rose until Available (sage green)</p>
+          </div>
+          <div class="sync-meta" id="requestsSyncMeta">Watching localStorage every 1s</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date &amp; Time</th>
+                <th>Patient Name</th>
+                <th>Mobile Number</th>
+                <th>Medicine Name</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="requestsBody">
+              <tr><td colspan="7" style="text-align:center;padding:24px;color:#64748B;">No medicine requests found.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </main>
 
-  <div class="call-bar">
-    <span>Order Medicines on Call: <strong>7381987345</strong></span>
-    <input id="quickCallPhone" type="tel" placeholder="+91 Enter Phone Number" />
-    <button id="quickCallBtn" class="primary" type="button">Get a Call to Order Medicines</button>
-  </div>
-
-  <!-- Customer Portal Modal (Login, My Bills & History, My Points) -->
-  <div id="portalModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="portalTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <div>
-          <h2 id="portalTitle" style="margin: 0;">Customer Portal</h2>
-          <div id="syncStatus" class="muted">Sign in to sync live orders from Google Sheets.</div>
-        </div>
-        <div class="row">
-          <button id="refreshOrdersBtn" type="button">Refresh Live</button>
-          <button id="closePortalBtn" type="button">✕</button>
-        </div>
-      </div>
-
-      <form id="customerLoginForm" class="row" style="margin-bottom: 14px;">
-        <input id="custPhoneInput" type="tel" placeholder="Phone (e.g. 9876543210)" required />
-        <input id="custEmailInput" type="email" placeholder="Email (optional)" />
-        <button class="primary" type="submit">Login &amp; Sync</button>
-      </form>
-
-      <div class="tabs">
-        <button id="tabBills" class="tab active" type="button">My Bills &amp; History</button>
-        <button id="tabPoints" class="tab" type="button">My Points</button>
-      </div>
-
-      <div id="panelBills">
-        <div style="overflow-x: auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Order ID</th>
-                <th>Date</th>
-                <th>Items</th>
-                <th>Total (₹)</th>
-                <th>Status</th>
-                <th>Points</th>
-              </tr>
-            </thead>
-            <tbody id="billsTbody">
-              <tr><td colspan="6" class="muted">No orders loaded yet.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="panelPoints" class="hidden">
-        <div class="points-hero"><span id="modalPointsTotal">0</span> pts</div>
-        <p class="muted">Calculated from orders with <strong>Status === "Delivered"</strong> using <code>Math.floor(OrderTotal / 300)</code> (or sheet <code>PointsEarned</code>).</p>
-        <div style="overflow-x: auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Order ID</th>
-                <th>Date</th>
-                <th>Order Total (₹)</th>
-                <th>Status</th>
-                <th>Points Earned</th>
-              </tr>
-            </thead>
-            <tbody id="pointsTbody">
-              <tr><td colspan="5" class="muted">No delivered orders yet.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
-    // Replace with your deployed Google Apps Script Web App (/exec) URL
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/REPLACE_WITH_YOUR_DEPLOYMENT_ID/exec";
-    const ACTION_GET_ORDERS = "getCustomerOrders"; // Match Code.gs v12 doGet action if required
-    const POINTS_DIVISOR = 300;
+    const BASE_SCRIPT_URL =
+      "https://script.google.com/macros/s/AKfycbyacl5J2LhWVygx2bvc-1w_MsxkmYO32MPQ-P1jbW3sNAaksBOVKQXxSBXGAMb88l7SXg/exec";
+    const ORDERS_ENDPOINT = `${BASE_SCRIPT_URL}?action=orders&key=trilax2027`;
+    const APPOINTMENTS_ENDPOINT = `${BASE_SCRIPT_URL}?action=appointments&key=trilax2027`;
+    const UPI_VPA = "trilaxhealth42ms@fbl";
 
-    const SESSION_KEY = "trilax_customer_session_v1";
-    const CACHE_PREFIX = "trilax_live_orders_v1_";
+    const PAID_MAP_KEY = "trilax_admin_paid_v1";
+    const STATUS_MAP_KEY = "trilax_admin_status_v1";
+    const RIDER_MAP_KEY = "trilax_admin_rider_v1";
+    const DELETED_IDS_KEY = "trilax_admin_deleted_v1";
+    const POINTS_CREDITED_MAP_KEY = "trilax_admin_points_credited_v1";
+    const LOYALTY_BALANCE_KEY = "trilax_loyalty_points_by_phone_v1";
+    const CLINIC_APPT_KEY = "trilax_clinic_appointments_v1";
+    const MEDICINE_REQUESTS_KEY = "trilax_medicine_requests";
+    const RIBBON_CUT_KEY = "trilax_admin_ribbon_cut_2027";
+    const LAUNCH_TIME_IST_MS = Date.parse("2027-01-01T08:00:00+05:30");
 
-    const CATEGORIES = [
-      "All Medicines", "Acidity & Gas", "Diabetes Care", "Heart & BP",
-      "Fever & Pain", "Cold, Cough & ENT", "Vitamins & Immunity", "Baby & Skin Care"
-    ];
+    let orders = [];
+    let appointments = [];
+    let medicineRequests = [];
+    let knownOrderIds = new Set();
+    let knownRequestIds = new Set();
+    let lastRequestsSnapshot = "";
+    let lastRemotePollAt = 0;
+    let soundEnabled = true;
+    let activeTab = "orders";
+    let ribbonDemoMode = false;
 
-    const CATALOG = [
-      { id: "M1", name: "Pan-D Capsule (15s)", cat: "Acidity & Gas", price: 185 },
-      { id: "M2", name: "Metformin SR 500 (15s)", cat: "Diabetes Care", price: 95 },
-      { id: "M3", name: "Telma 40 Tablet (15s)", cat: "Heart & BP", price: 320 },
-      { id: "M4", name: "Dolo 650 Strip (15s)", cat: "Fever & Pain", price: 34 },
-      { id: "M5", name: "Azithral 500 (5s)", cat: "Cold, Cough & ENT", price: 132 },
-      { id: "M6", name: "Limcee Chewable (15s)", cat: "Vitamins & Immunity", price: 28 },
-      { id: "M7", name: "Cetaphil Gentle Cleanser", cat: "Baby & Skin Care", price: 640 }
-    ];
-
-    let activeCategory = "All Medicines";
-    let cart = [];
-    let session = null;
-    let liveOrders = [];
-
-    function normalizeStatus(rawStatus) {
-      return String(rawStatus || "").trim().toLowerCase() === "delivered"
-        ? "Delivered"
-        : (String(rawStatus || "Pending").trim() || "Pending");
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function computeDeliveredPoints(order) {
-      if (normalizeStatus(order.Status ?? order.status) !== "Delivered") return 0;
-      const total = Number(order.OrderTotal ?? order.orderTotal ?? order.total ?? 0);
-      if (Number.isFinite(total) && total > 0) {
-        return Math.floor(total / POINTS_DIVISOR);
+    function loadMap(key) {
+      try {
+        const obj = JSON.parse(localStorage.getItem(key) || "{}");
+        return obj && typeof obj === "object" ? obj : {};
+      } catch (_) {
+        return {};
       }
-      const earned = Number(order.PointsEarned ?? order.pointsEarned ?? order.points ?? 0);
-      return Number.isFinite(earned) ? Math.max(0, Math.floor(earned)) : 0;
     }
 
-    function normalizeOrders(raw) {
-      const list = Array.isArray(raw) ? raw : [];
-      return list.map((o, idx) => {
-        const status = normalizeStatus(o.Status ?? o.status);
-        const total = Number(o.OrderTotal ?? o.orderTotal ?? o.total ?? 0) || 0;
-        const pointsEarned = computeDeliveredPoints({ ...o, Status: status, OrderTotal: total });
-        return {
-          orderId: String(o.OrderId ?? o.orderId ?? o.id ?? `ORD-${idx + 1}`),
-          date: String(o.Date ?? o.date ?? o.createdAt ?? ""),
-          items: String(o.Items ?? o.items ?? o.summary ?? "Medicine Order"),
-          orderTotal: total,
-          status,
-          pointsEarned
+    function saveMap(key, map) {
+      try { localStorage.setItem(key, JSON.stringify(map)); } catch (_) {}
+    }
+
+    function loadArray(key) {
+      try {
+        const arr = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveArray(key, arr) {
+      try { localStorage.setItem(key, JSON.stringify(arr)); } catch (_) {}
+    }
+
+    function populateRibbonDecorations() {
+      const balloonLayer = document.getElementById("balloonLayer");
+      const confettiLayer = document.getElementById("confettiLayer");
+      if (!balloonLayer.childElementCount) {
+        const balloons = ["🎈", "🎈", "🎈", "🎈", "🎈", "🎈", "🎈", "🎈"];
+        balloonLayer.innerHTML = balloons.map((emoji, i) => {
+          const left = 6 + i * 12;
+          const dur = (6 + (i % 4) * 1.4).toFixed(1) + "s";
+          const delay = (i * 0.45).toFixed(2) + "s";
+          return `<div class="floating-balloon" style="left:${left}%;--dur:${dur};--delay:${delay};">${emoji}</div>`;
+        }).join("");
+      }
+      if (!confettiLayer.childElementCount) {
+        const colors = ["#F59E0B", "#EF4444", "#10B981", "#3B82F6", "#EC4899", "#FACC15"];
+        confettiLayer.innerHTML = Array.from({ length: 28 }, (_, i) => {
+          const left = (i * 3.6) % 100;
+          const color = colors[i % colors.length];
+          const dur = (3 + (i % 5) * 0.65).toFixed(2) + "s";
+          const delay = (i * 0.14).toFixed(2) + "s";
+          return `<div class="confetti-piece" style="left:${left}%;background:${color};--cdur:${dur};--cdelay:${delay};"></div>`;
+        }).join("");
+      }
+    }
+
+    function openRibbonOverlay(isDemo = false) {
+      ribbonDemoMode = Boolean(isDemo);
+      populateRibbonDecorations();
+      const overlay = document.getElementById("ribbonOverlay");
+      const note = document.getElementById("ribbonDemoNote");
+      note.textContent = isDemo
+        ? "Preview mode: cutting the ribbon will NOT set the permanent localStorage flag."
+        : "Grand Inauguration active for Jan 1, 2027 (8:00 AM IST).";
+      overlay.classList.remove("cutting");
+      overlay.classList.add("active");
+    }
+
+    function closeRibbonOverlay() {
+      const overlay = document.getElementById("ribbonOverlay");
+      if (!ribbonDemoMode) {
+        try { localStorage.setItem(RIBBON_CUT_KEY, "true"); } catch (_) {}
+      }
+      overlay.classList.add("cutting");
+      setTimeout(() => {
+        overlay.classList.remove("active", "cutting");
+        ribbonDemoMode = false;
+      }, 450);
+    }
+
+    function checkScheduledRibbonLaunch() {
+      try {
+        const alreadyCut = localStorage.getItem(RIBBON_CUT_KEY) === "true";
+        if (!alreadyCut && Date.now() >= LAUNCH_TIME_IST_MS) {
+          openRibbonOverlay(false);
+        }
+      } catch (_) {}
+    }
+
+    function parseNumericPrice(val) {
+      if (val === null || val === undefined || val === "") return 0;
+      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+      const cleaned = String(val).replace(/[^0-9.]/g, "");
+      const n = parseFloat(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function sumItemList(listRaw) {
+      let arr = listRaw;
+      if (typeof listRaw === "string") {
+        const trimmed = listRaw.trim();
+        if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+          try { arr = JSON.parse(trimmed); } catch (_) { arr = null; }
+        }
+      }
+      if (!Array.isArray(arr)) return 0;
+      let sum = 0;
+      for (const item of arr) {
+        if (!item || typeof item !== "object") continue;
+        const unitPrice = parseNumericPrice(
+          item.price ?? item.sellingPrice ?? item.rate ?? item.mrp ?? item.amount ?? 0
+        );
+        const qty = parseInt(item.qty ?? item.quantity ?? 1, 10) || 1;
+        sum += unitPrice * qty;
+      }
+      return Number.isFinite(sum) && sum > 0 ? +sum.toFixed(2) : 0;
+    }
+
+    function getOrderTotal(order) {
+      if (!order || typeof order !== "object") return 0;
+
+      const totalFields = [
+        order.total,
+        order.totalAmount,
+        order.grandTotal,
+        order.payable,
+        order.payableAmount,
+        order.finalAmount,
+        order.netAmount,
+        order.billAmount,
+        order.amount,
+        order.Total,
+        order["Total Amount"]
+      ];
+
+      for (const field of totalFields) {
+        const val = parseNumericPrice(field);
+        if (val > 0) return +val.toFixed(2);
+      }
+
+      const lists = [order.items, order.medicines, order.cart, order.rawItems, order.Medicines];
+      for (const list of lists) {
+        const summed = sumItemList(list);
+        if (summed > 0) return summed;
+      }
+
+      const itemsText = String(order.itemsText ?? order.items ?? "");
+      if (itemsText.trim()) {
+        const eqMatches = [...itemsText.matchAll(/=\s*(?:₹|rs\.?|inr)?\s*([0-9,]+(?:\.\d+)?)/gi)];
+        if (eqMatches.length) {
+          const sumEq = eqMatches.reduce((acc, m) => acc + parseNumericPrice(m[1]), 0);
+          if (sumEq > 0) return +sumEq.toFixed(2);
+        }
+
+        const totalLineMatch = itemsText.match(/total[^0-9₹rs]*(?:₹|rs\.?)?\s*([0-9,]+(?:\.\d+)?)/i);
+        if (totalLineMatch) {
+          const t = parseNumericPrice(totalLineMatch[1]);
+          if (t > 0) return +t.toFixed(2);
+        }
+
+        const rupeeMatches = [...itemsText.matchAll(/(?:₹|rs\.?)\s*([0-9,]+(?:\.\d+)?)/gi)];
+        if (rupeeMatches.length) {
+          const sumRupees = rupeeMatches.reduce((acc, m) => acc + parseNumericPrice(m[1]), 0);
+          if (sumRupees > 0) return +sumRupees.toFixed(2);
+        }
+      }
+
+      return 0;
+    }
+
+    function updateDesktopAlertsButtonLabel() {
+      const btn = document.getElementById("desktopAlertsBtn");
+      if (!("Notification" in window)) {
+        btn.textContent = "🔕 Desktop Alerts Unsupported";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        btn.textContent = "🔔 Windows Desktop Alerts: ON";
+      } else if (Notification.permission === "denied") {
+        btn.textContent = "🔕 Desktop Alerts Blocked";
+      } else {
+        btn.textContent = "🔔 Enable Windows Desktop Alerts";
+      }
+    }
+
+    async function requestDesktopNotificationPermission() {
+      if (!("Notification" in window)) return;
+      if (Notification.permission === "default") {
+        try {
+          await Notification.requestPermission();
+        } catch (_) {}
+      }
+      updateDesktopAlertsButtonLabel();
+    }
+
+    function triggerWindowsDesktopAlert(title, body, targetTab = "orders", tag = "") {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        const opts = {
+          body,
+          requireInteraction: true,
+          icon: "logo.png"
         };
+        if (tag) opts.tag = tag;
+        const n = new Notification(title, opts);
+        n.onclick = () => {
+          window.focus();
+          activateTab(targetTab);
+          n.close();
+        };
+      } catch (_) {}
+    }
+
+    function getRequestKey(req, idx) {
+      const id = String(req?.id ?? req?.requestId ?? req?.token ?? "").trim();
+      if (id) return id;
+      return [
+        req?.dateTime ?? req?.datetime ?? req?.date ?? req?.timestamp ?? "",
+        req?.phone ?? req?.mobile ?? "",
+        req?.medicine ?? req?.medicineName ?? "",
+        idx
+      ].join("|");
+    }
+
+    function normalizeMedicineRequest(req, idx) {
+      const obj = req && typeof req === "object" ? req : {};
+      const statusRaw = String(obj.status ?? "Pending").trim();
+      const status = /^available$/i.test(statusRaw) ? "Available" : "Pending";
+      const acknowledged = status === "Available" ? true : Boolean(obj.acknowledged);
+      return {
+        _key: getRequestKey(obj, idx),
+        id: obj.id ?? obj.requestId ?? "",
+        dateTime: String(obj.dateTime ?? obj.datetime ?? obj.timestamp ?? obj.date ?? "").trim(),
+        patientName: String(obj.patientName ?? obj.name ?? obj.patient ?? "").trim(),
+        mobile: String(obj.mobile ?? obj.phone ?? "").replace(/\D/g, "").slice(-10),
+        medicineName: String(obj.medicineName ?? obj.medicine ?? obj.medicines ?? "").trim(),
+        quantity: String(obj.quantity ?? obj.qty ?? "1").trim() || "1",
+        status,
+        acknowledged
+      };
+    }
+
+    function acknowledgePendingRequestsInStorage() {
+      const rawList = loadArray(MEDICINE_REQUESTS_KEY);
+      let changed = false;
+      for (const item of rawList) {
+        if (!item || typeof item !== "object") continue;
+        const isAvailable = /^available$/i.test(String(item.status ?? "Pending").trim());
+        if (!isAvailable && !item.acknowledged) {
+          item.acknowledged = true;
+          changed = true;
+        }
+      }
+      if (changed) {
+        saveArray(MEDICINE_REQUESTS_KEY, rawList);
+        lastRequestsSnapshot = JSON.stringify(rawList);
+      }
+      medicineRequests = rawList.map(normalizeMedicineRequest);
+      renderMedicineRequestsTable();
+      updateMedicineRequestAlerts(true);
+    }
+
+    function updateMedicineRequestAlerts(isInitial = false) {
+      const pendingItems = medicineRequests.filter((r) => r.status !== "Available");
+      const pendingCount = pendingItems.length;
+      const hasUnackedPending = pendingItems.some((r) => !r.acknowledged);
+
+      const tabRequestsBtn = document.getElementById("tabRequestsBtn");
+      const topAlertBadge = document.getElementById("topMedicineAlertBadge");
+
+      document.getElementById("requestsPendingBadge").textContent = String(pendingCount);
+      document.getElementById("topPendingCount").textContent = String(pendingCount);
+
+      tabRequestsBtn.classList.remove("blink-red", "req-solid-red");
+      topAlertBadge.classList.remove("blink-red", "req-solid-red", "active");
+
+      if (pendingCount > 0) {
+        topAlertBadge.classList.add("active");
+        if (hasUnackedPending && activeTab !== "requests") {
+          tabRequestsBtn.classList.add("blink-red");
+          topAlertBadge.classList.add("blink-red");
+        } else {
+          tabRequestsBtn.classList.add("req-solid-red");
+          topAlertBadge.classList.add("req-solid-red");
+        }
+      }
+
+      const currentRequestKeys = new Set(medicineRequests.map((r) => r._key));
+      if (!isInitial) {
+        const brandNewRequests = medicineRequests.filter((r) => !knownRequestIds.has(r._key));
+        if (brandNewRequests.length > 0) {
+          playLoudAlertSound();
+          for (const req of brandNewRequests) {
+            triggerWindowsDesktopAlert(
+              "💊 NEW MEDICINE REQUEST - TRILAX",
+              `${req.patientName || "Customer"} requested ${req.medicineName || "medicine"} (Qty: ${req.quantity})`,
+              "requests",
+              `req-${req._key}`
+            );
+          }
+        }
+      }
+      knownRequestIds = currentRequestKeys;
+    }
+
+    function renderMedicineRequestsTable() {
+      const tbody = document.getElementById("requestsBody");
+      if (!medicineRequests.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:#64748B;">No medicine requests found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = medicineRequests.map((r, idx) => {
+        const isAvailable = r.status === "Available";
+        const badgeClass = isAvailable ? "req-badge available" : "req-badge pending";
+        const rowClass = isAvailable ? "req-row-available" : "req-row-pending";
+        const phoneDigits = String(r.mobile || "").replace(/\D/g, "").slice(-10);
+        const msg = `Hello ${r.patientName || "Customer"}, good news from TRILAX HEALTHCARE! Your requested medicine '${r.medicineName}' (Qty: ${r.quantity}) is now available in stock. Visit our store or order online at trilaxhealthcare.com now!`;
+        const waHref = phoneDigits.length === 10
+          ? `https://wa.me/91${phoneDigits}?text=${encodeURIComponent(msg)}`
+          : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+        return `
+          <tr class="${rowClass}">
+            <td><strong>${esc(r.dateTime || "-")}</strong></td>
+            <td>${esc(r.patientName || "-")}</td>
+            <td>${esc(phoneDigits || "-")}</td>
+            <td><strong>${esc(r.medicineName || "-")}</strong></td>
+            <td>${esc(r.quantity || "1")}</td>
+            <td><span class="${badgeClass}">${esc(r.status)}</span></td>
+            <td>
+              <div class="actions-col">
+                <button type="button" class="btn btn-mint btn-sm" data-req-avail-idx="${idx}" data-req-wa="${esc(waHref)}">✅ Mark Available &amp; Send WhatsApp</button>
+                <button type="button" class="btn btn-red btn-sm" data-req-del-idx="${idx}">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function syncMedicineRequestsFromStorage(isInitial = false) {
+      const rawJson = localStorage.getItem(MEDICINE_REQUESTS_KEY) || "[]";
+      if (!isInitial && rawJson === lastRequestsSnapshot) {
+        return;
+      }
+      lastRequestsSnapshot = rawJson;
+      const parsed = loadArray(MEDICINE_REQUESTS_KEY).map(normalizeMedicineRequest);
+      medicineRequests = parsed;
+      renderMedicineRequestsTable();
+      updateMedicineRequestAlerts(isInitial);
+      const nowStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      document.getElementById("requestsSyncMeta").textContent = `Live localStorage sync: ${nowStr} (${medicineRequests.length} total)`;
+    }
+
+    function formatINR(amount) {
+      return "₹" + Number(amount || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
       });
     }
 
-    function fetchJsonp(params) {
-      return new Promise((resolve, reject) => {
-        const cb = `__trilaxCb_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-        const url = new URL(APPS_SCRIPT_URL);
-        Object.entries({ ...params, callback: cb }).forEach(([k, v]) => {
-          if (v !== undefined && v !== null && String(v).trim() !== "") {
-            url.searchParams.set(k, String(v).trim());
-          }
-        });
-        const script = document.createElement("script");
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error("JSONP timeout"));
-        }, 10000);
+    function isUpiPayment(paymentMode) {
+      return /\b(upi|online|phonepe|gpay|paytm|qr)\b/i.test(String(paymentMode || ""));
+    }
 
-        function cleanup() {
-          clearTimeout(timer);
-          delete window[cb];
-          script.remove();
+    function toIsoDateKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function extractDateKey(dateStr) {
+      const s = String(dateStr || "").trim();
+      if (!s) return "";
+      const isoMatch = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+      const dmyMatch = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (dmyMatch) {
+        return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, "0")}-${dmyMatch[1].padStart(2, "0")}`;
+      }
+      const parsed = new Date(s);
+      if (!Number.isNaN(parsed.getTime())) {
+        return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
+      }
+      return "";
+    }
+
+    function matchesDateFilter(order) {
+      const mode = document.getElementById("dateFilter").value;
+      if (mode === "ALL") return true;
+      const key = extractDateKey(order.date);
+      if (!key) return false;
+      if (mode === "TODAY") return key === toIsoDateKey(0);
+      if (mode === "YESTERDAY") return key === toIsoDateKey(-1);
+      if (mode === "CUSTOM") {
+        const customVal = document.getElementById("customDateInput").value;
+        return !customVal || key === customVal;
+      }
+      return true;
+    }
+
+    function extractRawRows(payload, preferredKeys = ["orders", "data", "rows", "items", "records"]) {
+      if (Array.isArray(payload)) {
+        if (!payload.length) return [];
+        const first = payload[0];
+        if (Array.isArray(first)) {
+          const headerText = first.map((c) => String(c || "").toLowerCase()).join(" ");
+          const looksLikeHeader =
+            headerText.includes("order") ||
+            headerText.includes("date") ||
+            headerText.includes("phone") ||
+            headerText.includes("total") ||
+            headerText.includes("patient");
+          return looksLikeHeader ? payload.slice(1) : payload;
         }
-        window[cb] = (data) => { cleanup(); resolve(data); };
+        return payload;
+      }
+      if (payload && typeof payload === "object") {
+        for (const key of preferredKeys) {
+          if (Array.isArray(payload[key])) {
+            return extractRawRows(payload[key], preferredKeys);
+          }
+        }
+      }
+      return [];
+    }
+
+    function normalizeRiderMeta(saved, isPaidFromSheet, paymentMode) {
+      const rec = saved && typeof saved === "object" ? saved : {};
+      let collectionMode = rec.collectionMode || "Pending";
+      if (!rec.collectionMode && isPaidFromSheet) {
+        collectionMode = isUpiPayment(paymentMode) ? "PhonePe / UPI Collected" : "Cash Collected";
+      }
+      return {
+        riderName: String(rec.riderName || "").trim(),
+        riderPhone: String(rec.riderPhone || "").replace(/\D/g, "").slice(-10),
+        collectionMode
+      };
+    }
+
+    function formatItemsDisplay(rawItems) {
+      if (Array.isArray(rawItems)) {
+        return rawItems.map((it) => {
+          if (typeof it === "string") return it;
+          if (!it || typeof it !== "object") return "";
+          const name = it.name ?? it.title ?? it.medicine ?? "Item";
+          const qty = parseInt(it.qty ?? it.quantity ?? 1, 10) || 1;
+          const price = parseNumericPrice(it.price ?? it.sellingPrice ?? it.rate ?? it.mrp ?? 0);
+          const lineTotal = price > 0 ? ` = ₹${(price * qty).toFixed(2)}` : "";
+          return `${name} x${qty}${lineTotal}`;
+        }).filter(Boolean).join("\n");
+      }
+      return String(rawItems ?? "").trim();
+    }
+
+    function normalizeRow(row, idx) {
+      const obj = Array.isArray(row)
+        ? {
+            date: row[0] ?? "",
+            orderId: row[1] ?? "",
+            name: row[2] ?? "",
+            phone: row[3] ?? "",
+            address: row[4] ?? "",
+            items: row[5] ?? "",
+            total: row[6] ?? "",
+            paymentMode: row[7] ?? "COD",
+            status: row[8] ?? "",
+            upiTxnId: row[9] ?? ""
+          }
+        : (row || {});
+
+      const orderId = String(
+        obj.orderId ?? obj.Order_ID ?? obj["Order ID"] ?? obj.id ?? `ROW-${idx + 1}`
+      ).trim();
+      const date = String(obj.date ?? obj.Date ?? obj.timestamp ?? obj.Timestamp ?? "").trim();
+      const name = String(obj.name ?? obj.Customer ?? obj["Customer Name"] ?? "").trim();
+      const phone = String(obj.phone ?? obj.Phone ?? obj["Phone Number"] ?? "")
+        .replace(/\D/g, "")
+        .slice(-10);
+      const address = String(
+        obj.address ?? obj.Address ?? obj["Delivery Address"] ?? obj.area ?? ""
+      ).trim();
+      const rawItems = obj.items ?? obj.medicines ?? obj.cart ?? obj.Medicines ?? obj["Medicine List"] ?? "";
+      const itemsText = formatItemsDisplay(rawItems);
+      const paymentMode = String(
+        obj.paymentMode ?? obj.Payment_Mode ?? obj["Payment Mode"] ?? obj.payment ?? "COD"
+      ).trim() || "COD";
+      const upiTxnId = String(
+        obj.upiTxnId ?? obj.UTR ?? obj["UPI Transaction ID"] ?? ""
+      ).trim();
+
+      const paidMap = loadMap(PAID_MAP_KEY);
+      const statusMap = loadMap(STATUS_MAP_KEY);
+      const riderMap = loadMap(RIDER_MAP_KEY);
+      const pointsCreditedMap = loadMap(POINTS_CREDITED_MAP_KEY);
+
+      const statusFromSheet = String(obj.status ?? obj.Status ?? "").trim();
+      const status = statusMap[orderId] || statusFromSheet || "New";
+
+      const paidFromSheet = String(
+        obj.paymentStatus ?? obj.paidStatus ?? obj.Paid_Status ?? ""
+      ).toLowerCase();
+      const sheetPaidBool = paidFromSheet.includes("paid") && !paidFromSheet.includes("unpaid");
+
+      const riderMeta = normalizeRiderMeta(riderMap[orderId], sheetPaidBool, paymentMode);
+
+      let isPaid;
+      if (Object.prototype.hasOwnProperty.call(paidMap, orderId)) {
+        isPaid = Boolean(paidMap[orderId]);
+      } else if (riderMap[orderId] && riderMap[orderId].collectionMode) {
+        isPaid = riderMeta.collectionMode !== "Pending";
+      } else {
+        isPaid = sheetPaidBool;
+      }
+
+      const normalizedOrder = {
+        orderId,
+        date,
+        name,
+        phone,
+        address,
+        items: rawItems,
+        itemsText,
+        paymentMode,
+        upiTxnId,
+        total: obj.total,
+        totalAmount: obj.totalAmount,
+        grandTotal: obj.grandTotal,
+        payable: obj.payable,
+        payableAmount: obj.payableAmount,
+        finalAmount: obj.finalAmount,
+        netAmount: obj.netAmount,
+        billAmount: obj.billAmount,
+        amount: obj.amount,
+        status,
+        isPaid,
+        riderName: riderMeta.riderName,
+        riderPhone: riderMeta.riderPhone,
+        collectionMode: riderMeta.collectionMode,
+        pointsEarned: parseNumericPrice(obj.pointsEarned ?? obj.loyaltyPoints ?? obj.points ?? 0),
+        pointsCredited: Boolean(pointsCreditedMap[orderId] || obj.pointsCredited === true || obj.pointsCredited === "true")
+      };
+      normalizedOrder.totalNum = getOrderTotal(normalizedOrder);
+      return normalizedOrder;
+    }
+
+    function deduplicateOrdersById(list) {
+      const seen = new Set();
+      const unique = [];
+      for (const o of list) {
+        const key = String(o?.orderId || "").trim();
+        if (!key) {
+          unique.push(o);
+          continue;
+        }
+        if (seen.has(key)) continue;
+        seen.add(key);
+        unique.push(o);
+      }
+      return unique;
+    }
+
+    function normalizeAppointment(row, idx) {
+      const obj = Array.isArray(row)
+        ? {
+            id: row[0] ?? "",
+            date: row[1] ?? "",
+            slot: row[2] ?? "",
+            name: row[3] ?? "",
+            phone: row[4] ?? "",
+            notes: row[5] ?? "",
+            status: row[6] ?? "Scheduled"
+          }
+        : (row || {});
+      return {
+        id: String(obj.id ?? obj.token ?? obj.appointmentId ?? `APT-${idx + 1}`).trim(),
+        date: String(obj.date ?? obj.Date ?? toIsoDateKey(0)).trim(),
+        slot: String(obj.slot ?? obj.Slot ?? obj.time ?? "7:30 PM").trim(),
+        name: String(obj.name ?? obj.patientName ?? obj.Patient ?? "").trim(),
+        phone: String(obj.phone ?? obj.Phone ?? "").replace(/\D/g, "").slice(-10),
+        notes: String(obj.notes ?? obj.reason ?? obj.Notes ?? "").trim(),
+        status: String(obj.status ?? obj.Status ?? "Scheduled").trim()
+      };
+    }
+
+    function persistRiderMeta(order) {
+      const riderMap = loadMap(RIDER_MAP_KEY);
+      riderMap[order.orderId] = {
+        riderName: order.riderName,
+        riderPhone: order.riderPhone,
+        collectionMode: order.collectionMode
+      };
+      saveMap(RIDER_MAP_KEY, riderMap);
+    }
+
+    async function syncOrderStatusToBackend(order, pointsEarned) {
+      if (!order || !order.orderId) return;
+      const phone = String(order.phone || "").replace(/\D/g, "").slice(-10);
+      const params = new URLSearchParams({
+        action: "updateOrderStatus",
+        key: "trilax2027",
+        orderId: String(order.orderId),
+        phone,
+        status: String(order.status || ""),
+        pointsEarned: String(pointsEarned),
+        pointsCredited: order.pointsCredited ? "true" : "false"
+      });
+      const url = `${BASE_SCRIPT_URL}?${params.toString()}`;
+      try {
+        return await fetchJsonp(url);
+      } catch (_) {
+        try {
+          await fetch(url, { method: "GET", mode: "no-cors", cache: "no-store" });
+        } catch (__) {}
+        return null;
+      }
+    }
+
+    function creditOrderLoyaltyPointsIfEligible(order) {
+      if (!order || order.status !== "Delivered" || order.pointsCredited) {
+        return 0;
+      }
+
+      const phone = String(order.phone || "").replace(/\D/g, "").slice(-10);
+      const pts = Math.max(0, Math.floor(getOrderTotal(order) / 300));
+
+      // Mark as credited on this order so changing status again never double-credits
+      order.pointsEarned = pts;
+      order.pointsCredited = true;
+      const creditedMap = loadMap(POINTS_CREDITED_MAP_KEY);
+      creditedMap[order.orderId] = true;
+      saveMap(POINTS_CREDITED_MAP_KEY, creditedMap);
+
+      if (pts > 0 && phone.length === 10) {
+        const balanceMap = loadMap(LOYALTY_BALANCE_KEY);
+        balanceMap[phone] = +((Number(balanceMap[phone]) || 0) + pts).toFixed(2);
+        saveMap(LOYALTY_BALANCE_KEY, balanceMap);
+      }
+
+      return pts;
+    }
+
+    function fetchJsonp(url, timeoutMs = 9000) {
+      return new Promise((resolve, reject) => {
+        const cbName = "__trilaxCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        const script = document.createElement("script");
+        let timer = null;
+
+        const cleanup = () => {
+          if (timer) clearTimeout(timer);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        window[cbName] = (payload) => { cleanup(); resolve(payload); };
         script.onerror = () => { cleanup(); reject(new Error("JSONP load failed")); };
-        script.src = url.toString();
+        timer = setTimeout(() => { cleanup(); reject(new Error("JSONP timeout")); }, timeoutMs);
+
+        const sep = url.includes("?") ? "&" : "?";
+        script.src = `${url}${sep}callback=${encodeURIComponent(cbName)}&_t=${Date.now()}`;
         document.body.appendChild(script);
       });
     }
 
-    async function fetchLiveOrders(customer) {
-      const params = {
-        action: ACTION_GET_ORDERS,
-        phone: customer.phone || "",
-        email: customer.email || ""
-      };
+    async function fetchEndpointPayload(endpoint) {
       try {
-        const data = await fetchJsonp(params);
-        return normalizeOrders(data?.orders ?? data?.data ?? data);
+        return await fetchJsonp(endpoint);
       } catch (_) {
-        const url = new URL(APPS_SCRIPT_URL);
-        Object.entries(params).forEach(([k, v]) => {
-          if (v) url.searchParams.set(k, v);
-        });
-        const res = await fetch(url.toString(), { cache: "no-store" });
+        const sep = endpoint.includes("?") ? "&" : "?";
+        const res = await fetch(`${endpoint}${sep}_t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        return normalizeOrders(data?.orders ?? data?.data ?? data);
+        const text = await res.text();
+        const trimmed = text.trim();
+        const jsonpMatch = trimmed.match(/^[a-zA-Z0-9_$.]+\(([\s\S]*)\);?$/);
+        return JSON.parse(jsonpMatch ? jsonpMatch[1] : trimmed);
       }
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    function renderOrdersAndPoints(orders) {
-      const delivered = orders.filter((o) => o.status === "Delivered");
-      const totalPoints = delivered.reduce((sum, o) => sum + computeDeliveredPoints(o), 0);
-
-      document.getElementById("headerPoints").textContent = String(totalPoints);
-      document.getElementById("modalPointsTotal").textContent = String(totalPoints);
-
-      const billsTbody = document.getElementById("billsTbody");
-      if (!orders.length) {
-        billsTbody.innerHTML = `<tr><td colspan="6" class="muted">No orders found.</td></tr>`;
-      } else {
-        billsTbody.innerHTML = orders.map((o) => {
-          const isDelivered = o.status === "Delivered";
-          const badgeCls = isDelivered ? "delivered" : "pending";
-          const ptsLabel = isDelivered ? `+${o.pointsEarned} pts` : "0 pts (pending delivery)";
-          return `
-            <tr>
-              <td>${escapeHtml(o.orderId)}</td>
-              <td>${escapeHtml(o.date)}</td>
-              <td>${escapeHtml(o.items)}</td>
-              <td>₹${o.orderTotal.toLocaleString("en-IN")}</td>
-              <td><span class="badge ${badgeCls}">${escapeHtml(o.status)}</span></td>
-              <td>${ptsLabel}</td>
-            </tr>
-          `;
-        }).join("");
-      }
-
-      const pointsTbody = document.getElementById("pointsTbody");
-      if (!delivered.length) {
-        pointsTbody.innerHTML = `<tr><td colspan="5" class="muted">No delivered orders yet.</td></tr>`;
-      } else {
-        pointsTbody.innerHTML = delivered.map((o) => `
-          <tr>
-            <td>${escapeHtml(o.orderId)}</td>
-            <td>${escapeHtml(o.date)}</td>
-            <td>₹${o.orderTotal.toLocaleString("en-IN")}</td>
-            <td><span class="badge delivered">Delivered</span></td>
-            <td>+${o.pointsEarned} pts</td>
-          </tr>
-        `).join("");
-      }
-    }
-
-    async function syncCustomerOrders(customer, { useCacheFirst = true } = {}) {
-      if (!customer?.phone && !customer?.email) return;
-      const key = CACHE_PREFIX + (customer.phone || customer.email);
-      if (useCacheFirst) {
-        try {
-          const cached = JSON.parse(localStorage.getItem(key) || "null");
-          if (Array.isArray(cached)) {
-            liveOrders = normalizeOrders(cached);
-            renderOrdersAndPoints(liveOrders);
-          }
-        } catch (_) {}
-      }
-
-      const statusEl = document.getElementById("syncStatus");
-      statusEl.textContent = "Fetching live orders from Google Sheets...";
+    function playLoudAlertSound() {
+      if (!soundEnabled) return;
       try {
-        const fresh = await fetchLiveOrders(customer);
-        liveOrders = fresh;
-        localStorage.setItem(key, JSON.stringify(fresh));
-        renderOrdersAndPoints(fresh);
-        statusEl.textContent = `Live sync complete (${fresh.length} order(s)) at ${new Date().toLocaleTimeString()}.`;
-      } catch (err) {
-        statusEl.textContent = `Live sync error: ${err.message}. Showing cached data if available.`;
-      }
-    }
-
-    function openPortal(tab = "bills") {
-      document.getElementById("portalModal").classList.add("open");
-      switchPortalTab(tab);
-      if (session) syncCustomerOrders(session, { useCacheFirst: true });
-    }
-
-    function switchPortalTab(tab) {
-      const isPoints = tab === "points";
-      document.getElementById("panelBills").classList.toggle("hidden", isPoints);
-      document.getElementById("panelPoints").classList.toggle("hidden", !isPoints);
-      document.getElementById("tabBills").classList.toggle("active", !isPoints);
-      document.getElementById("tabPoints").classList.toggle("active", isPoints);
-    }
-
-    function renderCatalog() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const catBar = document.getElementById("categoryBar");
-      catBar.innerHTML = CATEGORIES.map((c) => `
-        <button type="button" class="cat-btn ${c === activeCategory ? "active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>
-      `).join("");
-      catBar.querySelectorAll(".cat-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activeCategory = btn.dataset.cat;
-          renderCatalog();
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [880, 1174.66, 880, 1174.66];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.value = 0.25;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          const startAt = ctx.currentTime + i * 0.16;
+          osc.start(startAt);
+          osc.stop(startAt + 0.13);
         });
-      });
+        setTimeout(() => { ctx.close().catch(() => {}); }, 900);
+      } catch (_) {}
+    }
 
-      const items = CATALOG.filter((p) => {
-        const catOk = activeCategory === "All Medicines" || p.cat === activeCategory;
-        const qOk = !q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
-        return catOk && qOk;
-      });
+    function getDateFilteredOrders() {
+      return deduplicateOrdersById(orders).filter(matchesDateFilter);
+    }
 
-      const grid = document.getElementById("productGrid");
-      grid.innerHTML = items.map((p) => `
-        <div class="prod">
-          <div>
-            <strong>${escapeHtml(p.name)}</strong>
-            <div class="muted">${escapeHtml(p.cat)}</div>
-          </div>
-          <div class="row" style="justify-content: space-between;">
-            <strong>₹${p.price}</strong>
-            <button type="button" class="primary" onclick="addToCart('${p.id}')">Add</button>
-          </div>
+    function renderDeliveryBoyReport(scopedOrders = orders) {
+      let totalCash = 0;
+      let totalUpi = 0;
+      const byRider = new Map();
+
+      for (const o of scopedOrders) {
+        const amt = getOrderTotal(o);
+        if (o.collectionMode === "Cash Collected") totalCash += amt;
+        if (o.collectionMode === "PhonePe / UPI Collected") totalUpi += amt;
+
+        const key = o.riderName ? o.riderName.trim() : "";
+        if (!key && o.collectionMode === "Pending") continue;
+        const label = key || "Unassigned Rider";
+        if (!byRider.has(label)) {
+          byRider.set(label, {
+            name: label,
+            phone: o.riderPhone || "",
+            deliveredCount: 0,
+            cashHandover: 0,
+            upiCollected: 0
+          });
+        }
+        const entry = byRider.get(label);
+        if (!entry.phone && o.riderPhone) entry.phone = o.riderPhone;
+        if (o.status === "Delivered" || o.collectionMode !== "Pending" || key) entry.deliveredCount += 1;
+        if (o.collectionMode === "Cash Collected") entry.cashHandover += amt;
+        if (o.collectionMode === "PhonePe / UPI Collected") entry.upiCollected += amt;
+      }
+
+      document.getElementById("riderTotalCash").textContent =
+        `Cash Collected by Delivery Boy: ${formatINR(totalCash)}`;
+      document.getElementById("riderTotalUpi").textContent =
+        `PhonePe / UPI Collected: ${formatINR(totalUpi)}`;
+
+      const grid = document.getElementById("riderBreakdownGrid");
+      const list = [...byRider.values()];
+      if (!list.length) {
+        grid.innerHTML = `<div class="rider-chip">No delivery boy assignments or collections recorded yet.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((r) => `
+        <div class="rider-chip">
+          <div><strong>🛵 ${esc(r.name)}</strong>${r.phone ? ` <span style="color:#64748B;">(${esc(r.phone)})</span>` : ""}</div>
+          <div style="color:#475569;margin-top:2px;">Orders: <strong>${r.deliveredCount}</strong> • UPI: <strong>${formatINR(r.upiCollected)}</strong></div>
+          <div class="handover">Cash Handover to Counter: ${formatINR(r.cashHandover)}</div>
         </div>
       `).join("");
     }
 
-    function addToCart(id) {
-      const prod = CATALOG.find((x) => x.id === id);
-      if (!prod) return;
-      const existing = cart.find((x) => x.id === id);
-      if (existing) existing.qty += 1;
-      else cart.push({ ...prod, qty: 1 });
-      renderCart();
+    function renderSummaryCards() {
+      const scoped = getDateFilteredOrders();
+      let upiPaid = 0;
+      let cashPaid = 0;
+      let unpaid = 0;
+
+      for (const o of scoped) {
+        const amt = getOrderTotal(o);
+        if (!o.isPaid || o.collectionMode === "Pending") {
+          unpaid += amt;
+        } else if (o.collectionMode === "PhonePe / UPI Collected") {
+          upiPaid += amt;
+        } else if (o.collectionMode === "Cash Collected") {
+          cashPaid += amt;
+        } else if (isUpiPayment(o.paymentMode)) {
+          upiPaid += amt;
+        } else {
+          cashPaid += amt;
+        }
+      }
+
+      document.getElementById("statTotalOrders").textContent = String(scoped.length);
+      document.getElementById("statUpiPaid").textContent = formatINR(upiPaid);
+      document.getElementById("statCashPaid").textContent = formatINR(cashPaid);
+      document.getElementById("statUnpaid").textContent = formatINR(unpaid);
+
+      renderDeliveryBoyReport(scoped);
     }
 
-    function renderCart() {
-      const count = cart.reduce((s, x) => s + x.qty, 0);
-      document.getElementById("cartCount").textContent = String(count);
-      document.getElementById("sideCartCount").textContent = String(count);
-      const side = document.getElementById("sideCartList");
-      if (!cart.length) {
-        side.textContent = "Your cart is empty. Search or pick a category to add medicines.";
+    function syncRowVisuals(idx, o) {
+      const tbody = document.getElementById("ordersBody");
+      const colSel = tbody.querySelector(`[data-collection-idx="${idx}"]`);
+      if (colSel) {
+        colSel.value = o.collectionMode;
+        colSel.className =
+          o.collectionMode === "Cash Collected" ? "collection-select cash" :
+          o.collectionMode === "PhonePe / UPI Collected" ? "collection-select upi" :
+          "collection-select pending";
+      }
+      const paidBtn = tbody.querySelector(`[data-toggle-paid="${idx}"]`);
+      if (paidBtn) {
+        paidBtn.className = o.isPaid ? "paid-badge paid" : "paid-badge unpaid";
+        paidBtn.textContent = o.isPaid ? "PAID ✓" : "UNPAID ✕";
+      }
+      const riderWaLink = tbody.querySelector(`[data-rider-wa-idx="${idx}"]`);
+      if (riderWaLink) {
+        const amt = getOrderTotal(o);
+        const riderPhoneDigits = String(o.riderPhone || "").replace(/\D/g, "").slice(-10);
+        const riderMsg = encodeURIComponent(
+          `TRILAX HEALTH CARE Delivery:\nOrder #${o.orderId}\nCustomer: ${o.name} (${o.phone})\nAddress: ${o.address}\nAmount: ${formatINR(amt)}\nPayment: ${o.paymentMode}`
+        );
+        riderWaLink.href = riderPhoneDigits.length === 10
+          ? `https://wa.me/91${riderPhoneDigits}?text=${riderMsg}`
+          : `https://wa.me/?text=${riderMsg}`;
+      }
+    }
+
+    function renderStatsAndTable() {
+      orders = deduplicateOrdersById(orders);
+      renderSummaryCards();
+
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("statusFilter").value;
+
+      const filtered = getDateFilteredOrders().filter((o) => {
+        if (statusFilter !== "ALL" && o.status !== statusFilter) return false;
+        if (!q) return true;
+        const hay = `${o.orderId} ${o.name} ${o.phone} ${o.address} ${o.itemsText} ${o.paymentMode} ${o.riderName} ${o.riderPhone} ${o.collectionMode}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const tbody = document.getElementById("ordersBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:24px;color:#64748B;">No matching orders found.</td></tr>`;
         return;
       }
-      const total = cart.reduce((s, x) => s + x.price * x.qty, 0);
-      side.innerHTML = cart.map((x) => `<div>${escapeHtml(x.name)} × ${x.qty} — ₹${x.price * x.qty}</div>`).join("")
-        + `<div style="margin-top:8px;"><strong>Total: ₹${total}</strong></div>`;
+
+      tbody.innerHTML = filtered.map((o) => {
+        const idx = orders.indexOf(o);
+        const orderTotal = getOrderTotal(o);
+        const paidBtnClass = o.isPaid ? "paid-badge paid" : "paid-badge unpaid";
+        const paidBtnLabel = o.isPaid ? "PAID ✓" : "UNPAID ✕";
+        const utrHtml = o.upiTxnId && o.upiTxnId !== "-" ? `<div style="font-size:11px;color:#475569;">UTR: ${esc(o.upiTxnId)}</div>` : "";
+        const amountClean = Number(orderTotal || 0).toFixed(2);
+        const thankYouMsg = encodeURIComponent(
+          `Thank you for ordering from TRILAX HEALTHCARE, Rajendra Nagar, Cuttack! Your Order #${o.orderId} (Total: ₹${amountClean}) is confirmed & being packed. For any help, call 7381987345.`
+        );
+        const custPhone = String(o.phone || "").replace(/\D/g, "").slice(-10);
+        const custWaHref = custPhone.length === 10
+          ? `https://wa.me/91${custPhone}?text=${thankYouMsg}`
+          : `https://wa.me/?text=${thankYouMsg}`;
+
+        const riderPhoneDigits = String(o.riderPhone || "").replace(/\D/g, "").slice(-10);
+        const riderMsg = encodeURIComponent(
+          `TRILAX HEALTH CARE Delivery:\nOrder #${o.orderId}\nCustomer: ${o.name} (${o.phone})\nAddress: ${o.address}\nAmount: ${formatINR(orderTotal)}\nPayment: ${o.paymentMode}`
+        );
+        const riderWaHref = riderPhoneDigits.length === 10
+          ? `https://wa.me/91${riderPhoneDigits}?text=${riderMsg}`
+          : `https://wa.me/?text=${riderMsg}`;
+
+        const colClass =
+          o.collectionMode === "Cash Collected" ? "collection-select cash" :
+          o.collectionMode === "PhonePe / UPI Collected" ? "collection-select upi" :
+          "collection-select pending";
+
+        return `
+          <tr>
+            <td>
+              <strong>${esc(o.orderId)}</strong>
+              <div style="font-size:11.5px;color:#64748B;margin-top:2px;">${esc(o.date)}</div>
+            </td>
+            <td>
+              <strong>${esc(o.name)}</strong>
+              <div style="font-size:12px;color:#475569;">${esc(o.phone)}</div>
+            </td>
+            <td style="max-width:200px;">${esc(o.address)}</td>
+            <td class="meds-cell">${esc(o.itemsText)}</td>
+            <td><strong>${formatINR(orderTotal)}</strong></td>
+            <td>
+              <div>${esc(o.paymentMode)}</div>
+              ${utrHtml}
+            </td>
+            <td>
+              <div class="rider-cell">
+                <input type="text" class="rider-input" data-rider-name-idx="${idx}" value="${esc(o.riderName)}" placeholder="Delivery Boy Name" />
+                <input type="tel" class="rider-input" data-rider-phone-idx="${idx}" value="${esc(o.riderPhone)}" placeholder="Boy Mobile (10 digits)" maxlength="10" />
+                <select class="${colClass}" data-collection-idx="${idx}">
+                  <option value="Pending" ${o.collectionMode === "Pending" ? "selected" : ""}>Pending</option>
+                  <option value="Cash Collected" ${o.collectionMode === "Cash Collected" ? "selected" : ""}>Cash Collected</option>
+                  <option value="PhonePe / UPI Collected" ${o.collectionMode === "PhonePe / UPI Collected" ? "selected" : ""}>PhonePe / UPI Collected</option>
+                </select>
+                <a class="btn btn-mint btn-sm" data-rider-wa-idx="${idx}" style="text-decoration:none;justify-content:center;" target="_blank" rel="noopener" href="${riderWaHref}">🛵 Send Order to Delivery Boy via WhatsApp</a>
+              </div>
+            </td>
+            <td>
+              <select class="status-select" data-status-idx="${idx}">
+                ${["New", "Packing", "Out for Delivery", "Delivered", "Cancelled"].map((st) =>
+                  `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`
+                ).join("")}
+              </select>
+            </td>
+            <td>
+              <div class="actions-col">
+                <button type="button" class="${paidBtnClass}" data-toggle-paid="${idx}">${paidBtnLabel}</button>
+                <button type="button" class="btn btn-teal btn-sm" data-print-idx="${idx}">🖨️ Print Bill</button>
+                <a class="btn btn-blue btn-sm" style="text-decoration:none;justify-content:center;" href="tel:${esc(o.phone)}">📞 Call</a>
+                <a class="btn btn-mint btn-sm" style="text-decoration:none;justify-content:center;" target="_blank" rel="noopener" href="${custWaHref}">💬 WhatsApp Status</a>
+                <button type="button" class="btn btn-red btn-sm" data-delete-idx="${idx}">🗑️ Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
-    document.getElementById("loginOpenBtn").addEventListener("click", () => openPortal("bills"));
-    document.getElementById("billsOpenBtn").addEventListener("click", () => openPortal("bills"));
-    document.getElementById("pointsOpenBtn").addEventListener("click", () => openPortal("points"));
-    document.getElementById("trackOpenBtn").addEventListener("click", () => openPortal("bills"));
-    document.getElementById("closePortalBtn").addEventListener("click", () => {
-      document.getElementById("portalModal").classList.remove("open");
-    });
-    document.getElementById("tabBills").addEventListener("click", () => switchPortalTab("bills"));
-    document.getElementById("tabPoints").addEventListener("click", () => switchPortalTab("points"));
-    document.getElementById("refreshOrdersBtn").addEventListener("click", () => {
-      if (session) syncCustomerOrders(session, { useCacheFirst: false });
-    });
-
-    document.getElementById("customerLoginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      session = {
-        phone: document.getElementById("custPhoneInput").value.trim(),
-        email: document.getElementById("custEmailInput").value.trim()
-      };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-      await syncCustomerOrders(session, { useCacheFirst: false });
-    });
-
-    document.getElementById("searchInput").addEventListener("input", renderCatalog);
-
-    renderCatalog();
-    renderCart();
-
-    // Restore logged-in session on load and fetch live orders from Apps Script
-    try {
-      const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-      if (saved && (saved.phone || saved.email)) {
-        session = saved;
-        document.getElementById("custPhoneInput").value = saved.phone || "";
-        document.getElementById("custEmailInput").value = saved.email || "";
-        syncCustomerOrders(session, { useCacheFirst: true });
+    function renderClinicTable() {
+      document.getElementById("clinicCountBadge").textContent = String(appointments.length);
+      const tbody = document.getElementById("clinicBody");
+      if (!appointments.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#64748B;">No clinic appointments found.</td></tr>`;
+        return;
       }
-    } catch (_) {}
+
+      tbody.innerHTML = appointments.map((a, idx) => {
+        const phone = String(a.phone || "").replace(/\D/g, "").slice(-10);
+        const waMsg = encodeURIComponent(
+          `Hello ${a.name}, your ENT appointment with Dr. Soumya Ranjan Das at TRILAX HEALTHCARE, Rajendra Nagar, Cuttack is scheduled for ${a.date} (${a.slot}). Call 7381987345 for help.`
+        );
+        return `
+          <tr>
+            <td><strong>${esc(a.id)}</strong></td>
+            <td><strong>${esc(a.name)}</strong><div style="font-size:12px;color:#475569;">${esc(phone)}</div></td>
+            <td><strong>${esc(a.date)}</strong><div style="font-size:12px;color:#0F766E;">${esc(a.slot)}</div></td>
+            <td>${esc(a.notes || "-")}</td>
+            <td>
+              <select class="status-select" data-appt-status-idx="${idx}">
+                ${["Scheduled", "Checked In", "Completed", "Cancelled"].map((st) =>
+                  `<option value="${st}" ${a.status === st ? "selected" : ""}>${st}</option>`
+                ).join("")}
+              </select>
+            </td>
+            <td>
+              <div class="actions-col">
+                <a class="btn btn-mint btn-sm" style="text-decoration:none;justify-content:center;" target="_blank" rel="noopener" href="https://wa.me/91${esc(phone)}?text=${waMsg}">💬 WhatsApp Reminder</a>
+                <button type="button" class="btn btn-red btn-sm" data-appt-del-idx="${idx}">🗑️ Remove</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportDailyExcel() {
+      const scoped = getDateFilteredOrders();
+      const filterLabel = document.getElementById("dateFilter").value === "CUSTOM"
+        ? (document.getElementById("customDateInput").value || "custom")
+        : document.getElementById("dateFilter").value.toLowerCase();
+
+      let totalAmount = 0;
+      let totalCash = 0;
+      let totalUpi = 0;
+
+      const bodyRows = scoped.map((o) => {
+        const amt = getOrderTotal(o);
+        totalAmount += amt;
+        if (o.collectionMode === "Cash Collected") totalCash += amt;
+        if (o.collectionMode === "PhonePe / UPI Collected") totalUpi += amt;
+
+        return `
+          <tr>
+            <td>${esc(o.orderId)}</td>
+            <td>${esc(o.date)}</td>
+            <td>${esc(o.name)}</td>
+            <td>${esc(o.phone)}</td>
+            <td>${esc(o.address)}</td>
+            <td>${esc(o.itemsText).replace(/\n/g, "<br/>")}</td>
+            <td style="text-align:right;">${Number(amt || 0).toFixed(2)}</td>
+            <td>${esc(o.paymentMode)}</td>
+            <td>${esc(o.collectionMode)}</td>
+            <td>${o.isPaid ? "PAID" : "UNPAID"}</td>
+            <td>${esc(o.status)}</td>
+            <td>${esc(o.riderName)}</td>
+            <td>${esc(o.riderPhone)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const htmlWorkbook = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+          <style>
+            table { border-collapse: collapse; width: 100%; font-family: Calibri, Arial, sans-serif; }
+            th, td { border: 1px solid #CBD5E1; padding: 6px 8px; vertical-align: top; mso-number-format:"\\@"; }
+            th { background: #1E3A3A; color: #FFFFFF; font-weight: bold; }
+            tr.total-row td { background: #F1F5F9; font-weight: bold; }
+          </style>
+        </head>
+        <body>
+          <h3>TRILAX HEALTH CARE — Daily Orders Report (${esc(filterLabel)})</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Date</th>
+                <th>Customer Name</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Medicines</th>
+                <th>Total (INR)</th>
+                <th>Payment Mode</th>
+                <th>Collection Mode</th>
+                <th>Paid</th>
+                <th>Status</th>
+                <th>Delivery Boy</th>
+                <th>Delivery Boy Phone</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${bodyRows || `<tr><td colspan="13">No orders for selected filter.</td></tr>`}
+              <tr class="total-row">
+                <td colspan="6">TOTAL (${scoped.length} Orders)</td>
+                <td style="text-align:right;">${totalAmount.toFixed(2)}</td>
+                <td colspan="6">Cash Collected: ${totalCash.toFixed(2)} | UPI Collected: ${totalUpi.toFixed(2)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["\ufeff", htmlWorkbook], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `trilax-daily-report-${filterLabel}-${toIsoDateKey(0)}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function printBill(o) {
+      const orderTotal = getOrderTotal(o);
+      const amt = Number(orderTotal || 0).toFixed(2);
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent("TRILAX HEALTH CARE")}&am=${encodeURIComponent(amt)}&cu=INR`;
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(upiUrl)}`;
+      const win = window.open("", "_blank", "width=820,height=920");
+      if (!win) return;
+      win.document.write(`
+        <html><head><title>Invoice - ${esc(o.orderId)}</title>
+        <style>
+          @page { size: A4 portrait; margin: 14mm; }
+          body { font-family: Arial, Helvetica, sans-serif; font-size: 12.5px; color: #0F172A; margin: 0; }
+          .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1E3A3A; padding-bottom: 10px; margin-bottom: 14px; }
+          .header h1 { margin: 0; font-size: 20px; color: #1E3A3A; }
+          .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+          .box { border: 1px solid #CBD5E1; border-radius: 6px; padding: 10px 12px; background: #F8FAFC; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+          th, td { border: 1px solid #CBD5E1; padding: 8px 10px; text-align: left; vertical-align: top; }
+          th { background: #F1F5F9; color: #1E3A3A; }
+          .summary { display: flex; justify-content: space-between; align-items: center; border-top: 2px solid #0F172A; padding-top: 12px; }
+          .total { font-size: 17px; font-weight: 800; }
+          .qr-box { text-align: right; }
+          .qr-box img { width: 110px; height: 110px; }
+          .footer { margin-top: 18px; font-size: 11px; color: #475569; text-align: center; }
+        </style></head><body>
+          <div class="header">
+            <div>
+              <h1>TRILAX HEALTH CARE</h1>
+              <div>Rajendra Nagar, Madhupatna, Cuttack, Odisha</div>
+              <div>Phone: 7381987345 • GSTIN: 21AASFT0546Q1ZN • DL: Odisha Pharmacy</div>
+            </div>
+            <div style="text-align:right;">
+              <strong>TAX / RETAIL INVOICE</strong><br/>
+              Order ID: <strong>${esc(o.orderId)}</strong><br/>
+              Date: ${esc(o.date || "-")}
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="box">
+              <strong>Billed To / Customer</strong><br/>
+              Name: ${esc(o.name || "-")}<br/>
+              Mobile: ${esc(o.phone || "-")}<br/>
+              Address: ${esc(o.address || "-")}
+            </div>
+            <div class="box">
+              <strong>Payment &amp; Dispatch</strong><br/>
+              Payment Mode: ${esc(o.paymentMode || "-")}<br/>
+              Status: ${esc(o.status || "-")}<br/>
+              Delivery Boy: ${esc(o.riderName || "-")}${o.riderPhone ? ` (${esc(o.riderPhone)})` : ""}
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width:72%;">Particulars / Medicines</th>
+                <th style="width:14%;">Payment</th>
+                <th style="width:14%;text-align:right;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="white-space:pre-line;">${esc(o.itemsText || "-")}</td>
+                <td>${o.isPaid ? "PAID" : "UNPAID"}</td>
+                <td style="text-align:right;">${formatINR(orderTotal)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="summary">
+            <div>
+              <div class="total">Grand Total: ${formatINR(orderTotal)}</div>
+              <div>Collection Status: ${esc(o.collectionMode || (o.isPaid ? "Paid" : "Pending"))}</div>
+            </div>
+            <div class="qr-box">
+              <img src="${qrSrc}" alt="UPI QR" onerror="this.style.display='none'" />
+              <div style="font-size:11px;">UPI: ${esc(UPI_VPA)}</div>
+            </div>
+          </div>
+
+          <div class="footer">Thank you for choosing TRILAX HEALTH CARE. Please retain this invoice for your records.</div>
+          <script>window.onload=function(){window.print();window.close();}<\/script>
+        </body></html>
+      `);
+      win.document.close();
+    }
+
+    async function fetchAppointments() {
+      const localAppts = loadArray(CLINIC_APPT_KEY);
+      try {
+        const data = await fetchEndpointPayload(APPOINTMENTS_ENDPOINT);
+        const raw = extractRawRows(data, ["appointments", "data", "rows", "orders"]);
+        const remote = raw.map(normalizeAppointment);
+        const byId = new Map();
+        for (const a of [...remote, ...localAppts]) {
+          if (a.id) byId.set(a.id, a);
+        }
+        appointments = [...byId.values()];
+      } catch (_) {
+        appointments = localAppts;
+      }
+      renderClinicTable();
+    }
+
+    async function fetchOrders(isBackground = false) {
+      const syncMeta = document.getElementById("syncMeta");
+      if (!isBackground) syncMeta.textContent = "Syncing...";
+      try {
+        const data = await fetchEndpointPayload(ORDERS_ENDPOINT);
+        const rawList = extractRawRows(data, ["orders", "data", "rows", "items", "records"]);
+        const deletedMap = loadMap(DELETED_IDS_KEY);
+        const parsed = deduplicateOrdersById(
+          rawList
+            .map(normalizeRow)
+            .reverse()
+            .filter((o) => !deletedMap[o.orderId])
+        );
+
+        if (knownOrderIds.size > 0) {
+          const newOrders = parsed.filter((o) => o.orderId && !knownOrderIds.has(o.orderId));
+          if (newOrders.length > 0) {
+            playLoudAlertSound();
+            for (const ord of newOrders) {
+              triggerWindowsDesktopAlert(
+                "🚨 NEW MEDICINE ORDER - TRILAX",
+                `Customer: ${ord.name || "Customer"} | Amount: ${formatINR(getOrderTotal(ord))} | Click to open Admin`,
+                "orders",
+                `order-${ord.orderId}`
+              );
+            }
+          }
+        }
+        knownOrderIds = new Set(parsed.map((o) => o.orderId).filter(Boolean));
+
+        orders = parsed;
+        renderStatsAndTable();
+        const nowStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        syncMeta.textContent = `Last synced: ${nowStr} (${orders.length} orders)`;
+      } catch (_) {
+        syncMeta.textContent = "Sync failed — tap Refresh";
+      }
+    }
+
+    function handleRiderOrCollectionUpdate(el) {
+      const nameInp = el.closest("[data-rider-name-idx]");
+      if (nameInp) {
+        const idx = Number(nameInp.dataset.riderNameIdx);
+        const o = orders[idx];
+        if (!o) return;
+        o.riderName = nameInp.value;
+        persistRiderMeta(o);
+        renderSummaryCards();
+        syncRowVisuals(idx, o);
+        return;
+      }
+
+      const phoneInp = el.closest("[data-rider-phone-idx]");
+      if (phoneInp) {
+        const idx = Number(phoneInp.dataset.riderPhoneIdx);
+        const o = orders[idx];
+        if (!o) return;
+        const cleaned = phoneInp.value.replace(/\D/g, "").slice(-10);
+        if (phoneInp.value !== cleaned) phoneInp.value = cleaned;
+        o.riderPhone = cleaned;
+        persistRiderMeta(o);
+        renderSummaryCards();
+        syncRowVisuals(idx, o);
+        return;
+      }
+
+      const colSel = el.closest("[data-collection-idx]");
+      if (colSel) {
+        const idx = Number(colSel.dataset.collectionIdx);
+        const o = orders[idx];
+        if (!o) return;
+        o.collectionMode = colSel.value;
+        o.isPaid = o.collectionMode !== "Pending";
+        const paidMap = loadMap(PAID_MAP_KEY);
+        paidMap[o.orderId] = o.isPaid;
+        saveMap(PAID_MAP_KEY, paidMap);
+        persistRiderMeta(o);
+        renderSummaryCards();
+        syncRowVisuals(idx, o);
+      }
+    }
+
+    const ordersBodyEl = document.getElementById("ordersBody");
+
+    ordersBodyEl.addEventListener("input", (e) => {
+      handleRiderOrCollectionUpdate(e.target);
+    });
+
+    ordersBodyEl.addEventListener("change", (e) => {
+      const statusSel = e.target.closest("[data-status-idx]");
+      if (statusSel) {
+        const idx = Number(statusSel.dataset.statusIdx);
+        const o = orders[idx];
+        if (!o) return;
+        o.status = statusSel.value;
+        const map = loadMap(STATUS_MAP_KEY);
+        map[o.orderId] = o.status;
+        saveMap(STATUS_MAP_KEY, map);
+
+        const pointsEarned = Math.floor(getOrderTotal(o) / 300);
+
+        if (o.status === "Delivered") {
+          o.pointsEarned = pointsEarned;
+          creditOrderLoyaltyPointsIfEligible(o);
+        }
+
+        syncOrderStatusToBackend(o, pointsEarned).then((res) => {
+          if (res && res.ok === false) {
+            console.warn("Backend status update failed:", res.error || res);
+          }
+        });
+
+        renderSummaryCards();
+        return;
+      }
+
+      handleRiderOrCollectionUpdate(e.target);
+    });
+
+    ordersBodyEl.addEventListener("click", (e) => {
+      const paidBtn = e.target.closest("[data-toggle-paid]");
+      if (paidBtn) {
+        const idx = Number(paidBtn.dataset.togglePaid);
+        const o = orders[idx];
+        if (!o) return;
+        o.isPaid = !o.isPaid;
+        if (!o.isPaid) {
+          o.collectionMode = "Pending";
+        } else if (o.collectionMode === "Pending") {
+          o.collectionMode = isUpiPayment(o.paymentMode) ? "PhonePe / UPI Collected" : "Cash Collected";
+        }
+        const paidMap = loadMap(PAID_MAP_KEY);
+        paidMap[o.orderId] = o.isPaid;
+        saveMap(PAID_MAP_KEY, paidMap);
+        persistRiderMeta(o);
+        renderSummaryCards();
+        syncRowVisuals(idx, o);
+        return;
+      }
+
+      const printBtn = e.target.closest("[data-print-idx]");
+      if (printBtn) {
+        const idx = Number(printBtn.dataset.printIdx);
+        const o = orders[idx];
+        if (o) printBill(o);
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-delete-idx]");
+      if (delBtn) {
+        const idx = Number(delBtn.dataset.deleteIdx);
+        const o = orders[idx];
+        if (!o) return;
+        const ok = confirm(`Delete Order #${o.orderId} (${o.name || "Customer"}) from the admin dashboard?`);
+        if (!ok) return;
+        const deletedMap = loadMap(DELETED_IDS_KEY);
+        deletedMap[o.orderId] = true;
+        saveMap(DELETED_IDS_KEY, deletedMap);
+        orders.splice(idx, 1);
+        renderStatsAndTable();
+      }
+    });
+
+    document.getElementById("addClinicApptForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const appt = {
+        id: "ENT-" + String(Date.now()).slice(-5),
+        name: document.getElementById("apptPatientName").value.trim(),
+        phone: document.getElementById("apptPatientPhone").value.replace(/\D/g, "").slice(-10),
+        date: document.getElementById("apptDate").value,
+        slot: document.getElementById("apptSlot").value.trim(),
+        notes: document.getElementById("apptNotes").value.trim(),
+        status: "Scheduled"
+      };
+      appointments.unshift(appt);
+      saveArray(CLINIC_APPT_KEY, appointments);
+      renderClinicTable();
+      e.target.reset();
+      document.getElementById("apptDate").value = toIsoDateKey(0);
+    });
+
+    document.getElementById("clinicBody").addEventListener("change", (e) => {
+      const sel = e.target.closest("[data-appt-status-idx]");
+      if (!sel) return;
+      const idx = Number(sel.dataset.apptStatusIdx);
+      if (!appointments[idx]) return;
+      appointments[idx].status = sel.value;
+      saveArray(CLINIC_APPT_KEY, appointments);
+    });
+
+    document.getElementById("clinicBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-appt-del-idx]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.apptDelIdx);
+      if (!appointments[idx]) return;
+      if (!confirm(`Remove clinic appointment for ${appointments[idx].name}?`)) return;
+      appointments.splice(idx, 1);
+      saveArray(CLINIC_APPT_KEY, appointments);
+      renderClinicTable();
+    });
+
+    const requestsBodyEl = document.getElementById("requestsBody");
+    requestsBodyEl.addEventListener("click", (e) => {
+      const availBtn = e.target.closest("[data-req-avail-idx]");
+      if (availBtn) {
+        const idx = Number(availBtn.dataset.reqAvailIdx);
+        const req = medicineRequests[idx];
+        if (!req) return;
+        req.status = "Available";
+        req.acknowledged = true;
+
+        const rawList = loadArray(MEDICINE_REQUESTS_KEY);
+        if (rawList[idx] && typeof rawList[idx] === "object") {
+          rawList[idx].status = "Available";
+          rawList[idx].acknowledged = true;
+        } else if (req.id) {
+          const match = rawList.find((item) => item && String(item.id ?? item.requestId ?? "") === String(req.id));
+          if (match) {
+            match.status = "Available";
+            match.acknowledged = true;
+          }
+        }
+        saveArray(MEDICINE_REQUESTS_KEY, rawList);
+        lastRequestsSnapshot = JSON.stringify(rawList);
+
+        renderMedicineRequestsTable();
+        updateMedicineRequestAlerts(true);
+
+        const waHref = availBtn.dataset.reqWa || "https://wa.me/";
+        window.open(waHref, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-req-del-idx]");
+      if (delBtn) {
+        const idx = Number(delBtn.dataset.reqDelIdx);
+        const req = medicineRequests[idx];
+        if (!req) return;
+        if (!confirm(`Delete medicine request for ${req.medicineName || "this item"}?`)) return;
+
+        const rawList = loadArray(MEDICINE_REQUESTS_KEY);
+        if (idx >= 0 && idx < rawList.length) {
+          rawList.splice(idx, 1);
+        }
+        saveArray(MEDICINE_REQUESTS_KEY, rawList);
+        lastRequestsSnapshot = JSON.stringify(rawList);
+
+        medicineRequests.splice(idx, 1);
+        renderMedicineRequestsTable();
+        updateMedicineRequestAlerts(true);
+      }
+    });
+
+    const tabOrdersBtn = document.getElementById("tabOrdersBtn");
+    const tabClinicBtn = document.getElementById("tabClinicBtn");
+    const tabRequestsBtn = document.getElementById("tabRequestsBtn");
+
+    function activateTab(tabName) {
+      activeTab = tabName;
+      const isOrders = tabName === "orders";
+      const isClinic = tabName === "clinic";
+      const isRequests = tabName === "requests";
+
+      tabOrdersBtn.classList.toggle("active", isOrders);
+      tabClinicBtn.classList.toggle("active", isClinic);
+      tabRequestsBtn.classList.toggle("active", isRequests);
+
+      tabOrdersBtn.setAttribute("aria-selected", String(isOrders));
+      tabClinicBtn.setAttribute("aria-selected", String(isClinic));
+      tabRequestsBtn.setAttribute("aria-selected", String(isRequests));
+
+      document.getElementById("ordersSection").style.display = isOrders ? "" : "none";
+      document.getElementById("clinicSection").style.display = isClinic ? "" : "none";
+      document.getElementById("requestsSection").style.display = isRequests ? "" : "none";
+
+      if (isRequests) {
+        acknowledgePendingRequestsInStorage();
+      } else {
+        updateMedicineRequestAlerts(true);
+      }
+    }
+
+    tabOrdersBtn.addEventListener("click", () => activateTab("orders"));
+    tabClinicBtn.addEventListener("click", () => activateTab("clinic"));
+    tabRequestsBtn.addEventListener("click", () => activateTab("requests"));
+    document.getElementById("topMedicineAlertBadge").addEventListener("click", () => activateTab("requests"));
+
+    document.getElementById("cutRibbonBtn").addEventListener("click", closeRibbonOverlay);
+    document.getElementById("testRibbonBtn").addEventListener("click", () => openRibbonOverlay(true));
+
+    document.getElementById("desktopAlertsBtn").addEventListener("click", async () => {
+      await requestDesktopNotificationPermission();
+      if ("Notification" in window && Notification.permission === "granted") {
+        triggerWindowsDesktopAlert(
+          "TRILAX HEALTH CARE Alerts Enabled",
+          "Windows desktop notifications are active for new orders and medicine requests.",
+          activeTab,
+          "trilax-enabled"
+        );
+      }
+    });
+
+    document.getElementById("testDesktopAlertBtn").addEventListener("click", async () => {
+      await requestDesktopNotificationPermission();
+      playLoudAlertSound();
+      if ("Notification" in window && Notification.permission === "granted") {
+        triggerWindowsDesktopAlert(
+          "🚨 NEW MEDICINE ORDER - TRILAX",
+          "Customer: Test Patient | Amount: ₹450.00 | Click to open Admin",
+          "orders",
+          "trilax-test-popup"
+        );
+      } else {
+        alert("Please allow browser/Windows notifications to test desktop popups.");
+      }
+    });
+
+    document.getElementById("dateFilter").addEventListener("change", (e) => {
+      const customInp = document.getElementById("customDateInput");
+      customInp.style.display = e.target.value === "CUSTOM" ? "" : "none";
+      if (e.target.value === "CUSTOM" && !customInp.value) {
+        customInp.value = toIsoDateKey(0);
+      }
+      renderStatsAndTable();
+    });
+    document.getElementById("customDateInput").addEventListener("change", renderStatsAndTable);
+    document.getElementById("searchInput").addEventListener("input", renderStatsAndTable);
+    document.getElementById("statusFilter").addEventListener("change", renderStatsAndTable);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportDailyExcel);
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      syncMedicineRequestsFromStorage(false);
+      fetchOrders(false);
+      fetchAppointments();
+      lastRemotePollAt = Date.now();
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? "🔔 New Order Sound Alert: ON" : "🔕 New Order Sound Alert: OFF";
+    });
+
+    document.getElementById("shareLaunchBtn").addEventListener("click", async () => {
+      const msg = "TRILAX HEALTH CARE (Rajendra Nagar, Madhupatna, Cuttack) — Medicines 15% OFF, Insulin 10% OFF, +1% 1st-order bonus. Call 7381987345.";
+      try {
+        await navigator.clipboard.writeText(msg);
+        alert("Launch message copied to clipboard!");
+      } catch (_) {
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      }
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === MEDICINE_REQUESTS_KEY || e.key === null) {
+        syncMedicineRequestsFromStorage(false);
+      }
+    });
+
+    document.addEventListener("pointerdown", () => {
+      if ("Notification" in window && Notification.permission === "default") {
+        requestDesktopNotificationPermission();
+      }
+    }, { once: true });
+
+    updateDesktopAlertsButtonLabel();
+    document.getElementById("apptDate").value = toIsoDateKey(0);
+    syncMedicineRequestsFromStorage(true);
+    fetchOrders(false);
+    fetchAppointments();
+    lastRemotePollAt = Date.now();
+    checkScheduledRibbonLaunch();
+
+    setInterval(() => {
+      syncMedicineRequestsFromStorage(false);
+      checkScheduledRibbonLaunch();
+      const now = Date.now();
+      if (now - lastRemotePollAt >= 30000) {
+        lastRemotePollAt = now;
+        fetchOrders(true);
+        fetchAppointments();
+      }
+    }, 1000);
   </script>
 </body>
 </html>
