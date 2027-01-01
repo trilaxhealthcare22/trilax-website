@@ -1150,7 +1150,7 @@
         window[cbName] = (payload) => { if (!settled) { settled = true; clearTimeout(timer); cleanup(); resolve(payload); } };
         script.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); cleanup(); reject(new Error("Orders JSONP error")); } };
         const sep = SHEET_SYNC_URL.includes("?") ? "&" : "?";
-        script.src = `${SHEET_SYNC_URL}${sep}action=getCustomerOrders&phone=${encodeURIComponent(phone || "")}&callback=${encodeURIComponent(cbName)}`;
+        script.src = `${SHEET_SYNC_URL}${sep}action=track&phone=${encodeURIComponent(phone || "")}&callback=${encodeURIComponent(cbName)}`;
         document.body.appendChild(script);
       });
     }
@@ -1171,7 +1171,7 @@
       } catch (_) {
         try {
           const sep = SHEET_SYNC_URL.includes("?") ? "&" : "?";
-          const res = await fetch(`${SHEET_SYNC_URL}${sep}action=getCustomerOrders&phone=${encodeURIComponent(normalized)}`, { cache: "no-store" });
+          const res = await fetch(`${SHEET_SYNC_URL}${sep}action=track&phone=${encodeURIComponent(normalized)}`, { cache: "no-store" });
           if (res.ok) rawPayload = await res.json();
         } catch (_) {}
       }
