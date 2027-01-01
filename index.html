@@ -1683,25 +1683,154 @@
         return { ...item, type, packSize: pack, selectedPackSize: pack };
       });
     let orderHistory = JSON.parse(localStorage.getItem("trilax_orders") || "[]");
+    let remoteBackendOrdersCache = [];
+    let lastBackendOrdersFetch = { phone: "", ts: 0 };
 
     function isOrderDelivered(order) {
       if (!order || typeof order !== "object") return false;
-      const status = String(order.status || order.orderStatus || order.deliveryStatus || "").trim().toLowerCase();
+      const status = String(order.status || order.Status || order.orderStatus || order.deliveryStatus || "").trim().toLowerCase();
       return status === "delivered";
+    }
+
+    function getOrderAmountValue(order) {
+      if (!order || typeof order !== "object") return 0;
+      const raw = order.OrderTotal ?? order.orderTotal ?? order.payableTotal ?? order.totalAmount ?? order.grandTotal ?? order.payable ?? order.amount ?? order.total ?? 0;
+      const cleaned = String(raw).replace(/[₹,\s]/g, "");
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) && num > 0 ? num : 0;
     }
 
     function getOrderPointsEarned(order) {
       if (!order || typeof order !== "object") return 0;
-      const val = order.pointsEarned ?? order.pendingPoints ?? order.earnedPoints ?? 0;
-      const num = parseInt(val, 10);
+      const val = order.PointsEarned ?? order.pointsEarned ?? order.pendingPoints ?? order.earnedPoints ?? 0;
+      const num = parseInt(String(val).replace(/[^\d-]/g, ""), 10);
       return Number.isFinite(num) && num > 0 ? num : 0;
     }
 
     function getOrderPointsRedeemed(order) {
       if (!order || typeof order !== "object") return 0;
-      const val = order.redeemedPoints ?? order.pointsRedeemed ?? 0;
-      const num = parseInt(val, 10);
+      const val = order.PointsRedeemed ?? order.pointsRedeemed ?? order.redeemedPoints ?? 0;
+      const num = parseInt(String(val).replace(/[^\d-]/g, ""), 10);
       return Number.isFinite(num) && num > 0 ? num : 0;
+    }
+
+    function normalizeBackendOrder(row) {
+      if (!row || typeof row !== "object") return null;
+      const orderId = String(row.orderId || row.OrderId || row.order_id || row.id || "").trim();
+      const phone = normalizePhone10(row.phone || row.Phone || row.mobile || row.Mobile || row.customerPhone || "");
+      const status = String(row.status || row.Status || row.orderStatus || row.deliveryStatus || "Pending").trim();
+      const orderTotal = getOrderAmountValue(row);
+      const rawEarned = row.PointsEarned ?? row.pointsEarned ?? row.earnedPoints ?? row.pendingPoints;
+      const parsedEarned = parseInt(String(rawEarned ?? "").replace(/[^\d-]/g, ""), 10);
+      const pointsEarned = Number.isFinite(parsedEarned) && parsedEarned > 0 ? parsedEarned : Math.floor(orderTotal / 300);
+      const rawRedeemed = row.PointsRedeemed ?? row.pointsRedeemed ?? row.redeemedPoints ?? 0;
+      const parsedRedeemed = parseInt(String(rawRedeemed).replace(/[^\d-]/g, ""), 10);
+      const redeemedPoints = Number.isFinite(parsedRedeemed) && parsedRedeemed > 0 ? parsedRedeemed : 0;
+      const tsRaw = row.timestamp || row.Timestamp || row.date || row.Date || "";
+      const tsMs = typeof row.orderTimestamp === "number" ? row.orderTimestamp : Date.parse(tsRaw);
+
+      return {
+        ...row,
+        orderId,
+        phone,
+        status,
+        total: orderTotal,
+        payableTotal: orderTotal,
+        pointsEarned,
+        redeemedPoints,
+        timestamp: Number.isFinite(tsMs) && tsMs > 0 ? new Date(tsMs).toISOString() : new Date().toISOString(),
+        orderTimestamp: Number.isFinite(tsMs) && tsMs > 0 ? tsMs : Date.now()
+      };
+    }
+
+    function extractOrdersArrayFromBackend(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (payload && typeof payload === "object") {
+        for (const k of ["orders", "rows", "data", "items", "records"]) {
+          if (Array.isArray(payload[k])) return payload[k];
+        }
+      }
+      return [];
+    }
+
+    function fetchOrdersJSONP(phone, timeoutMs = 9000) {
+      return new Promise((resolve, reject) => {
+        const cbName = "trilaxOrdersCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        let settled = false;
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        };
+        const timer = setTimeout(() => { if (!settled) { settled = true; cleanup(); reject(new Error("Orders JSONP timeout")); } }, timeoutMs);
+        window[cbName] = (payload) => { if (!settled) { settled = true; clearTimeout(timer); cleanup(); resolve(payload); } };
+        script.onerror = () => { if (!settled) { settled = true; clearTimeout(timer); cleanup(); reject(new Error("Orders JSONP error")); } };
+        const sep = SHEET_SYNC_URL.includes("?") ? "&" : "?";
+        script.src = `${SHEET_SYNC_URL}${sep}action=orders&phone=${encodeURIComponent(phone || "")}&callback=${encodeURIComponent(cbName)}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function fetchCustomerOrdersFromBackend(phone = "", force = false) {
+      const normalized = normalizePhone10(phone) || normalizePhone10(getLoggedInCustomer()?.phone) || normalizePhone10(document.getElementById("custPhone")?.value);
+      if (!normalized || !SHEET_SYNC_URL) return [];
+
+      const now = Date.now();
+      if (!force && lastBackendOrdersFetch.phone === normalized && (now - lastBackendOrdersFetch.ts) < 20000 && remoteBackendOrdersCache.length > 0) {
+        return remoteBackendOrdersCache.filter(o => !o.phone || o.phone === normalized);
+      }
+
+      let rawPayload = null;
+      try {
+        rawPayload = await fetchOrdersJSONP(normalized);
+      } catch (_) {
+        try {
+          const sep = SHEET_SYNC_URL.includes("?") ? "&" : "?";
+          const res = await fetch(`${SHEET_SYNC_URL}${sep}action=orders&phone=${encodeURIComponent(normalized)}`, { cache: "no-store" });
+          if (res.ok) rawPayload = await res.json();
+        } catch (_) {}
+      }
+
+      const normalizedOrders = extractOrdersArrayFromBackend(rawPayload)
+        .map(normalizeBackendOrder)
+        .filter(o => o && (!o.phone || o.phone === normalized));
+
+      lastBackendOrdersFetch = { phone: normalized, ts: now };
+      if (normalizedOrders.length > 0) {
+        remoteBackendOrdersCache = normalizedOrders;
+        const customers = loadCustomers();
+        const cust = customers[normalized];
+        const existingOrders = cust && Array.isArray(cust.orders) ? cust.orders : [];
+        const byId = new Map();
+        [...existingOrders, ...orderHistory, ...normalizedOrders].forEach(o => {
+          if (!o || typeof o !== "object") return;
+          const key = o.orderId || `${o.timestamp || ""}_${o.phone || ""}`;
+          const prev = byId.get(key);
+          byId.set(key, prev ? { ...prev, ...o, status: o.status || prev.status, pointsEarned: o.pointsEarned ?? prev.pointsEarned } : o);
+        });
+        const mergedList = Array.from(byId.values()).sort((a, b) => getOrderTimestampMs(b) - getOrderTimestampMs(a));
+        if (cust) {
+          cust.orders = mergedList.filter(isWithin30Days).slice(0, 30);
+          customers[normalized] = cust;
+          saveCustomers(customers);
+        }
+        orderHistory = mergedList.filter(isWithin30Days).slice(0, 20);
+        localStorage.setItem("trilax_orders", JSON.stringify(orderHistory));
+      }
+
+      refreshLoyaltyPointsBalance(normalized);
+      updateCartBadge();
+      if (document.getElementById("customerHistoryModal")?.classList.contains("open")) {
+        openCustomerHistoryModal();
+      }
+      if (document.getElementById("trackModal")?.classList.contains("open")) {
+        renderOrderHistory();
+      }
+      if (document.getElementById("checkoutModal")?.classList.contains("open")) {
+        renderCart();
+        renderHomeCartCard();
+      }
+      return normalizedOrders;
     }
 
     function computeUsableLoyaltyPoints(phone = "") {
@@ -1713,13 +1842,24 @@
         if (!Array.isArray(list)) return;
         list.forEach(o => {
           if (!o || typeof o !== "object") return;
-          if (normalized && normalizePhone10(o.phone) && normalizePhone10(o.phone) !== normalized) return;
-          const key = o.orderId || `${o.timestamp || ""}_${o.phone || ""}_${o.payableTotal ?? o.total ?? ""}`;
-          if (seenOrderIds.has(key)) return;
+          const oPhone = normalizePhone10(o.phone);
+          if (normalized && oPhone && oPhone !== normalized) return;
+          const key = String(o.orderId || `${o.timestamp || ""}_${oPhone}_${getOrderAmountValue(o)}`);
+          if (seenOrderIds.has(key)) {
+            const idx = allOrders.findIndex(item => String(item.orderId || "") === String(o.orderId || ""));
+            if (idx >= 0 && isOrderDelivered(o)) {
+              allOrders[idx] = { ...allOrders[idx], ...o, status: o.status };
+            }
+            return;
+          }
           seenOrderIds.add(key);
           allOrders.push(o);
         });
       };
+
+      if (normalized) {
+        pushUniqueOrders(remoteBackendOrdersCache.filter(o => !o.phone || o.phone === normalized));
+      }
 
       const customers = loadCustomers();
       if (normalized && customers[normalized] && Array.isArray(customers[normalized].orders)) {
@@ -1740,7 +1880,9 @@
       allOrders.forEach(o => {
         redeemedTotal += getOrderPointsRedeemed(o);
         if (isOrderDelivered(o)) {
-          deliveredEarned += getOrderPointsEarned(o);
+          const explicitEarned = getOrderPointsEarned(o);
+          const derivedEarned = explicitEarned > 0 ? explicitEarned : Math.floor(getOrderAmountValue(o) / 300);
+          deliveredEarned += derivedEarned;
         }
       });
 
@@ -1770,7 +1912,6 @@
       searchDebounceTimer = setTimeout(handleMedicineSearch, 150);
     }
 
-    /* ---------- FEATURE 2: 2-SECOND AUTO-CLOSE & RESET FOR SEARCH DROPDOWN ---------- */
     let dropdownAutoCloseTimer = null;
 
     function resetSearchDropdownTimer() {
@@ -1957,7 +2098,7 @@
       return ts > 0 && (Date.now() - ts) <= THIRTY_DAYS_MS;
     }
 
-    /* ---------- FEATURE 3: FIREBASE + LOCALSTORAGE CUSTOMER PROFILE SYNC ---------- */
+    /* ---------- FIREBASE + LOCALSTORAGE CUSTOMER PROFILE SYNC ---------- */
     function loadCustomers() {
       try {
         const raw = JSON.parse(localStorage.getItem(CUSTOMERS_STORAGE_KEY) || "{}");
@@ -2267,6 +2408,7 @@
       applyCustomerProfileToCheckoutForm(synced, true);
 
       purgeExpiredCustomerBills();
+      await fetchCustomerOrdersFromBackend(phone, true);
       refreshLoyaltyPointsBalance(phone);
       updateCustomerHeaderUI();
       updateCartBadge();
@@ -2313,6 +2455,8 @@
     function logoutCustomer() {
       sessionStorage.removeItem(SESSION_PHONE_KEY);
       localStorage.removeItem(SESSION_PHONE_KEY);
+      remoteBackendOrdersCache = [];
+      lastBackendOrdersFetch = { phone: "", ts: 0 };
       refreshLoyaltyPointsBalance();
       updateCustomerHeaderUI();
       updateCartBadge();
@@ -2348,10 +2492,10 @@
       container.innerHTML = !orders.length
         ? `<p style="font-size:13px;color:var(--muted);padding:12px 0;">No orders or bills found within the last 30 days.</p>`
         : orders.map((o, idx) => {
-            const totalVal = Number(o.total ?? o.totalAmount ?? o.grandTotal ?? o.payable ?? o.payableTotal ?? 0);
+            const totalVal = getOrderAmountValue(o);
             const dateLabel = o.timestamp ? new Date(o.timestamp).toLocaleString() : "Recent";
             const canReorder = Array.isArray(o.cartSnapshot) && o.cartSnapshot.length > 0;
-            const pts = getOrderPointsEarned(o);
+            const pts = getOrderPointsEarned(o) || Math.floor(totalVal / 300);
             const ptsLabel = pts > 0
               ? (isOrderDelivered(o) ? ` • +${pts} pts credited` : ` • +${pts} pts pending delivery`)
               : "";
@@ -2382,7 +2526,7 @@
       const discTotal = (Number(order.categoryDiscount) || 0) + (Number(order.extraDiscount) || 0);
       const loyaltyDisc = Number(order.loyaltyDiscount) || 0;
       const deliveryFee = Number(order.deliveryFee) || 0;
-      const finalTotal = Number(order.total ?? order.totalAmount ?? order.grandTotal ?? order.payable ?? order.payableTotal ?? 0);
+      const finalTotal = getOrderAmountValue(order);
       lastReceiptData = order;
       document.getElementById("confirmHeading").textContent = "📄 Original Bill (30-Day Copy)";
       document.getElementById("confirmBanner").textContent = `Original Bill • Order #${order.orderId} (${order.customerName || cust.name})`;
@@ -2659,6 +2803,7 @@
           lastFetchedProfilePhone = digits;
           const remoteCust = await fetchCustomerProfileFromFirebase(digits);
           if (remoteCust) applyCustomerProfileToCheckoutForm(remoteCust, false);
+          await fetchCustomerOrdersFromBackend(digits);
         }
       }
       refreshLoyaltyPointsBalance(digits || phoneVal);
@@ -3017,6 +3162,7 @@
         applyCustomerProfileToCheckoutForm(cust, false);
         const remote = await fetchCustomerProfileFromFirebase(cust.phone);
         if (remote) applyCustomerProfileToCheckoutForm(remote, false);
+        await fetchCustomerOrdersFromBackend(cust.phone);
       }
       refreshLoyaltyPointsBalance(document.getElementById("custPhone")?.value || "");
       updateCartBadge();
@@ -3285,7 +3431,7 @@
       clearTimeout(receiptAutoCloseTimer);
       if (!lastReceiptData) return;
       const r = lastReceiptData;
-      const totalVal = Number(r.total ?? r.totalAmount ?? r.grandTotal ?? r.payable ?? r.payableTotal ?? 0);
+      const totalVal = getOrderAmountValue(r);
       const msg = `TRILAX HEALTHCARE RECEIPT\nOrder #${r.orderId}\nCustomer: ${r.customerName}\nItems: ${r.items}\nSlot: ${r.deliverySlot}\nPayment: ${r.paymentMode}\nTotal: ₹${totalVal.toFixed(2)}\nPh: 7381987345`;
       window.open(`https://wa.me/91${STORE_PHONE}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
       receiptAutoCloseTimer = setTimeout(() => closeModal("receiptModal"), 5000);
@@ -3315,8 +3461,8 @@
       const el = document.getElementById("orderHistoryList");
       if (!orderHistory.length) { el.innerHTML = `<p style="font-size:13px;color:var(--muted);">No past orders yet. Place your first order to unlock 1-Click Reorder!</p>`; return; }
       el.innerHTML = orderHistory.map((o, idx) => {
-        const displayTotal = Number(o.total ?? o.totalAmount ?? o.grandTotal ?? o.payable ?? o.payableTotal ?? 0);
-        const pts = getOrderPointsEarned(o);
+        const displayTotal = getOrderAmountValue(o);
+        const pts = getOrderPointsEarned(o) || Math.floor(displayTotal / 300);
         const ptsText = pts > 0 ? (isOrderDelivered(o) ? ` • +${pts} pts earned` : ` • +${pts} pts after delivery`) : "";
         return `<div class="checkout-panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><strong>#${o.orderId}</strong><span style="font-size:12px;color:var(--emerald);font-weight:700;">₹${displayTotal.toFixed(2)}</span></div><p style="font-size:12px;color:var(--muted);margin-bottom:8px;">${o.items} (${escapeAttr(o.status || "Pending")}${escapeAttr(ptsText)})</p><button type="button" class="btn-outline" onclick="reorderItems(${idx})">🔄 1-Click Reorder</button></div>`;
       }).join("");
@@ -3488,7 +3634,14 @@
     function installAppPrompt() { alert("To install Trilax Healthcare App: tap your browser menu (⋮ or Share) and choose 'Add to Home Screen'."); }
 
     function openModal(id) {
-      if (id === "pointsModal") { refreshLoyaltyPointsBalance(); updateCartBadge(); }
+      if (id === "pointsModal") {
+        const activePhone = normalizePhone10(getLoggedInCustomer()?.phone) || normalizePhone10(document.getElementById("custPhone")?.value) || "";
+        refreshLoyaltyPointsBalance(activePhone);
+        updateCartBadge();
+        if (activePhone) {
+          fetchCustomerOrdersFromBackend(activePhone, true);
+        }
+      }
       if (id === "trackModal") renderOrderHistory();
       if (id === "refillModal") renderReminders();
       if (id === "appointmentModal") { document.getElementById("aptFormWrap").style.display = "block"; document.getElementById("aptSlipWrap").style.display = "none"; }
@@ -3505,11 +3658,10 @@
       if (cust && cust.phone) {
         applyCustomerProfileToCheckoutForm(cust, false);
         const remote = await fetchCustomerProfileFromFirebase(cust.phone);
-        if (remote) {
-          applyCustomerProfileToCheckoutForm(remote, false);
-          refreshLoyaltyPointsBalance(cust.phone);
-          updateCartBadge();
-        }
+        if (remote) applyCustomerProfileToCheckoutForm(remote, false);
+        await fetchCustomerOrdersFromBackend(cust.phone, true);
+        refreshLoyaltyPointsBalance(cust.phone);
+        updateCartBadge();
       }
     })();
     checkAvailableMedicineRequests();
