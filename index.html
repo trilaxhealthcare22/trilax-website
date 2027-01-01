@@ -3055,5 +3055,49 @@
     populateDoseSuggestions();
     loadLiveMedicines();
   </script>
+  <style>
+  /* ମୋବାଇଲ୍‌ରେ Place Order ବଟନ୍ ତଳେ ଯେପରି Footer Bar ନ ଘୋଡ଼ାଏ */
+  #checkoutModal, .modal-content, .checkout-body {
+    padding-bottom: 95px !important;
+  }
+  #placeOrderBtn, button[onclick*="placeOrder"], button[onclick*="submitOrder"] {
+    position: relative !important;
+    z-index: 9999 !important;
+    margin-bottom: 20px !important;
+  }
+</style>
+
+<script>
+  (function () {
+    let closeSearchTimer = null;
+
+    document.addEventListener("click", function (e) {
+      const searchInput = document.getElementById("searchInput") || document.querySelector('input[type="search"], input[placeholder*="Search"]');
+      const dropdown = document.querySelector(".search-dropdown");
+      if (!dropdown) return;
+
+      // 1. ଯଦି ଗ୍ରାହକ Add କିମ୍ବା + ବଟନ୍ ଦବାନ୍ତି, ତେବେ ୨ ସେକେଣ୍ଡ ଭିତରେ ଡ୍ରପ୍-ଡାଉନ୍ ବନ୍ଦ ହୋଇ ସର୍ଚ୍ଚ ବକ୍ସ ଖାଲି ହେବ
+      const clickedBtn = e.target.closest("button");
+      if (clickedBtn && dropdown.contains(clickedBtn)) {
+        const txt = (clickedBtn.textContent || "").trim();
+        if (txt === "Add" || txt === "+ Add" || txt === "+") {
+          clearTimeout(closeSearchTimer);
+          closeSearchTimer = setTimeout(function () {
+            dropdown.style.display = "none";
+            if (searchInput) {
+              searchInput.value = "";
+              searchInput.focus();
+            }
+          }, 1500); // ୧.୫ ସେକେଣ୍ଡରେ ବନ୍ଦ ହୋଇ ପୁଣି ସର୍ଚ୍ଚ ବକ୍ସକୁ ଆସିବ
+        }
+      }
+
+      // 2. ସର୍ଚ୍ଚ ବକ୍ସ ବାହାରେ କ୍ଲିକ୍ କଲେ ତୁରନ୍ତ ବନ୍ଦ ହେବ
+      if ((!searchInput || !searchInput.contains(e.target)) && !dropdown.contains(e.target)) {
+        dropdown.style.display = "none";
+      }
+    });
+  })();
+</script>
 </body>
 </html>
