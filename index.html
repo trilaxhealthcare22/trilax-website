@@ -1909,11 +1909,7 @@ function handleMedicineSearch() {
   </script>
   <!-- TRILAX HEALTHCARE 6-IN-1 UPGRADE BLOCK (Paste between </script> and </body>) -->
 <style>
-  .brand-title::first-letter, h1::first-letter {
-    font-size: 1.35em; font-weight: 900; color: #008542;
-    background: #ecfdf5; padding: 2px 8px; border-radius: 6px;
-    border: 1px solid #a7f3d0; margin-right: 3px;
-  }
+ 
   .med-row, .medicine-item, .search-item, [id*="medicine"] > div, [id*="search"] > div {
     background: #ffffff !important; border: 1px solid #e2e8f0 !important;
     border-radius: 12px !important; padding: 12px 14px !important;
@@ -1998,26 +1994,31 @@ function handleMedicineSearch() {
   };
 
   setInterval(() => {
-    // 2. Move MRP below product name
+    // 2. Move MRP Cleanly Below Product Name & Hide from Right Side
     document.querySelectorAll('button').forEach(btn => {
       if (btn.innerText.trim() === 'Add' || btn.innerText.trim().startsWith('-')) {
         const parent = btn.parentElement, row = parent ? parent.parentElement : null;
         if (parent && row && !row.dataset.mrpMoved) {
           const m = parent.innerText.match(/₹\s*\d+(\.\d+)?/);
           if (m) {
-            parent.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.includes('₹')) n.textContent = n.textContent.replace(m, '').trim(); });
+            const cleanPrice = m[0];
+            Array.from(parent.children).forEach(el => {
+              if (el.tagName !== 'BUTTON' && el.innerText.includes('₹')) el.style.display = 'none';
+            });
+            parent.childNodes.forEach(n => {
+              if (n.nodeType === 3 && n.textContent.includes('₹')) n.textContent = '';
+            });
             if (row.firstElementChild && row.firstElementChild !== parent) {
-              const b = document.createElement('div'); b.className = 'trilax-mrp-pill'; b.innerText = 'MRP: ' + m;
-              row.firstElementChild.appendChild(b); row.dataset.mrpMoved = 'true';
+              const b = document.createElement('div');
+              b.className = 'trilax-mrp-pill';
+              b.innerText = 'MRP: ' + cleanPrice;
+              row.firstElementChild.appendChild(b);
+              row.dataset.mrpMoved = 'true';
             }
           }
         }
       }
     });
-
-    // 3. Full Odia Translation
-    const isOdia = document.body.innerText.includes("ଆପଣଙ୍କ ପରିବାରର ମେଡିକାଲ ଦୋକାନ");
-    document.querySelectorAll('button, h1, h2, h3, h4, span, a, label').forEach(el => {
       if (el.children.length === 0) {
         const t = el.innerText.trim();
         if (isOdia && odiaMap[t]) { el.dataset.enText = t; el.innerText = odiaMap[t]; }
