@@ -2557,5 +2557,205 @@ window.open('https://' + 'wa.me/91' + item.phone + '?text=' + encodeURIComponent
 setTimeout(refreshTrxAdminData, 800);
 })();
 </script>
+  <!-- TRILAX ADMIN — COMPLETE IN-SYSTEM PURCHASE ORDER MANAGER -->
+<style>
+  #trxPurchaseSystemPanel {
+    max-width: 1100px; margin: 20px auto 40px; padding: 18px;
+    background: #ffffff; border: 2px solid #0284c7; border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08); font-family: system-ui, -apple-system, sans-serif;
+  }
+  .po-toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    justify-content: space-between; background: #f0f9ff; padding: 12px;
+    border-radius: 10px; border: 1px solid #bae6fd; margin-bottom: 12px;
+  }
+  .po-inp { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+  .po-table-wrap { max-height: 440px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+  .po-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .po-table th { position: sticky; top: 0; background: #0f172a; color: #fff; padding: 9px 10px; text-align: left; z-index: 2; }
+  .po-table td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; }
+  .po-badge-zero { background: #fee2e2; color: #b91c1c; font-weight: 700; padding: 2px 7px; border-radius: 4px; font-size: 11.5px; }
+  .po-badge-low { background: #fef3c7; color: #b45309; font-weight: 700; padding: 2px 7px; border-radius: 4px; font-size: 11.5px; }
+</style>
+
+<div id="trxPurchaseSystemPanel">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+    <div>
+      <h2 style="margin:0; color:#0369a1; font-size:18px;">📦 Smart Purchase Order System (Auto-Synced with Closing Stock)</h2>
+      <div id="poSyncStatus" style="font-size:12px; color:#64748b; margin-top:2px;">Click "Load Stock Requirement" to fetch live 0 &amp; Low Stock medicines</div>
+    </div>
+    <button type="button" onclick="loadLivePurchaseItems()" style="background:#0284c7; color:#fff; border:none; padding:9px 15px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer;">🔄 Load Stock Requirement</button>
+  </div>
+
+  <div class="po-toolbar">
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <input type="text" id="poSearchBox" placeholder="🔍 Search medicine..." oninput="renderPurchaseTable()" class="po-inp" style="width:190px;">
+      <select id="poStockFilter" onchange="renderPurchaseTable()" class="po-inp">
+        <option value="all">All Low Stock (0, 1, 2)</option>
+        <option value="zero">Only 0 Stock (Urgent)</option>
+        <option value="one">1 &amp; 2 Stock Only</option>
+      </select>
+      <input type="text" id="poDistributorName" placeholder="Distributor Name (Optional)" class="po-inp" style="width:185px;">
+      <input type="tel" id="poDistributorPhone" placeholder="Distributor WhatsApp No." class="po-inp" style="width:175px;">
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" onclick="sendSelectedPurchaseWhatsApp()" style="background:#16a34a; color:#fff; border:none; padding:8px 14px; border-radius:7px; font-weight:700; font-size:13px; cursor:pointer;">📲 Send Order on WhatsApp (<span id="poSelectedCount">0</span>)</button>
+      <button type="button" onclick="downloadSelectedPurchaseCSV()" style="background:#0f172a; color:#fff; border:none; padding:8px 14px; border-radius:7px; font-weight:700; font-size:13px; cursor:pointer;">📥 Download Excel / CSV</button>
+    </div>
+  </div>
+
+  <div class="po-table-wrap">
+    <table class="po-table">
+      <thead>
+        <tr>
+          <th style="width:36px;"><input type="checkbox" id="poSelectAllChk" checked onchange="toggleAllPoRows(this.checked)"></th>
+          <th>Medicine Name</th>
+          <th>Pack</th>
+          <th>MRP</th>
+          <th>Closing Stock</th>
+          <th style="width:110px;">Order Qty</th>
+        </tr>
+      </thead>
+      <tbody id="poTableBody">
+        <tr><td colspan="6" style="text-align:center; padding:20px; color:#64748b;">Loading stock requirement from Google Sheet...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(function() {
+  let allPoItems = [];
+
+  function findGoogleScriptUrl() {
+    const scripts = document.querySelectorAll('script');
+    for (let s of scripts) {
+      const m = s.textContent.match(/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/);
+      if (m) return m[0];
+    }
+    return '';
+  }
+
+  window.loadLivePurchaseItems = function() {
+    const st = document.getElementById('poSyncStatus');
+    const url = findGoogleScriptUrl();
+    if (!url) { if (st) st.innerText = '⚠️ Google Apps Script URL not found.'; return; }
+    if (st) st.innerText = '⏳ Fetching live Closing Stock from Google Sheet...';
+
+    const cbName = 'trxPoCb_' + Date.now();
+    window[cbName] = function(res) {
+      delete window[cbName];
+      if (res && Array.isArray(res.items)) {
+        allPoItems = res.items.map((it, idx) => ({
+          ...it, _id: idx, selected: true,
+          qty: it.stock === 0 ? 5 : (it.stock === 1 ? 4 : 3)
+        }));
+        if (st) st.innerText = '✅ Synced ' + allPoItems.length + ' low-stock items (' + new Date().toLocaleTimeString('en-IN') + ')';
+        renderPurchaseTable();
+      } else {
+        if (st) st.innerText = '⚠️ No items returned.';
+      }
+    };
+    const sc = document.createElement('script');
+    sc.src = url + '?action=purchase&callback=' + cbName;
+    document.body.appendChild(sc);
+  };
+
+  window.renderPurchaseTable = function() {
+    const tbody = document.getElementById('poTableBody');
+    if (!tbody) return;
+    const q = (document.getElementById('poSearchBox').value || '').toLowerCase().trim();
+    const f = document.getElementById('poStockFilter').value;
+
+    const filtered = allPoItems.filter(it => {
+      if (q && !it.name.toLowerCase().includes(q)) return false;
+      if (f === 'zero' && it.stock !== 0) return false;
+      if (f === 'one' && it.stock === 0) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:#64748b;">No matching medicines found.</td></tr>';
+      updatePoCount(); return;
+    }
+
+    tbody.innerHTML = filtered.slice(0, 300).map(it => `
+      <tr>
+        <td><input type="checkbox" ${it.selected ? 'checked' : ''} onchange="toggleSinglePoRow(${it._id}, this.checked)"></td>
+        <td><strong>${it.name}</strong></td>
+        <td>${it.pack}</td>
+        <td>₹${it.mrp}</td>
+        <td>${it.stock === 0 ? '<span class="po-badge-zero">0 Stock</span>' : '<span class="po-badge-low">' + it.stock + ' Left</span>'}</td>
+        <td><input type="number" min="1" value="${it.qty}" onchange="updateSinglePoQty(${it._id}, this.value)" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:5px; font-weight:700;"></td>
+      </tr>
+    `).join('');
+    updatePoCount();
+  };
+
+  window.toggleSinglePoRow = function(id, val) {
+    const it = allPoItems.find(x => x._id === id);
+    if (it) it.selected = val;
+    updatePoCount();
+  };
+
+  window.toggleAllPoRows = function(val) {
+    const q = (document.getElementById('poSearchBox').value || '').toLowerCase().trim();
+    const f = document.getElementById('poStockFilter').value;
+    allPoItems.forEach(it => {
+      if (q && !it.name.toLowerCase().includes(q)) return;
+      if (f === 'zero' && it.stock !== 0) return;
+      if (f === 'one' && it.stock === 0) return;
+      it.selected = val;
+    });
+    renderPurchaseTable();
+  };
+
+  window.updateSinglePoQty = function(id, val) {
+    const it = allPoItems.find(x => x._id === id);
+    if (it) it.qty = Math.max(1, parseInt(val, 10) || 1);
+  };
+
+  function updatePoCount() {
+    const cnt = allPoItems.filter(x => x.selected).length;
+    const el = document.getElementById('poSelectedCount');
+    if (el) el.innerText = cnt;
+  }
+
+  window.sendSelectedPurchaseWhatsApp = function() {
+    const chosen = allPoItems.filter(x => x.selected);
+    if (!chosen.length) return alert('Please select at least 1 medicine.');
+    const dist = document.getElementById('poDistributorName').value.trim();
+    let phone = (document.getElementById('poDistributorPhone').value || '').replace(/\D/g, '').slice(-10);
+
+    let msg = '*PURCHASE ORDER — TRILAX HEALTH CARE, CUTTACK*\n';
+    if (dist) msg += '*To:* ' + dist + '\n';
+    msg += '*Date:* ' + new Date().toLocaleDateString('en-IN') + '\n\n';
+
+    chosen.slice(0, 60).forEach((it, idx) => {
+      msg += (idx + 1) + '. ' + it.name + (it.pack ? ' (' + it.pack + ')' : '') + ' — Qty: ' + it.qty + '\n';
+    });
+    if (chosen.length > 60) msg += '\n...and ' + (chosen.length - 60) + ' more items (Download Excel for full list).';
+
+    const target = phone.length === 10 ? ('91' + phone) : '';
+    window.open('https://' + 'wa.me/' + target + '?text=' + encodeURIComponent(msg), '_blank');
+  };
+
+  window.downloadSelectedPurchaseCSV = function() {
+    const chosen = allPoItems.filter(x => x.selected);
+    if (!chosen.length) return alert('Please select at least 1 medicine.');
+    let csv = 'Medicine Name,Pack,MRP,Closing Stock,Order Qty\n';
+    chosen.forEach(it => {
+      csv += '"' + it.name.replace(/"/g, '""') + '","' + it.pack + '",' + it.mrp + ',' + it.stock + ',' + it.qty + '\n';
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Trilax_Purchase_Order_' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+  };
+
+  setTimeout(loadLivePurchaseItems, 1200);
+})();
+</script>
 </body>
 </html>
