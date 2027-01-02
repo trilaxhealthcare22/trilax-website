@@ -2029,17 +2029,21 @@ function handleMedicineSearch() {
               b.innerText = 'MRP: ' + cleanPrice;
               leftCol.appendChild(b);
               row.dataset.mrpMoved = 'true';
-       }
     }
-  }
-});
+          }
+        }
+      }
+    });
+
+    // 3. Full Page Odia Translation
+    const isOdia = document.body.innerText.includes("ଆପଣଙ୍କ ପରିବାରର ମେଡିକାଲ ଦୋକାନ");
+    document.querySelectorAll('button, h1, h2, h3, h4, span, a, label').forEach(el => {
       if (el.children.length === 0) {
         const t = el.innerText.trim();
         if (isOdia && odiaMap[t]) { el.dataset.enText = t; el.innerText = odiaMap[t]; }
         else if (!isOdia && el.dataset.enText) { el.innerText = el.dataset.enText; }
       }
     });
-
     // 4. Clean UPI Text & 2-Slide Checkout
     document.querySelectorAll('label, span, div').forEach(el => {
       if (el.children.length === 0 && el.innerText.includes('Pay via UPI on Delivery / at Store')) {
