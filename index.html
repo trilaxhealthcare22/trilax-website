@@ -1994,36 +1994,64 @@ function handleMedicineSearch() {
   setInterval(() => {
    
 
-    /// 2. Modern Card Design & Show MRP Below Product Name
+    // 2A. Guaranteed Modern Card & MRP Below Product Name
     document.querySelectorAll('button').forEach(btn => {
       if (btn.innerText.trim() === 'Add' || btn.innerText.trim().startsWith('-')) {
-        let row = btn.parentElement;
-        while (row && row.parentElement && !row.innerText.match(/₹\s*\d+/)) {
-          row = row.parentElement;
-        }
-        if (row && !row.dataset.mrpMoved) {
-          const m = row.innerText.match(/₹\s*\d+(\.\d+)?/);
+        const row = btn.closest('tr') || btn.parentElement.parentElement;
+        if (row && !row.dataset.mrpDone) {
+          const rawText = row.innerText + ' ' + (btn.getAttribute('onclick') || '');
+          const m = rawText.match(/(?:₹|Rs\.?|,)\s*(\d+(?:\.\d+)?)/i);
           if (m) {
-            const cleanPrice = m[0];
-            row.style.cssText = 'background:#ffffff; border:1px solid #d1fae5; border-radius:12px; padding:12px 14px; margin-bottom:10px; box-shadow:0 2px 8px rgba(0,133,66,0.06); display:flex; justify-content:space-between; align-items:center;';
-            // Hide old price text on right
-            row.querySelectorAll('*').forEach(el => {
-              if (el.children.length === 0 && el.innerText.trim() === cleanPrice) {
-                el.style.display = 'none';
-              }
-            });
-            // Add styled price badge under product name & pack
-            const infoBox = row.querySelector('div') || row.firstElementChild;
-            if (infoBox) {
-              const badge = document.createElement('div');
-              badge.style.cssText = 'display:inline-block; margin-top:6px; font-size:13px; font-weight:700; color:#006b35; background:#ecfdf5; border:1px solid #6ee7b7; padding:3px 10px; border-radius:6px;';
-              badge.innerText = 'MRP: ' + cleanPrice;
-              infoBox.appendChild(badge);
-              row.dataset.mrpMoved = 'true';
-            }
+            const priceVal = parseFloat(m[1]).toFixed(2);
+            row.style.background = '#ffffff';
+            row.style.border = '1px solid #d1fae5';
+            row.style.borderRadius = '12px';
+            row.style.padding = '12px 14px';
+            row.style.marginBottom = '10px';
+            row.style.boxShadow = '0 2px 8px rgba(0,133,66,0.06)';
+
+            const targetCell = row.querySelector('td') || row.children[0] || row;
+            const badge = document.createElement('div');
+            badge.style.cssText = 'display:inline-block; margin-top:6px; font-size:13px; font-weight:700; color:#006b35; background:#ecfdf5; border:1px solid #6ee7b7; padding:2px 9px; border-radius:6px;';
+            badge.innerText = 'MRP: ₹' + priceVal;
+            targetCell.appendChild(badge);
+            row.dataset.mrpDone = 'true';
           }
         }
       }
+    });
+
+    // 2B. "Can't Find Medicine? Request & Notify on Arrival"
+    const searchInp = document.querySelector('input[type="search"], input[placeholder*="Search"], input[placeholder*="medicine" i]');
+    if (searchInp && searchInp.value.trim().length >= 2) {
+      const q = searchInp.value.trim();
+      const visibleAddBtns = Array.from(document.querySelectorAll('button')).filter(b => (b.innerText.trim() === 'Add' || b.innerText.trim().startsWith('-')) && b.offsetParent !== null);
+      let reqBox = document.getElementById('trxCantFindMedBox');
+      if (visibleAddBtns.length === 0) {
+        if (!reqBox) {
+          reqBox = document.createElement('div');
+          reqBox.id = 'trxCantFindMedBox';
+          reqBox.style.cssText = 'background:#fffbeb; border:1.5px solid #f59e0b; border-radius:12px; padding:14px; margin:10px 0; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.08);';
+          searchInp.parentElement.parentElement.appendChild(reqBox);
+        }
+        reqBox.style.display = 'block';
+        if (reqBox.dataset.lastQuery !== q) {
+          reqBox.dataset.lastQuery = q;
+          reqBox.innerHTML = `<div style="font-weight:700; color:#92400e; font-size:14.5px;">Can't find "${q}"?</div>
+            <div style="font-size:12px; color:#78350f; margin:4px 0 10px;">Enter your mobile number — we will notify you by message as soon as it arrives at our counter!</div>
+            <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+              <input type="tel" id="trxReqMedPhone" maxlength="10" placeholder="Enter 10-digit Mobile No." style="padding:8px 10px; border:1px solid #d97706; border-radius:8px; font-size:13px; width:190px;">
+              <button type="button" onclick="submitTrilaxMedRequest('${q.replace(/'/g, "\\'")}')" style="background:#008542; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer;">🔔 Request & Notify Me</button>
+            </div>
+            <div id="trxReqMedStatus" style="margin-top:8px; font-size:12px; font-weight:600; color:#008542;"></div>`;
+        }
+      } else if (reqBox) {
+        reqBox.style.display = 'none';
+      }
+    } else {
+      const reqBox = document.getElementById('trxCantFindMedBox');
+      if (reqBox) reqBox.style.display = 'none';
+    }
     });
 
     // 3. Full Page Odia Translation
@@ -2097,6 +2125,29 @@ function calcDrTotalFee() { document.getElementById('drTotalFeeDisplay').innerTe
 function sendDrReceiptWhatsApp() {
 const msg = `*TRILAX HEALTH CARE - CONSULTATION RECEIPT*%0A*Date:* ${document.getElementById('drRecDate').value}%0A*Patient:* ${document.getElementById('drRecPatient').value || 'Patient'}%0A*Doctor:* Dr. Soumya Ranjan Das%0A*Source:* ${document.getElementById('drRecSource').value}%0A*Normal Fee:* ₹${document.getElementById('drBaseFee').value}%0A*Ear Wash/Extra:* ₹${document.getElementById('drExtraFee').value}%0A*Total Paid:* ₹${document.getElementById('drTotalFeeDisplay').innerText}.00`;
 window.open('https://' + 'wa.me/' + '917381987345' + '?text=' + msg, '_blank');
+}
+  function submitTrilaxMedRequest(medName) {
+  const phoneInp = document.getElementById('trxReqMedPhone');
+  const phone = (phoneInp ? phoneInp.value : '').replace(/\D/g, '').slice(-10);
+  if (phone.length !== 10) {
+    alert('Please enter a valid 10-digit mobile number to get notified.');
+    return;
+  }
+  const reqObj = { id: 'REQ-' + Date.now(), medicine: medName, phone: phone, status: 'Pending', date: new Date().toLocaleDateString('en-IN') };
+  try {
+    const saved = JSON.parse(localStorage.getItem('trilax_med_requests') || '[]');
+    saved.unshift(reqObj);
+    localStorage.setItem('trilax_med_requests', JSON.stringify(saved));
+  } catch (_) {}
+  try {
+    if (typeof FIREBASE_DB_URL !== 'undefined') {
+      fetch(FIREBASE_DB_URL + '/medicine_requests/' + reqObj.id + '.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(reqObj) });
+    }
+  } catch (_) {}
+  const st = document.getElementById('trxReqMedStatus');
+  if (st) st.innerText = '✅ Request received! We will message you on ' + phone + ' when "' + medName + '" arrives at our counter.';
+  const msg = 'Medicine Request (Notify on Arrival)%0AMedicine: ' + medName + '%0ACustomer Phone: ' + phone + '%0ADate: ' + reqObj.date;
+  window.open('https://' + 'wa.me/' + '917381987345' + '?text=' + msg, '_blank');
 }
 </script>
 </body>
