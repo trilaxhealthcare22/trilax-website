@@ -1907,5 +1907,187 @@ function handleMedicineSearch() {
     updateScrollToggleLabel();
     loadLiveMedicines();
   </script>
+  <!-- TRILAX HEALTHCARE 6-IN-1 UPGRADE BLOCK (Paste between </script> and </body>) -->
+<style>
+  .brand-title::first-letter, h1::first-letter {
+    font-size: 1.35em; font-weight: 900; color: #008542;
+    background: #ecfdf5; padding: 2px 8px; border-radius: 6px;
+    border: 1px solid #a7f3d0; margin-right: 3px;
+  }
+  .med-row, .medicine-item, .search-item, [id*="medicine"] > div, [id*="search"] > div {
+    background: #ffffff !important; border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important; padding: 12px 14px !important;
+    margin-bottom: 10px !important; box-shadow: 0 2px 6px rgba(0,0,0,0.04) !important;
+  }
+  .trilax-mrp-pill {
+    display: inline-block; margin-top: 5px; font-size: 13.5px; font-weight: 700;
+    color: #006b35; background: #ecfdf5; border: 1px solid #a7f3d0;
+    padding: 2px 9px; border-radius: 6px;
+  }
+  .trx-slide-btn {
+    width: 100%; background: #008542; color: #fff; border: none;
+    padding: 12px; border-radius: 8px; font-size: 15px; font-weight: 700;
+    cursor: pointer; margin-top: 12px;
+  }
+  .trx-back-btn {
+    background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;
+    padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    cursor: pointer; margin-bottom: 10px;
+  }
+  #drFeeModalOverlay {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(15,23,42,0.65); z-index: 99999; justify-content: center;
+    align-items: center; padding: 15px;
+  }
+  .dr-receipt-box {
+    background: #fff; max-width: 460px; width: 100%; border-radius: 12px;
+    border: 2px solid #008542; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+  .dr-receipt-input {
+    width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1;
+    border-radius: 6px; font-size: 13.5px; margin-top: 3px;
+  }
+  @media print {
+    body * { visibility: hidden; }
+    #printableDrReceipt, #printableDrReceipt * { visibility: visible; }
+    #printableDrReceipt { position: absolute; left: 0; top: 0; width: 100%; border: 2px solid #000; }
+    .no-print { display: none !important; }
+  }
+</style>
+
+<button onclick="openDrReceiptModal()" style="position:fixed; bottom:75px; right:16px; z-index:9990; background:#008542; color:#fff; border:none; padding:10px 14px; border-radius:30px; font-size:13px; font-weight:700; box-shadow:0 4px 12px rgba(0,0,0,0.2); cursor:pointer;">
+  🩺 Dr. Fee Receipt
+</button>
+
+<div id="drFeeModalOverlay">
+  <div class="dr-receipt-box" id="printableDrReceipt">
+    <div style="text-align:center; border-bottom:1.5px dashed #94a3b8; padding-bottom:10px;">
+      <h3 style="margin:0; color:#008542; font-size:19px;">TRILAX HEALTH CARE</h3>
+      <p style="margin:2px 0; font-size:12px; color:#475569;">Rajendra Nagar, Cuttack | Phone: 7381987345</p>
+      <span style="display:inline-block; margin-top:5px; background:#008542; color:#fff; padding:3px 10px; border-radius:4px; font-size:11.5px; font-weight:700;">DOCTOR CONSULTATION FEE RECEIPT</span>
+    </div>
+    <table style="width:100%; margin-top:12px; font-size:13.5px; line-height:1.8; color:#1e293b;">
+      <tr><td style="width:42%;"><strong>Date:</strong></td><td><input type="text" id="drRecDate" class="dr-receipt-input"></td></tr>
+      <tr><td><strong>Patient Name:</strong></td><td><input type="text" id="drRecPatient" placeholder="Enter Patient Name" class="dr-receipt-input"></td></tr>
+      <tr><td><strong>Doctor Name:</strong></td><td><strong>Dr. Soumya Ranjan Das</strong></td></tr>
+      <tr><td><strong>Source of Visit:</strong></td><td><select id="drRecSource" class="dr-receipt-input"><option>In-Clinic Consultation</option><option>Online / WhatsApp Booking</option><option>Follow-up Visit</option></select></td></tr>
+      <tr><td><strong>Normal Fees (₹):</strong></td><td><input type="number" id="drBaseFee" value="400" oninput="calcDrTotalFee()" class="dr-receipt-input"></td></tr>
+      <tr><td><strong>Ear Wash / Extra (₹):</strong></td><td><input type="number" id="drExtraFee" value="0" oninput="calcDrTotalFee()" class="dr-receipt-input"></td></tr>
+      <tr style="border-top:1px solid #e2e8f0;"><td><strong>Total Paid Fees:</strong></td><td style="font-size:16px; color:#008542; font-weight:800;">₹ <span id="drTotalFeeDisplay">400</span>.00</td></tr>
+    </table>
+    <div style="margin-top:18px; display:flex; justify-content:space-between; font-size:11px; color:#64748b;">
+      <span>* Valid Clinic Fee Receipt</span>
+      <div style="text-align:right; color:#0f172a;"><strong>Authorized Signatory</strong><br>Trilax Health Care</div>
+    </div>
+    <div class="no-print" style="margin-top:15px; display:flex; gap:8px;">
+      <button onclick="window.print()" style="flex:1; background:#008542; color:#fff; border:none; padding:10px; border-radius:6px; font-weight:700; cursor:pointer;">🖨️ Print / PDF</button>
+      <button onclick="sendDrReceiptWhatsApp()" style="flex:1; background:#16a34a; color:#fff; border:none; padding:10px; border-radius:6px; font-weight:700; cursor:pointer;">📲 WhatsApp</button>
+      <button onclick="closeDrReceiptModal()" style="background:#e2e8f0; color:#1e293b; border:none; padding:10px 14px; border-radius:6px; font-weight:700; cursor:pointer;">✕</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const odiaMap = {
+    "CONSULT DOCTOR": "ଡାକ୍ତରଙ୍କ ପରାମର୍ଶ", "MONTHLY REFILL": "ମାସିକ ଔଷଧ ରିଫିଲ୍", "TRACK ORDER": "ଅର୍ଡର ଟ୍ରାକ୍ କରନ୍ତୁ",
+    "My Bills & History": "ମୋ ବିଲ୍ ଓ ହିଷ୍ଟ୍ରି", "Proceed to Checkout": "ଅର୍ଡର ନିଶ୍ଚିତ କରନ୍ତୁ", "All Medicines": "ସମସ୍ତ ଔଷଧ",
+    "Acidity & Gas": "ଏସିଡିଟି ଓ ଗ୍ୟାସ୍", "Diabetes Care": "ଡାଇବେଟିସ୍ କେୟାର୍", "Heart & BP": "ହାର୍ଟ ଓ ବିପି",
+    "Fever & Pain": "ଜ୍ୱର ଓ ଯନ୍ତ୍ରଣା", "Cold, Cough & ENT": "ଥଣ୍ଡା, କାଶ ଓ ENT", "Vitamins & Immunity": "ଭିଟାମିନ୍ ଓ ଇମ୍ୟୁନିଟି",
+    "Baby & Skin Care": "ଶିଶୁ ଓ ତ୍ୱଚା ଯତ୍ନ", "Delivery Time Slot": "ଡେଲିଭରି ସମୟ ବାଛନ୍ତୁ", "Payment Mode": "ପେମେଣ୍ଟ ମାଧ୍ୟମ", "Place Order": "ଅର୍ଡର ଦିଅନ୍ତୁ"
+  };
+
+  setInterval(() => {
+    // 2. Move MRP below product name
+    document.querySelectorAll('button').forEach(btn => {
+      if (btn.innerText.trim() === 'Add' || btn.innerText.trim().startsWith('-')) {
+        const parent = btn.parentElement, row = parent ? parent.parentElement : null;
+        if (parent && row && !row.dataset.mrpMoved) {
+          const m = parent.innerText.match(/₹\s*\d+(\.\d+)?/);
+          if (m) {
+            parent.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.includes('₹')) n.textContent = n.textContent.replace(m, '').trim(); });
+            if (row.firstElementChild && row.firstElementChild !== parent) {
+              const b = document.createElement('div'); b.className = 'trilax-mrp-pill'; b.innerText = 'MRP: ' + m;
+              row.firstElementChild.appendChild(b); row.dataset.mrpMoved = 'true';
+            }
+          }
+        }
+      }
+    });
+
+    // 3. Full Odia Translation
+    const isOdia = document.body.innerText.includes("ଆପଣଙ୍କ ପରିବାରର ମେଡିକାଲ ଦୋକାନ");
+    document.querySelectorAll('button, h1, h2, h3, h4, span, a, label').forEach(el => {
+      if (el.children.length === 0) {
+        const t = el.innerText.trim();
+        if (isOdia && odiaMap[t]) { el.dataset.enText = t; el.innerText = odiaMap[t]; }
+        else if (!isOdia && el.dataset.enText) { el.innerText = el.dataset.enText; }
+      }
+    });
+
+    // 4. Clean UPI Text & 2-Slide Checkout
+    document.querySelectorAll('label, span, div').forEach(el => {
+      if (el.children.length === 0 && el.innerText.includes('Pay via UPI on Delivery / at Store')) {
+        el.innerText = el.innerText.replace('Pay via UPI on Delivery / at Store', 'Pay via UPI');
+      }
+    });
+    const hs = Array.from(document.querySelectorAll('h3, h4, strong, div'));
+    const sH = hs.find(h => h.innerText.trim() === 'Delivery Time Slot' || h.innerText.trim() === 'ଡେଲିଭରି ସମୟ ବାଛନ୍ତୁ');
+    const pH = hs.find(h => h.innerText.trim() === 'Payment Mode' || h.innerText.trim() === 'ପେମେଣ୍ଟ ମାଧ୍ୟମ');
+    if (sH && pH && !document.getElementById('trxNextSlideBtn')) {
+      const sSec = sH.parentElement, pSec = pH.parentElement;
+      if (sSec && pSec && sSec !== pSec) {
+        pSec.style.display = 'none';
+        const nBtn = document.createElement('button'); nBtn.id = 'trxNextSlideBtn'; nBtn.type = 'button'; nBtn.className = 'trx-slide-btn';
+        nBtn.innerText = 'Next: Select Payment Option →';
+        nBtn.onclick = () => { sSec.style.display = 'none'; pSec.style.display = 'block'; };
+        sSec.appendChild(nBtn);
+        const bBtn = document.createElement('button'); bBtn.type = 'button'; bBtn.className = 'trx-back-btn';
+        bBtn.innerText = '← Back to Delivery Slot';
+        bBtn.onclick = () => { pSec.style.display = 'none'; sSec.style.display = 'block'; };
+        pSec.insertBefore(bBtn, pSec.firstChild);
+      }
+    }
+
+    // 5. Auto-Show Original Bill Only When Delivered
+    document.querySelectorAll('[id*="history"] div, [id*="bill"] div, .order-card').forEach(card => {
+      if (card.innerText.includes('Order #') || card.innerText.includes('TRX')) {
+        const isDel = /delivered/i.test(card.innerText);
+        card.querySelectorAll('button, a').forEach(b => { if (/bill|invoice|receipt/i.test(b.innerText)) b.style.display = isDel ? 'inline-block' : 'none'; });
+      }
+    });
+
+    // 6. Fix Dr. Soumya Ranjan Das Patient Details Send
+    document.querySelectorAll('button').forEach(btn => {
+      if (/Send Token|Book.*Appointment|Confirm.*Appointment/i.test(btn.innerText) && !btn.dataset.drFixed) {
+        btn.dataset.drFixed = 'true';
+        btn.addEventListener('click', () => {
+          const modal = btn.closest('div[role="dialog"], .modal, div');
+          if (!modal) return;
+          let pName = '', pPhone = '', pSlot = '';
+          modal.querySelectorAll('input, select').forEach(inp => {
+            const ph = (inp.placeholder || inp.name || inp.id || '').toLowerCase();
+            if (ph.includes('name')) pName = inp.value;
+else if (ph.includes('phone') || ph.includes('mobile') || inp.type === 'tel') pPhone = inp.value;
+else if (inp.tagName === 'SELECT' || ph.includes('slot')) pSlot = inp.value;
+});
+if (pName && pPhone) {
+const msg = `*New Clinic Appointment - Dr. Soumya Ranjan Das*%0A*Patient:* ${pName}%0A*Phone:* ${pPhone}%0A*Date:* ${new Date().toLocaleDateString('en-IN')}%0A*Slot:* ${pSlot}`;
+window.open('https://' + 'wa.me/' + '917381987345' + '?text=' + msg, '_blank');
+}
+});
+}
+});
+}, 800);
+})();
+
+function openDrReceiptModal() { document.getElementById('drRecDate').value = new Date().toLocaleDateString('en-IN'); document.getElementById('drFeeModalOverlay').style.display = 'flex'; }
+function closeDrReceiptModal() { document.getElementById('drFeeModalOverlay').style.display = 'none'; }
+function calcDrTotalFee() { document.getElementById('drTotalFeeDisplay').innerText = (parseFloat(document.getElementById('drBaseFee').value)||0) + (parseFloat(document.getElementById('drExtraFee').value)||0); }
+function sendDrReceiptWhatsApp() {
+const msg = `*TRILAX HEALTH CARE - CONSULTATION RECEIPT*%0A*Date:* ${document.getElementById('drRecDate').value}%0A*Patient:* ${document.getElementById('drRecPatient').value || 'Patient'}%0A*Doctor:* Dr. Soumya Ranjan Das%0A*Source:* ${document.getElementById('drRecSource').value}%0A*Normal Fee:* ₹${document.getElementById('drBaseFee').value}%0A*Ear Wash/Extra:* ₹${document.getElementById('drExtraFee').value}%0A*Total Paid:* ₹${document.getElementById('drTotalFeeDisplay').innerText}.00`;
+window.open('https://' + 'wa.me/' + '917381987345' + '?text=' + msg, '_blank');
+}
+</script>
 </body>
 </html>
