@@ -2029,15 +2029,10 @@ function handleMedicineSearch() {
               b.innerText = 'MRP: ' + cleanPrice;
               leftCol.appendChild(b);
               row.dataset.mrpMoved = 'true';
-            }
-          }
-        });
-      
-    
-          }
-        }
-      }
-    });
+       }
+    }
+  }
+});
       if (el.children.length === 0) {
         const t = el.innerText.trim();
         if (isOdia && odiaMap[t]) { el.dataset.enText = t; el.innerText = odiaMap[t]; }
