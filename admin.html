@@ -2542,8 +2542,8 @@ if (!list.length) {
 wrap.innerHTML = 'No pending medicine requests.';
 return;
 }
-wrap.innerHTML = list.map((r, idx) => <div style="background:#fff; border:1px solid #fde68a; border-radius:8px; padding:9px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;"> <div style="font-size:12.5px;"> <strong>💊 ${r.medicine}</strong><br> <span style="color:#64748b; font-size:11.5px;">Ph: ${r.phone} • ${r.date} • ${r.status || 'Pending'}</span> </div> <button type="button" class="trx-btn-green" style="font-size:11.5px; padding:6px 9px;" onclick="notifyMedArrived(${idx})">📲 Notify Available</button> </div>).join('');
-};
+wrap.innerHTML = list.map((r, idx) => `<div style="background:#fff; border:1px solid #fde68a; border-radius:8px; padding:9px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;"><div style="font-size:12.5px;"><strong>💊 ${r.medicine}</strong><br><span style="color:#64748b; font-size:11.5px;">Ph: ${r.phone} • ${r.date} • ${r.status || 'Pending'}</span></div><button type="button" class="trx-btn-green" style="font-size:11.5px; padding:6px 9px;" onclick="notifyMedArrived(${idx})">📲 Notify Available</button></div>`).join('');
+}
 window.notifyMedArrived = function(idx) {
 const list = JSON.parse(localStorage.getItem(ADM_REQ_KEY) || '[]');
 const item = list[idx];
