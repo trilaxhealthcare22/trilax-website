@@ -2273,5 +2273,289 @@
       }
     }, 1000);
   </script>
+  <!-- =====================================================================
+     TRILAX ADMIN - DR. FEE RECEIPT, PATIENT LIST & MEDICINE NOTIFIER
+     Paste this block between </script> (Line 2275) and </body> (Line 2276)
+     ===================================================================== -->
+<style>
+  #trxAdminProPanel {
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 18px;
+    background: #ffffff;
+    border: 2px solid #008542;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .trx-adm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 18px;
+    margin-top: 14px;
+  }
+  .trx-adm-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .trx-adm-inp {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13.5px;
+    margin-top: 4px;
+    margin-bottom: 8px;
+    box-sizing: border-box;
+  }
+  .trx-btn-green {
+    background: #008542; color: #fff; border: none; padding: 8px 14px;
+    border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .trx-btn-blue {
+    background: #0284c7; color: #fff; border: none; padding: 6px 10px;
+    border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer;
+  }
+  @media print {
+    body * { visibility: hidden; }
+    #adminPrintableSlip, #adminPrintableSlip * { visibility: visible; }
+    #adminPrintableSlip {
+      position: fixed; left: 0; top: 0; width: 100%;
+      background: #fff; padding: 20px; border: 2px solid #000;
+    }
+    .no-print-adm { display: none !important; }
+  }
+</style>
+
+<div id="trxAdminProPanel">
+  <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #e2e8f0; padding-bottom:10px; flex-wrap:wrap; gap:10px;">
+    <h2 style="margin:0; color:#008542; font-size:18px;">🩺 Dr. Soumya Ranjan Das — Clinic Appointments, Fee Receipt & Medicine Requests</h2>
+    <button type="button" class="trx-btn-blue" onclick="refreshTrxAdminData()">🔄 Sync Latest Data</button>
+  </div>
+
+  <div class="trx-adm-grid">
+    <!-- 1. Saved Patient Appointments List (Includes Naisha Mishra ENT-35) -->
+    <div class="trx-adm-card">
+      <h3 style="margin:0 0 10px; font-size:15px; color:#0f172a;">📋 Patient Appointments List</h3>
+      <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+        <input type="text" id="admNewPatName" placeholder="Patient Name" class="trx-adm-inp" style="flex:1; margin:0;">
+        <input type="tel" id="admNewPatPhone" placeholder="Phone" class="trx-adm-inp" style="width:115px; margin:0;">
+        <button type="button" class="trx-btn-green" onclick="addManualAdminApt()">+ Add</button>
+      </div>
+      <div id="admAptListContainer" style="max-height:320px; overflow-y:auto;"></div>
+    </div>
+
+    <!-- 2. Payment Accept & Print Doctor Consultation Fee Receipt -->
+    <div class="trx-adm-card" id="adminPrintableSlip">
+      <div style="text-align:center; border-bottom:1.5px dashed #94a3b8; padding-bottom:8px;">
+        <h3 style="margin:0; color:#008542; font-size:17px;">TRILAX HEALTH CARE</h3>
+        <p style="margin:2px 0; font-size:11.5px; color:#475569;">Rajendra Nagar, Cuttack | Ph: 7381987345</p>
+        <span style="display:inline-block; margin-top:4px; background:#008542; color:#fff; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700;">CONSULTATION FEE RECEIPT</span>
+      </div>
+
+      <div style="margin-top:10px; font-size:13px;">
+        <label><strong>Date:</strong></label>
+        <input type="text" id="admRecDate" class="trx-adm-inp">
+
+        <label><strong>Patient Name:</strong></label>
+        <input type="text" id="admRecPatient" placeholder="Select from list or type name" class="trx-adm-inp">
+
+        <label><strong>Doctor Name:</strong></label>
+        <input type="text" id="admRecDoctor" value="Dr. Soumya Ranjan Das" readonly class="trx-adm-inp" style="background:#e2e8f0; font-weight:700;">
+
+        <label><strong>Source of Visit:</strong></label>
+        <select id="admRecSource" class="trx-adm-inp">
+          <option value="In-Clinic Consultation">In-Clinic Consultation</option>
+          <option value="Online / WhatsApp Booking">Online / WhatsApp Booking</option>
+          <option value="Follow-up Visit">Follow-up Visit</option>
+        </select>
+
+        <div style="display:flex; gap:8px;">
+          <div style="flex:1;">
+            <label><strong>Normal Fee (₹):</strong></label>
+            <input type="number" id="admRecBaseFee" value="400" oninput="calcAdmRecTotal()" class="trx-adm-inp">
+          </div>
+          <div style="flex:1;">
+            <label><strong>Ear Wash / Extra (₹):</strong></label>
+            <input type="number" id="admRecExtraFee" value="0" oninput="calcAdmRecTotal()" class="trx-adm-inp">
+          </div>
+        </div>
+
+        <div style="background:#ecfdf5; border:1px solid #6ee7b7; padding:8px 12px; border-radius:6px; font-size:15px; font-weight:800; color:#006b35; text-align:right;">
+          Total Paid: ₹ <span id="admRecTotalVal">400</span>.00
+        </div>
+      </div>
+
+      <div style="margin-top:14px; display:flex; justify-content:space-between; font-size:11px; color:#64748b;">
+        <span>* Paid & Verified</span>
+        <div style="text-align:right; color:#0f172a;"><strong>Authorized Signatory</strong><br>Trilax Health Care</div>
+      </div>
+
+      <div class="no-print-adm" style="margin-top:12px; display:flex; gap:8px;">
+        <button type="button" class="trx-btn-green" style="flex:1; padding:10px;" onclick="acceptAndPrintReceipt()">✅ Accept Payment & Print Receipt</button>
+      </div>
+    </div>
+
+    <!-- 3. Requested Medicines (Notify Customer When Arrived at Counter) -->
+    <div class="trx-adm-card">
+      <h3 style="margin:0 0 10px; font-size:15px; color:#0f172a;">🔔 Customer Medicine Requests (Notify)</h3>
+      <div id="admMedReqContainer" style="max-height:360px; overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const ADM_APT_KEY = 'trilax_dr_das_appointments';
+  const ADM_REQ_KEY = 'trilax_med_requests';
+
+  // Ensure Naisha Mishra (ENT-35) is saved in the appointment list
+  function seedYesterdayPatient() {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(ADM_APT_KEY) || '[]'); } catch (_) {}
+    if (!list.some(a => a.token === 'ENT-35')) {
+      list.unshift({
+        token: 'ENT-35',
+        name: 'Naisha Mishra',
+        phone: '9861509363',
+        date: '01-01-2027',
+        slot: 'Clinic Visit',
+        source: 'Online / WhatsApp Booking',
+        paid: false
+      });
+      localStorage.setItem(ADM_APT_KEY, JSON.stringify(list));
+    }
+  }
+
+  window.refreshTrxAdminData = function() {
+    seedYesterdayPatient();
+    document.getElementById('admRecDate').value = new Date().toLocaleDateString('en-IN');
+
+    // Sync appointments from Firebase if available
+    if (typeof FIREBASE_DB_URL !== 'undefined') {
+      fetch(FIREBASE_DB_URL + '/appointments.json')
+        .then(r => r.json())
+        .then(data => {
+          if (data && typeof data === 'object') {
+            let local = JSON.parse(localStorage.getItem(ADM_APT_KEY) || '[]');
+            Object.values(data).forEach(item => {
+              if (item && item.token && !local.some(x => x.token === item.token)) {
+                local.unshift(item);
+              }
+            });
+            localStorage.setItem(ADM_APT_KEY, JSON.stringify(local));
+          }
+          renderAdmAppointments();
+        }).catch(() => renderAdmAppointments());
+
+      fetch(FIREBASE_DB_URL + '/medicine_requests.json')
+        .then(r => r.json())
+        .then(data => {
+          if (data && typeof data === 'object') {
+            let localReq = JSON.parse(localStorage.getItem(ADM_REQ_KEY) || '[]');
+            Object.values(data).forEach(item => {
+              if (item && item.id && !localReq.some(x => x.id === item.id)) {
+                localReq.unshift(item);
+              }
+            });
+            localStorage.setItem(ADM_REQ_KEY, JSON.stringify(localReq));
+          }
+          renderAdmMedRequests();
+        }).catch(() => renderAdmMedRequests());
+    } else {
+      renderAdmAppointments();
+      renderAdmMedRequests();
+    }
+  };
+
+  window.renderAdmAppointments = function() {
+    const wrap = document.getElementById('admAptListContainer');
+    if (!wrap) return;
+    const list = JSON.parse(localStorage.getItem(ADM_APT_KEY) || '[]');
+    if (!list.length) {
+      wrap.innerHTML = '<div style="font-size:12px; color:#64748b;">No appointments yet.</div>';
+      return;
+    }
+    wrap.innerHTML = list.map((a, idx) => `
+      <div style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:9px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="font-size:12.5px;">
+          <strong style="color:#008542;">${a.token || 'ENT'}</strong> — <strong>${a.name}</strong> (${a.phone})<br>
+          <span style="color:#64748b; font-size:11.5px;">${a.date} • ${a.slot || 'Clinic'} • ${a.paid ? '✅ Paid' : '⏳ Pending'}</span>
+        </div>
+        <button type="button" class="trx-btn-green" style="font-size:11.5px; padding:6px 9px;" onclick="loadPatientToReceipt(${idx})">Accept & Bill</button>
+      </div>
+    `).join('');
+  };
+
+  window.addManualAdminApt = function() {
+    const name = document.getElementById('admNewPatName').value.trim();
+    const phone = document.getElementById('admNewPatPhone').value.replace(/\D/g, '').slice(-10);
+    if (!name || phone.length !== 10) return alert('Enter valid patient name and 10-digit phone.');
+    const list = JSON.parse(localStorage.getItem(ADM_APT_KEY) || '[]');
+    list.unshift({
+      token: 'ENT-' + Math.floor(100 + Math.random() * 899),
+      name, phone,
+date: new Date().toLocaleDateString('en-IN'),
+slot: 'Walk-in',
+source: 'In-Clinic Consultation',
+paid: false
+});
+localStorage.setItem(ADM_APT_KEY, JSON.stringify(list));
+document.getElementById('admNewPatName').value = '';
+document.getElementById('admNewPatPhone').value = '';
+renderAdmAppointments();
+};
+window.loadPatientToReceipt = function(idx) {
+const list = JSON.parse(localStorage.getItem(ADM_APT_KEY) || '[]');
+const pat = list[idx];
+if (!pat) return;
+document.getElementById('admRecPatient').value = pat.name;
+document.getElementById('admRecDate').value = pat.date || new Date().toLocaleDateString('en-IN');
+if (pat.source) document.getElementById('admRecSource').value = pat.source;
+document.getElementById('admRecPatient').dataset.aptIdx = idx;
+calcAdmRecTotal();
+};
+window.calcAdmRecTotal = function() {
+const b = parseFloat(document.getElementById('admRecBaseFee').value) || 0;
+const e = parseFloat(document.getElementById('admRecExtraFee').value) || 0;
+document.getElementById('admRecTotalVal').innerText = (b + e);
+};
+window.acceptAndPrintReceipt = function() {
+const idx = document.getElementById('admRecPatient').dataset.aptIdx;
+if (idx !== undefined && idx !== '') {
+const list = JSON.parse(localStorage.getItem(ADM_APT_KEY) || '[]');
+if (list[idx]) {
+list[idx].paid = true;
+localStorage.setItem(ADM_APT_KEY, JSON.stringify(list));
+renderAdmAppointments();
+}
+}
+window.print();
+};
+window.renderAdmMedRequests = function() {
+const wrap = document.getElementById('admMedReqContainer');
+if (!wrap) return;
+const list = JSON.parse(localStorage.getItem(ADM_REQ_KEY) || '[]');
+if (!list.length) {
+wrap.innerHTML = 'No pending medicine requests.';
+return;
+}
+wrap.innerHTML = list.map((r, idx) => <div style="background:#fff; border:1px solid #fde68a; border-radius:8px; padding:9px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;"> <div style="font-size:12.5px;"> <strong>💊 ${r.medicine}</strong><br> <span style="color:#64748b; font-size:11.5px;">Ph: ${r.phone} • ${r.date} • ${r.status || 'Pending'}</span> </div> <button type="button" class="trx-btn-green" style="font-size:11.5px; padding:6px 9px;" onclick="notifyMedArrived(${idx})">📲 Notify Available</button> </div>).join('');
+};
+window.notifyMedArrived = function(idx) {
+const list = JSON.parse(localStorage.getItem(ADM_REQ_KEY) || '[]');
+const item = list[idx];
+if (!item) return;
+item.status = 'Notified';
+localStorage.setItem(ADM_REQ_KEY, JSON.stringify(list));
+renderAdmMedRequests();
+const msg = 'Namaskar! Your requested medicine "' + item.medicine + '" is now available at TRILAX HEALTH CARE counter (Rajendra Nagar, Cuttack). You can visit or order online at trilaxhealthcare.com. Ph: 7381987345';
+window.open('https://' + 'wa.me/91' + item.phone + '?text=' + encodeURIComponent(msg), '_blank');
+};
+setTimeout(refreshTrxAdminData, 800);
+})();
+</script>
 </body>
 </html>
